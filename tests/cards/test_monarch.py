@@ -150,10 +150,11 @@ def test_111_targets_own_tiers_and_one_above() -> None:
     assert next(u for t, u in state.units_of(1) if t == 2).current_hp == 5 - 2
 
 
-def test_112_health_is_invoke_minus_one_at_least_one() -> None:
-    state, seat, uids = _setup(["MON-S112"])
-    state = _play(state, seat, uids[0])  # no gold: invoke 0 -> 1 HP, +1
-    assert state.players[seat].tiers[1].cards()[0].current_hp == 2
+def test_112_health_is_invoke_minus_one_at_least_one_in_total() -> None:
+    for gold, hp in ((0, 1), (1, 1), (2, 2), (5, 5)):  # invoke - 1, +1 Monarch bonus, at least 1 HP in total
+        state, seat, uids = _setup(["MON-S112"], gold=gold)
+        state = _play(state, seat, uids[0], gold) if gold else _play(state, seat, uids[0])
+        assert state.players[seat].tiers[1].cards()[0].current_hp == hp, gold
 
 
 # --- market cards -------------------------------------------------------------------------------

@@ -3,12 +3,32 @@ import { t } from "../i18n.js";
 import { icon } from "../icons.js";
 import { cardName, esc, rulesText, seatColor } from "./util.js";
 
-// Unit stats can be value expressions before the unit enters play, e.g. {invoke: 1} -> "INV+1".
-export function statText(value) {
-  if (value && typeof value === "object" && "invoke" in value) {
-    return value.invoke ? t("ui.card.invoke_stat", { n: value.invoke }) : t("ui.card.invoke_stat0");
+// Unit stats can be value expressions before the unit enters, e.g. {invoke: 1} → "INV+1",
+// {invoke: -1} with min_health 1 → "INV−1 (min 1)", {max: [{invoke: -1}, 1]} → "INV−1 (min 1)".
+function formatValue(v) {
+  if (typeof v === "number") return String(v);
+  if (!v || typeof v !== "object") return String(v ?? 0);
+  if ("invoke" in v) {
+    if (!v.invoke) return t("ui.card.invoke_stat0");
+    return v.invoke > 0 ? t("ui.card.invoke_stat", { n: v.invoke }) : t("ui.card.invoke_stat_minus", { n: -v.invoke });
   }
-  return String(value ?? 0);
+  for (const [kind, key] of [["max", "ui.card.min_stat"], ["min", "ui.card.max_stat"]]) {
+    if (Array.isArray(v[kind])) {
+      const literals = v[kind].filter((x) => typeof x === "number");
+      const rest = v[kind].filter((x) => typeof x !== "number");
+      if (literals.length && rest.length === 1) {
+        const bound = kind === "max" ? Math.max(...literals) : Math.min(...literals);
+        return `${formatValue(rest[0])} ${t(key, { n: bound })}`;
+      }
+    }
+  }
+  if (Array.isArray(v.sum)) return v.sum.map(formatValue).join(" + ");
+  return "?";
+}
+
+export function statText(value, minHealth = null) {
+  const text = formatValue(value);
+  return minHealth && typeof value === "object" ? `${text} ${t("ui.card.min_stat", { n: minHealth })}` : text;
 }
 
 export function elementIcons(elements) {
@@ -69,7 +89,7 @@ export function miniUnit(
       : `<span class="stored-badge" title="${title}">${icon("coin")}${card.stored}</span>`;
   }
   return `
-    <div class="${classes}" style="border-color:${seatColor(card.owner)}" title="${fullTooltip(card)}" ${action}>
+    <div class="${classes}" style="border-color:${seatColor(card.owner)}" ${action}>
       ${statusBadges(card.status)}${badge}
       <div class="name">${elementIcons(card.elements)}<span>${esc(cardName(card.id))}</span></div>
       <div class="ability">${rulesText(card.id)}</div>
@@ -96,7 +116,7 @@ export function marketCard(entry, { affordable = null, showModifier = false, own
   const mod = showModifier && modifier ? `<span class="mod">(${modifier > 0 ? `+${modifier}` : `−${-modifier}`})</span>` : "";
   const stats =
     card.type === "unit"
-      ? `<span class="mstats">${icon("attack")}${statText(card.attack)} ${icon("health")}${statText(card.health)}</span>`
+      ? `<span class="mstats">${icon("attack")}${statText(card.attack)} ${icon("health")}${statText(card.health, card.min_health)}</span>`
       : "";
   return `
     <div class="mcard ${dim} ${buy ? "buyable" : ""}" data-mcard="${card.uid}" ${slot !== null ? `data-slot="${slot}"` : ""} ${border} title="${buy ? t("ui.market.buy_hint", { price }) : ""}"
@@ -114,10 +134,10 @@ export function marketCard(entry, { affordable = null, showModifier = false, own
 export function playedCard(card, size = "md") {
   const stats =
     card.type === "unit"
-      ? `<span class="pstats"><span>${icon("attack")}${statText(card.attack)}</span><span>${icon("health")}${statText(card.health)}</span></span>`
+      ? `<span class="pstats"><span>${icon("attack")}${statText(card.attack)}</span><span>${icon("health")}${statText(card.health, card.min_health)}</span></span>`
       : "";
   return `
-    <div class="pcard ${size}" data-played="${card.uid}" title="${fullTooltip(card)}">
+    <div class="pcard ${size}" data-played="${card.uid}">
       <span class="phead">${elementIcons(card.elements)}<span class="pcost">${card.cost}</span></span>
       <span class="pname">${esc(cardName(card.id))}</span>
       <span class="ptype">${t(`ui.card.types.${card.type}`)}</span>
@@ -136,10 +156,10 @@ export function handCard(card, { playable = false, blocked = false, choose = fal
   else if (still) attrs = "";
   const stats =
     card.type === "unit"
-      ? `<div class="stats"><span>${icon("attack")}${statText(card.attack)}</span><span>${icon("health")}${statText(card.health)}</span></div>`
+      ? `<div class="stats"><span>${icon("attack")}${statText(card.attack)}</span><span>${icon("health")}${statText(card.health, card.min_health)}</span></div>`
       : "";
   return `
-    <div class="${classes}" ${attrs} data-card="${card.uid}" title="${tooltip(card)}">
+    <div class="${classes}" ${attrs} data-card="${card.uid}">
       <div class="top">
         <span class="${swap ? "swapped" : ""}">${elementIcons(card.elements)}</span>
         ${canSwap ? `<button class="swap-btn ${swap ? "on" : ""}" data-action="swap-open" data-uid="${card.uid}" draggable="false" title="${t("ui.swap.button")}">⇄</button>` : ""}

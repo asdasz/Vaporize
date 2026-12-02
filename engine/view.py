@@ -34,7 +34,12 @@ def _market(market: MarketState, catalog: Catalog, modifiers: tuple[int, ...] | 
             continue
         mod = modifiers[i] if modifiers else 0
         row.append({"card": card_view(card, catalog), "modifier": mod, "price": max(0, catalog.card(card.def_id).cost + mod)})
-    return {"row": row, "deck_count": len(market.deck), "removed_count": len(market.removed)}
+    return {
+        "row": row,
+        "deck_count": len(market.deck),
+        "removed_count": len(market.removed),
+        "removed": [card_view(c, catalog) for c in market.removed],  # public: cards that left the market
+    }
 
 
 def _player(state: GameState, catalog: Catalog, player: PlayerState, viewer: int) -> dict[str, Any]:

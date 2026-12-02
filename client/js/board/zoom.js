@@ -1,14 +1,16 @@
-// Hold a card (mouse or finger down, without moving) to see it big in the middle of the screen with its
-// whole text; release to close. Works for hand, market, played and table cards, piles and prompt choices.
+// Point at a card with the mouse (or hold it with a finger on touch screens) to see it big in the middle of the
+// screen with its whole text. Works for hand, market, played and table cards, piles and prompt choices.
 // Also marks card texts that don't fit with "…" (markClipped).
 import { handCard } from "./card.js";
 import { boardUnits } from "./util.js";
 
-const HOLD_MS = 450;
+const HOVER_MS = 350; // mouse: show after pointing at a card this long (instantly when moving between cards)
+const HOLD_MS = 450; // touch: long press
 const MOVE_TOLERANCE = 6; // px; moving more (e.g. starting a drag) cancels the hold
 const CARD_SELECTOR = "[data-card], [data-mcard], [data-played], .place[data-uid]";
 
 let timer = null;
+let hoverEl = null; // the card under the mouse
 let start = null;
 let overlay = null;
 let swallowClick = false;
@@ -21,7 +23,8 @@ function findCard(view, uid) {
   for (const p of view.players) {
     pools.push(p.hand || [], p.in_play, p.discard, p.removed, p.private_market.row.filter(Boolean).map((e) => e.card));
   }
-  pools.push(view.shared_market.row.filter(Boolean).map((e) => e.card));
+  pools.push(view.shared_market.row.filter(Boolean).map((e) => e.card), view.shared_market.removed || []);
+  for (const p of view.players) pools.push(p.private_market.removed || []);
   if (view.basic_supply?.card) pools.push([view.basic_supply.card]);
   pools.push(boardUnits(view).map((x) => x.unit));
   const options = view.pending?.prompt?.options;
@@ -50,7 +53,7 @@ function close() {
   }
 }
 
-function open(card) {
+function open(card, swallow = true) {
   close();
   overlay = document.createElement("div");
   overlay.className = "zoom-overlay";
@@ -60,14 +63,40 @@ function open(card) {
     [{ transform: "scale(0.6)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }],
     { duration: 160, easing: "ease-out" },
   );
-  swallowClick = true; // releasing after a hold must not also buy / select the card
+  swallowClick = swallow; // releasing after a touch hold must not also buy / select the card
 }
 
 // `getView` returns the current view (cards are looked up by uid when the hold completes).
 export function bindZoom(getView) {
   if (bound) return;
   bound = true;
+  // Mouse: hover.
+  document.addEventListener("pointerover", (event) => {
+    if (event.pointerType !== "mouse") return;
+    const el = event.target.closest(CARD_SELECTOR);
+    if (el === hoverEl) return;
+    hoverEl = el;
+    clearTimeout(timer);
+    if (!el || event.target.closest("button, select, input")) {
+      if (overlay) close();
+      return;
+    }
+    timer = setTimeout(() => {
+      const card = findCard(getView(), uidOf(el));
+      if (card) open(card, false);
+    }, overlay ? 0 : HOVER_MS);
+  });
+  document.addEventListener("mouseleave", () => {
+    hoverEl = null;
+    close();
+  });
+  // Touch: long press.
   document.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse") {
+      hoverEl = null;
+      close(); // clicking or starting a drag closes the zoom
+      return;
+    }
     if (event.button !== 0) return;
     const el = event.target.closest(CARD_SELECTOR);
     if (!el || event.target.closest("button, select, input")) return;
@@ -79,9 +108,11 @@ export function bindZoom(getView) {
     }, HOLD_MS);
   });
   document.addEventListener("pointermove", (event) => {
-    if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > MOVE_TOLERANCE) cancel();
+    if (event.pointerType !== "mouse" && start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > MOVE_TOLERANCE) cancel();
   });
-  document.addEventListener("pointerup", close);
+  document.addEventListener("pointerup", (event) => {
+    if (event.pointerType !== "mouse") close();
+  });
   document.addEventListener("pointercancel", close);
   document.addEventListener("dragstart", close);
   window.addEventListener("blur", close);

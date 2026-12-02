@@ -7,4 +7,5 @@ elements: [lightning]
 class: monarch
 source: starter
 attack: 1
-health: {max: [{invoke: -1}, 1]}   # invoke - 1, at least 1
+health: {invoke: -1}   # invoke - 1 (+1 Monarch board bonus) ...
+min_health: 1          # ... and at least 1 HP in total

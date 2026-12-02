@@ -118,7 +118,7 @@ Rule interpretations and technical choices that aren't spelled out in `docs/RULE
 107. **Attack without tier restrictions**: once per turn, any one of your units may attack an enemy on any tier (taunt still applies). It's only used up when an attack actually needs it (a normal-range attack doesn't use it).
 108. **Invoke** asks how much gold to spend, at most 10 (and at most what you have). The Monarch has no spell bonus.
 109. **111** "same tier as any of your units or 1 tier above it": any unit (yours too) on a tier where you have a unit, or the tier above one of those. With no units of your own there's no target.
-110. **112**: HP = invoke − 1, at least 1, then +1 from the board (so 2 HP with no gold).
+110. **112**: HP = invoke − 1, +1 from the board, and **at least 1 in total** (Jan: 0 gold → 1 HP, 2 gold → 2 HP). Cards can set `min_health`, applied after every bonus.
 111. **131 / 136** "played 2 water / wind cards" counts other cards played earlier this turn (not the card itself).
 112. **132**: develop-only inf is spent before normal inf when you develop (action or develop effect), can't buy, refresh or remove, and is lost at the end of the turn.
 113. **133**: all normal inf left at the end of the turn becomes gold (up to 20), before tax. Develop-only inf doesn't convert.

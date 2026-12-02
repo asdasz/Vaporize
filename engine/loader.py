@@ -24,7 +24,7 @@ CARD_ID_RE = re.compile(r"^[A-Z]{3}-[A-Z]?\d{2,3}$")
 CARD_KEYS = {
     "id", "number", "type", "cost", "elements", "class", "source", "copies",
     "attack", "health", "effects", "triggers", "modifiers", "alt_cost", "hand_eot", "in_discard", "pre_effects",
-    "invoke",
+    "invoke", "min_health",
 }
 UNIT_MODIFIERS = {
     "spell_invoke_bonus", "extra_attacks", "develop_discount", "thorns", "stun_on_attack",
@@ -135,6 +135,9 @@ def parse_card(raw: Any, where: str) -> tuple[CardDef | None, list[str]]:
     if in_discard is not None and (not isinstance(in_discard, dict) or in_discard.keys() != {"vp_per_kill"}):
         errors.append(f"{where}: in_discard must be {{vp_per_kill: N}}")
 
+    min_health = raw.get("min_health")
+    if min_health is not None and (raw["type"] != "unit" or isinstance(min_health, bool) or not isinstance(min_health, int) or min_health < 1):
+        errors.append(f"{where}: min_health must be a positive integer (units only)")
     invoke_rules = raw.get("invoke")
     if invoke_rules is not None and (
         not isinstance(invoke_rules, dict)
@@ -166,6 +169,7 @@ def parse_card(raw: Any, where: str) -> tuple[CardDef | None, list[str]]:
             hand_eot=hand_eot,
             in_discard=in_discard,
             invoke_rules=invoke_rules,
+            min_health=min_health,
         ),
         [],
     )

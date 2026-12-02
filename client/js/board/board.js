@@ -61,7 +61,7 @@ export function renderBoard(root, view, store, handlers) {
       return;
     }
     if (action === "end-turn") handlers.endTurn();
-    else if (action === "view-pile") handlers.viewPile({ seat: Number(el.dataset.seat), which: el.dataset.which });
+    else if (action === "view-pile") handlers.viewPile({ seat: Number(el.dataset.seat), which: el.dataset.which, market: el.dataset.market });
     else if (action === "close-pile") handlers.viewPile(null);
     else if (action === "toggle-log") handlers.toggleLog();
     else if (action === "eot-confirm") handlers.endTurnConfirm();
@@ -105,6 +105,10 @@ export function renderBoard(root, view, store, handlers) {
     else if (action === "new-game") handlers.newGame();
   };
   bindHandDrag(root, handlers);
+  root.ondblclick = (event) => {
+    const card = event.target.closest("[data-hand-uid]");
+    if (card && card.dataset.playable === "1" && !event.target.closest("button")) handlers.playCard(card.dataset.handUid);
+  };
   document.onkeydown = (event) => {
     if (event.key === "Escape" && store.pileView) handlers.viewPile(null);
     else if (event.key === "Escape" && store.removal?.open) handlers.removal({ open: false });

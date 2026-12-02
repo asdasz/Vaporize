@@ -103,7 +103,10 @@
     "invoke_stat": "INV+{n}",
     "invoke_stat0": "INV",
     "locked": "Revealed: can't be played this turn",
-    "stored": "{amount} {resource_name} on this unit"
+    "stored": "{amount} {resource_name} on this unit",
+    "invoke_stat_minus": "INV−{n}",
+    "min_stat": "(min {n})",
+    "max_stat": "(max {n})"
   },
   "elements": {
     "fire": "Fire",
@@ -218,7 +221,9 @@
     "top_first": "Top card first.",
     "tax": "tax {amount}",
     "prepare": "Prepare",
-    "invoke": "Invoke"
+    "invoke": "Invoke",
+    "shared_removed_title": "Shared market · cards that left it ({count})",
+    "private_removed_title": "{name}'s private market · cards that left it ({count})"
   },
   "bank": {
     "title": "{card_name}: {amount} {resource_name} on it",

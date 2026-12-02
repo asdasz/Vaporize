@@ -24,6 +24,8 @@ def card_view(card: CardInstance, catalog: Catalog) -> dict[str, Any]:
         view["alt_cost"] = dict(cdef.alt_cost)
     if cdef.hand_eot:
         view["hand_eot"] = dict(cdef.hand_eot)
+    if cdef.min_health is not None:
+        view["min_health"] = cdef.min_health
     if cdef.is_unit:
         view.update(
             attack=card.attack_value if card.fixed_attack is not None else cdef.attack,

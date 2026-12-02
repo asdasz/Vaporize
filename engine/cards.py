@@ -29,6 +29,7 @@ class CardDef:
     in_discard: dict[str, int] | None = None  # while in your discard pile, e.g. {"vp_per_kill": 1}
     # How this card invokes, e.g. {"free": True, "max": 8} (134: "this invoke doesn't spend your gold, max 8").
     invoke_rules: dict[str, Any] | None = None
+    min_health: int | None = None  # units: HP floor applied after every bonus, e.g. 112 "invoke − 1 (min. 1)"
 
     @property
     def is_unit(self) -> bool:

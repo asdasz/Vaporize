@@ -11,9 +11,11 @@ const deckPile = (key, m) => `
   <div class="pile deck" data-pile="${key}-deck" title="${t("ui.market.deck", { count: m.deck_count })}">
     <span class="pile-label">${t("ui.market.deck_pile")}</span><b>${m.deck_count}</b></div>`;
 
-const removedPile = (key, m) => `
-  <div class="pile removed" data-pile="${key}-removed" title="${t("ui.market.removed", { count: m.removed_count })}">
-    <span class="pile-label">${t("ui.market.removed_pile")}</span><b>${m.removed_count}</b></div>`;
+// Click to see the cards that left this market (refreshed out or discarded).
+const removedPile = (key, m, seat = -1) => `
+  <button class="pile removed" data-pile="${key}-removed" data-action="view-pile" data-which="market"
+    data-market="${seat < 0 ? "shared" : "private"}" data-seat="${seat}" title="${t("ui.market.removed", { count: m.removed_count })}">
+    <span class="pile-label">${t("ui.market.removed_pile")}</span><b>${m.removed_count}</b></button>`;
 
 export function sharedMarket(view) {
   const me = view.players[view.you];
@@ -91,7 +93,7 @@ export function privateMarkets(view, store) {
     <div class="box market-col">
       <div class="market-head"><h3>${t("ui.market.private")}</h3>${note}</div>
       <div class="tabs">${tabs}</div>
-      <div class="market-row">${deckPile(key, p.private_market)}${cards}${removedPile(key, p.private_market)}</div>
+      <div class="market-row">${deckPile(key, p.private_market)}${cards}${removedPile(key, p.private_market, p.seat)}</div>
     </div>`;
 }
 

@@ -85,13 +85,13 @@
 .pcard .pcost { width: 16px; height: 16px; border-radius: 50%; background: var(--gold-bg); color: var(--gold); font-weight: 600; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; }
 .pcard .pname { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pcard .ptype { font-size: 9px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px; }
-.pcard .ptext { font-size: 10px; color: var(--text-2); line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
+.pcard .ptext { font-size: 9.5px; color: var(--text-2); line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; }
 .pcard .ptext b { font-weight: 600; }
 .pcard .pstats { display: flex; justify-content: space-between; font-weight: 600; margin-top: auto; }
 .pcard .pstats span { display: inline-flex; align-items: center; gap: 2px; }
-.pcard.md { width: 104px; height: 134px; }
-.pcard.sm { width: 92px; height: 120px; }
-.pcard.sm .ptext { -webkit-line-clamp: 4; }
+.pcard.md { width: 114px; height: 148px; }
+.pcard.sm { width: 100px; height: 132px; }
+.pcard.sm .ptext { -webkit-line-clamp: 5; }
 .seat.vertical .pcard.sm { width: auto; height: auto; max-height: 96px; }
 .seat.vertical .pcard.sm .ptext { -webkit-line-clamp: 3; }
 .pcard:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
@@ -150,12 +150,12 @@
 .play-zone.blocked.armed { background: rgba(252, 235, 235, 0.7); color: var(--danger); border-color: var(--danger); }
 
 /* Hand card */
-.hcard { width: 112px; height: 150px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface); padding: 6px 7px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; position: relative; }
+.hcard { width: 124px; height: 172px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface); padding: 6px 7px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; position: relative; }
 .hcard .top { display: flex; justify-content: space-between; align-items: center; }
 .hcard .cost { width: 20px; height: 20px; border-radius: 50%; background: var(--gold-bg); color: var(--gold); font-weight: 600; font-size: 11px; display: flex; align-items: center; justify-content: center; }
 .hcard .name { font-weight: 600; font-size: 13px; line-height: 1.2; }
 .hcard .type { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; }
-.hcard .text { font-size: 11px; color: var(--text-2); line-height: 1.3; flex: 1; overflow: hidden; }
+.hcard .text { font-size: 10.5px; color: var(--text-2); line-height: 1.28; flex: 1; overflow: hidden; }
 .hcard .stats { display: flex; justify-content: space-between; font-weight: 600; }
 .hcard .stats span { display: inline-flex; align-items: center; gap: 2px; }
 .hcard.playable { outline: 2px solid var(--success-fill); outline-offset: 2px; }
@@ -350,7 +350,7 @@ button.stored-badge:hover { background: var(--gold); color: #fff; }
 .spotlight.burning { background: rgba(60, 20, 10, 0.25); }
 
 /* Hold a card to read it (zoom.js) */
-.zoom-overlay { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; pointer-events: none; background: rgba(20, 20, 18, 0.35); }
+.zoom-overlay { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; pointer-events: none; background: rgba(20, 20, 18, 0.15); }
 .hcard.zoomed { width: 240px; height: auto; min-height: 320px; padding: 14px 16px; gap: 6px; font-size: 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); }
 .hcard.zoomed .name { font-size: 22px; }
 .hcard.zoomed .type { font-size: 13px; }
@@ -362,3 +362,5 @@ button.stored-badge:hover { background: var(--gold); color: #fff; }
 [data-card], [data-mcard], [data-played], .place[data-uid] { -webkit-touch-callout: none; user-select: none; }
 .hcard .text, .mcard .mtext { position: relative; }
 .clipped::after { content: "…"; position: absolute; right: 0; bottom: 0; padding-left: 18px; font-weight: 800; color: var(--text); background: linear-gradient(to right, rgba(255, 255, 255, 0), var(--surface) 55%); }
+button.pile.removed { cursor: pointer; font: inherit; font-size: 10px; padding: 0; width: 100%; }
+button.pile.removed:hover { background: var(--surface); }

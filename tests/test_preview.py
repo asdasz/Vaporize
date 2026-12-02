@@ -31,8 +31,8 @@ def test_damage_spell_previews_the_next_question() -> None:
 
 
 def test_unit_stats_preview() -> None:
-    previews = _pending_view("MON-S112", mana=6, classes=["monarch", "monarch"])["previews"]  # HP = invoke - 1 (min 1), +1
-    assert previews["0"]["unit"] == [1, 2] and previews["5"]["unit"] == [1, 5]
+    previews = _pending_view("MON-S112", mana=6, classes=["monarch", "monarch"])["previews"]  # HP = invoke - 1, +1, min 1
+    assert previews["0"]["unit"] == [1, 1] and previews["5"]["unit"] == [1, 5]
 
 
 def test_other_players_never_get_previews() -> None:

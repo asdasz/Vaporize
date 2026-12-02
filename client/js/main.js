@@ -40,7 +40,7 @@ function syncDraft(view) {
 
 // Hand order is cosmetic and kept per game + seat in the browser (sessionStorage, memory fallback).
 const memoryOrders = new Map();
-const orderKey = () => `vaporize.handOrder.${store.online ? store.online.code : store.gameId}.${store.seat}`;
+const orderKey = () => `vaporize.handOrder2.${store.online ? store.online.code : store.gameId}.${store.seat}`;
 
 function loadHandOrder() {
   try {
@@ -61,13 +61,23 @@ function saveHandOrder(uids) {
   }
 }
 
-// Sort the viewer's hand by the saved order; new cards go to the right in draw order.
+// Default hand order: influence, then spells, then units (by card number). Once you drag cards around, your
+// order is kept; cards you draw later are added on the right, in the default order.
+const TYPE_ORDER = { influence: 0, spell: 1, unit: 2 };
+const byType = (a, b) => (TYPE_ORDER[a.type] ?? 9) - (TYPE_ORDER[b.type] ?? 9) || (a.number || 0) - (b.number || 0);
+
 function applyHandOrder(view) {
   const hand = view.players[view.you].hand;
   if (!hand) return;
-  const saved = new Map(loadHandOrder().map((uid, i) => [uid, i]));
-  const rank = new Map(hand.map((c, i) => [c.uid, saved.has(c.uid) ? saved.get(c.uid) : 1e6 + i]));
-  hand.sort((a, b) => rank.get(a.uid) - rank.get(b.uid));
+  const saved = loadHandOrder();
+  if (!saved.length) {
+    hand.sort(byType);
+    return;
+  }
+  const rank = new Map(saved.map((uid, i) => [uid, i]));
+  const known = hand.filter((c) => rank.has(c.uid)).sort((a, b) => rank.get(a.uid) - rank.get(b.uid));
+  const fresh = hand.filter((c) => !rank.has(c.uid)).sort(byType);
+  hand.splice(0, hand.length, ...known, ...fresh);
   saveHandOrder(hand.map((c) => c.uid));
 }
 

@@ -322,6 +322,7 @@ alt_cost: {lose_vp: 3}   # optional: the card may also be bought by losing VP (B
 hand_eot: {discard_for_vp: 1}   # optional: at your end of turn, may discard it from hand for VP
 in_discard: {vp_per_kill: 1}    # optional: while in your discard pile (played cards count), VP per unit you kill
 invoke: {free: true, max: 8}    # optional: how this card invokes (134: doesn't spend the resource, value at most 8)
+min_health: 1            # optional, units: HP floor applied after every bonus (112: "invoke − 1, min. 1")
 ```
 
 Choice text for `choose_one` lives in the locale too: `"options": ["Gain 4 inf", "Draw 2 cards", …]` next to `name` and `text`.
@@ -520,7 +521,7 @@ The approved layout is the **seated table** ("table v2" sketch). Keep it unless 
 
 Elements are shown as **icons**, never as colours, so they don't clash with player colours: fire = flame, water = droplet, wind = wind, lightning = bolt, shadow = moon.
 
-**Shared market** (left column). Whole cards (name, type, price, full text) stacked top → bottom: the top card is the leftmost slot (`+1`), the bottom card the rightmost (`−1`). The price badge keeps the printed cost and shows the slot modifier next to it (`5 (−1)`), while affordability uses the real price (that card is green at 4 inf). The deck pile sits above the cards and the removed pile below them; a refresh slides the cards down. Affordable cards get a green price badge, unaffordable ones are dimmed. The free refresh is a green button until used. The basic supply sits under the market.
+**Shared market** (left column). Whole cards (name, type, price, full text) stacked top → bottom: the top card is the leftmost slot (`+1`), the bottom card the rightmost (`−1`). The price badge keeps the printed cost and shows the slot modifier next to it (`5 (−1)`), while affordability uses the real price (that card is green at 4 inf). The deck pile sits above the cards and the removed pile below them (click it to see the cards that left the market; the same works for every private market); a refresh slides the cards down. Affordable cards get a green price badge, unaffordable ones are dimmed. The free refresh is a green button until used. The basic supply sits under the market.
 
 **Private markets** (right column). One button per player, side by side, in seat colour; clicking one switches to that player's 3 cards (whole cards, same layout as the shared market). Your own market is shown by default and buyable; the others are view-only.
 
@@ -536,9 +537,11 @@ Elements are shown as **icons**, never as colours, so they don't clash with play
 **Interactions.**
 
 - Clicking an own unit that can attack highlights valid targets: same tier or one higher, never lower. Clicking a target attacks.
-- Dragging a hand card **up** and releasing it anywhere on the screen above the hand plays the card. While dragging, a translucent drop zone covers the whole viewport above the hand (green if the card can be played, grey/red if not). Clicking a card doesn't play it.
-- Dragging a hand card left or right moves it to the drop position and the other cards shift to make room (live, animated; e.g. dragging card 1 between 3 and 4 gives 2, 3, 1, 4, …). Hand order is cosmetic and client-side only (kept per game and seat in `sessionStorage`). New cards are added on the right.
-- Hovering a card shows its full text. **Holding** any card (hand, market, played row, table, piles, prompt choices) for ~0.45 s without moving shows it big in the middle of the screen with its whole text until you let go (`client/js/board/zoom.js`); the click after a hold is swallowed so it doesn't buy or select. Card texts that don't fit their box end with a "…" marker. Hovering the class name shows passives, prepare and invoke.
+- Dragging a hand card **up** and releasing it anywhere on the screen above the hand plays the card. While dragging, a translucent drop zone covers the whole viewport above the hand (green if the card can be played, grey/red if not). A single click doesn't play it.
+- Dragging a hand card left or right moves it to the drop position and the other cards shift to make room (live, animated; e.g. dragging card 1 between 3 and 4 gives 2, 3, 1, 4, …). Hand order is cosmetic and client-side only (kept per game and seat in `sessionStorage`).
+- **Pointing at** any card with the mouse (hand, market, played row, table, piles, prompt choices) for ~0.35 s shows it big in the middle of the screen with its whole text; moving to another card switches at once, moving off or clicking closes it (`client/js/board/zoom.js`). On touch screens a long press (~0.45 s) does the same and the click after it is swallowed. Card texts that don't fit their box end with a "…" marker. Hovering the class name shows passives, prepare and invoke.
+- **Double-clicking** a playable hand card plays it (same as dragging it up).
+- **Hand order:** by default influence cards, then spells, then units (by card number). After you drag cards around your order is kept, and newly drawn cards are added on the right in the default order.
 - Prompts (targets, order of simultaneous effects, split damage) appear as an inline panel above the hand, not a blocking modal.
 
 ## Conventions

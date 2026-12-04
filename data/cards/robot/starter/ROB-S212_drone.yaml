@@ -1,0 +1,10 @@
+# Robot starter card 212 (legacy card number: 173).
+id: ROB-S212
+number: 212
+type: unit
+cost: 0
+elements: [lightning]
+class: robot
+source: starter
+attack: 0
+health: {invoke: 1}

@@ -16,7 +16,7 @@ from engine.bank import legal_bank
 from engine.context import EffectContext
 from engine.effects.economy import tax_preview
 from engine.preview import number_previews
-from engine.market import basic_price, legal_market, refresh_cost
+from engine.market import basic_price, legal_market, player_price_modifier, refresh_cost
 from engine.rules import ELEMENTS, MIN_HAND, SHARED_PRICE_MODIFIERS
 from engine.state import GameState, MarketState, PlayerState
 from engine.zones import SlotRow
@@ -26,13 +26,14 @@ def _row(row: SlotRow, catalog: Catalog, state: GameState | None = None) -> list
     return [card_view(c, catalog, state) if c else None for c in row.slots]
 
 
-def _market(market: MarketState, catalog: Catalog, modifiers: tuple[int, ...] | None) -> dict[str, Any]:
+def _market(market: MarketState, catalog: Catalog, modifiers: tuple[int, ...] | None, extra: int = 0) -> dict[str, Any]:
+    """`extra`: the price change for the player who would buy (e.g. Robot heat), added to the slot modifier."""
     row = []
     for i, card in enumerate(market.row.slots):
         if card is None:
             row.append(None)
             continue
-        mod = modifiers[i] if modifiers else 0
+        mod = (modifiers[i] if modifiers else 0) + extra
         row.append({"card": card_view(card, catalog), "modifier": mod, "price": max(0, catalog.card(card.def_id).cost + mod)})
     return {
         "row": row,
@@ -79,7 +80,7 @@ def _player(state: GameState, catalog: Catalog, player: PlayerState, viewer: int
         "tier_rules": {
             str(t): {"spots": r.spots, "develop_cost": r.develop_cost, "vp": r.vp} for t, r in cdef.tiers.items()
         },
-        "private_market": _market(player.private_market, catalog, None),
+        "private_market": _market(player.private_market, catalog, None, player_price_modifier(state, catalog, player.seat)),
         "board": _board(catalog, player),
     }
 
@@ -95,6 +96,13 @@ def _board(catalog: Catalog, player: PlayerState) -> dict[str, Any]:
         "removal_index": player.removal_index,
         "tax_per": int(taxes[0].get("per", 4)) if taxes else None,
         "invoke_max": cdef.invoke.get("max"),
+        "invoke_chart": list(cdef.invoke["chart"]) if cdef.invoke.get("mode") == "resource_chart" else None,  # Robot
+        "overflow": cdef.resource.overflow,  # "reset": above the top goes back to 0 (Robot heat)
+        "price_bands": [  # Robot: card prices by heat, e.g. [{max: 1, amount: -1}, {min: 6, amount: 1}]
+            dict(band) for p in cdef.passives if p.get("modifier") == "resource_price_modifier" for band in p["bands"]
+        ],
+        "price_as": next((m["value"] for m in player.turn_modifiers if m["kind"] == "price_as_resource"), None),
+        "resource_locked": any(m["kind"] == "resource_locked" for m in player.turn_modifiers),
     }
 
 
@@ -108,15 +116,22 @@ def _tax(state: GameState, catalog: Catalog, player: PlayerState) -> int | None:
 
 
 def _pending(state: GameState, catalog: Catalog, viewer: int) -> dict[str, Any] | None:
-    """The pending choice. Only the acting player sees the prompt (it may show hidden cards)."""
+    """The pending choice. Only the player who must answer sees the prompt (it may show hidden cards)."""
     pending = state.pending
     if pending is None:
         return None
     card = state.players[pending.seat].hand.find(pending.card_uid) if pending.card_uid else None
     if card is None and pending.kind == "attack":  # the attacking unit
         card = next((u for _, u in state.units_of(pending.seat) if u.uid == pending.card_uid), None)
-    view: dict[str, Any] = {"seat": pending.seat, "card": card_view(card, catalog) if card else None, "kind": pending.kind}
-    if viewer == pending.seat:
+    if card is None and pending.kind == "develop":  # the developing unit
+        card = next((u for _, u in state.units_of(pending.seat) if u.uid == pending.card_uid), None)
+    view: dict[str, Any] = {
+        "seat": pending.seat,
+        "answerer": pending.answerer,  # who must answer (another player for e.g. 241)
+        "card": card_view(card, catalog) if card else None,
+        "kind": pending.kind,
+    }
+    if viewer == pending.answerer:
         view["prompt"] = pending.prompt.to_dict()
         view["step"] = len(pending.answers)
         if pending.prompt.kind == "number":  # what each value would do, e.g. 3 mana → +1 VP
@@ -139,11 +154,11 @@ def build_view(state: GameState, catalog: Catalog, viewer: int) -> dict[str, Any
         "winners": list(state.winners),
         "players": [_player(state, catalog, p, viewer) for p in state.players],
         "tier4": _row(state.tier4, catalog, state),
-        "shared_market": _market(state.shared_market, catalog, SHARED_PRICE_MODIFIERS),
+        "shared_market": _market(state.shared_market, catalog, SHARED_PRICE_MODIFIERS, player_price_modifier(state, catalog, viewer)),
         "basic_supply": {
             "count": len(state.basic_supply),
             "card": card_view(state.basic_supply.top(), catalog) if state.basic_supply.top() else None,
-            "price": basic_price(state, catalog),
+            "price": basic_price(state, catalog, viewer),
         },
         "pending": _pending(state, catalog, viewer),
         "legal": {

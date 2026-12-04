@@ -48,7 +48,7 @@ function basicSupply(view, legal) {
   if (!b) return "";
   const card = b.card
     ? marketCard(
-        { card: b.card, price: b.price, modifier: 0 },
+        { card: b.card, price: b.price, modifier: b.price - b.card.cost },  // non-zero e.g. for Robot heat
         { affordable: legal.basic_buy ?? null, buy: legal.basic_buy ? { market: "basic", slot: 0 } : null, altBuy: altFor(legal, "basic", 0) },
       )
     : `<div class="mcard empty">${t("ui.market.basic_empty")}</div>`;

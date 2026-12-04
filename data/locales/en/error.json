@@ -45,5 +45,6 @@
   "not_in_room": "You're not a player in this game. Join it again.",
   "not_host": "Only the host can do that.",
   "not_enough_players": "You need at least 2 players to start.",
-  "unknown_class": "Unknown class."
+  "unknown_class": "Unknown class.",
+  "not_your_choice": "Another player has to answer this question."
 }

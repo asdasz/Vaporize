@@ -1,0 +1,10 @@
+# Robot market card 242 (legacy card number: 186).
+id: ROB-P242
+number: 242
+type: unit
+cost: 7
+elements: [lightning]
+class: robot
+source: private
+attack: 3
+health: {sum: [8, {mul: [-1, {count: {resource: {}}}]}]}   # 8, minus 1 for each heat you have when played (0 heat: 8)

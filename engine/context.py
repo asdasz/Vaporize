@@ -34,10 +34,18 @@ class EffectContext:
     kills: int = 0  # units destroyed by this card
     targeted: list[str] = field(default_factory=list)  # units this card already chose as damage targets
     damaged: list[str] = field(default_factory=list)  # units that lost HP to this card (shielded hits don't count)
+    trigger: dict[str, Any] = field(default_factory=dict)  # data about what fired a trigger (e.g. the freed spot)
 
     def child(self, source: CardInstance | None) -> EffectContext:
         """Context for a nested card or trigger. Shares the answers so replay stays in order."""
         return EffectContext(self.state, self.catalog, self.seat, source, self.events, self.answers, self.answer_index)
+
+    def as_seat(self, seat: int, source: CardInstance | None, trigger: dict[str, Any] | None = None) -> EffectContext:
+        """Context for another player's (or this player's) unit reacting mid-resolution, e.g. a death trigger.
+        Shares the answers so replay stays in order; call `adopt` afterwards."""
+        child = EffectContext(self.state, self.catalog, seat, source, self.events, self.answers, self.answer_index)
+        child.trigger = dict(trigger or {})
+        return child
 
     def adopt(self, child: EffectContext) -> None:
         """Continue after a nested resolution (answers it consumed are used up)."""
@@ -56,6 +64,8 @@ class EffectContext:
 
     def ask(self, prompt: Prompt) -> Any:
         """Return the player's answer to `prompt`, or raise NeedChoice if it hasn't been given yet."""
+        if prompt.seat is None:
+            prompt = replace(prompt, seat=self.seat)  # the player who controls this effect answers
         if prompt.kind == "number" and prompt.min == prompt.max:
             return prompt.min  # only one possible answer: don't ask
         if prompt.cancellable and any(e.key in REVEALING_EVENT_KEYS for e in self.events):

@@ -10,6 +10,7 @@ import { esc, resourceName } from "./util.js";
 const THEMES = {
   mage: { bg: "#23264f", emblem: "sparkle" },
   monarch: { bg: "#561b27", emblem: "crown" },
+  robot: { bg: "#25272e", emblem: "robot" },
   default: { bg: "#2d2f36", emblem: "diamond" },
 };
 const ELEMENT_COLOURS = { fire: "#d9532c", water: "#2f6fb3", wind: "#3f9c7a", lightning: "#c99a12", shadow: "#5b4a8a" };
@@ -31,7 +32,25 @@ function resourcePanel(p) {
   const mark = (v) => (v === res.value ? "here" : "");
   let body;
   let note;
-  if (board.tax_per) {
+  if (board.invoke_chart) {
+    // Robot: heat cells shading from cool to hot, the invoke value under each cell, price bands below, and the
+    // "above 7 → back to 0" arrow.
+    const cells = [];
+    for (let v = 0; v <= top; v += 1) {
+      cells.push(`<div class="cb-heat-col">${cell(v, `heat ${mark(v)}`)}<small class="cb-inv">${icon("diamond")}${board.invoke_chart[Math.min(v, board.invoke_chart.length - 1)]}</small></div>`);
+    }
+    const bands = (board.price_bands || []).map((b) => {
+      const from = b.min ?? 0;
+      const to = b.max ?? top;
+      const label = t(b.amount < 0 ? "ui.board.cards_cheaper" : "ui.board.cards_dearer", { n: Math.abs(b.amount) });
+      return `<span class="cb-band ${b.amount < 0 ? "cool" : "hot"}" style="grid-column:${from + 1} / ${to + 2}">${label}</span>`;
+    }).join("");
+    body = `
+      ${board.overflow === "reset" ? `<div class="cb-wrap-arrow" style="--n:${top + 1}"><span>${t("ui.board.wraps", { n: top })}</span></div>` : ""}
+      <div class="cb-heat" style="--n:${top + 1}">${cells.join("")}</div>
+      <div class="cb-bands" style="--n:${top + 1}">${bands}</div>`;
+    note = t("ui.board.start_at", { n: board.resource_start });
+  } else if (board.tax_per) {
     // Monarch: groups of `per` cells, each labelled with the tax you pay at that amount.
     const groups = [];
     for (let start = 0; start <= top; start += board.tax_per) {
@@ -59,7 +78,7 @@ function resourcePanel(p) {
   }
   return `
     <section class="cb-panel">
-      <div class="cb-panel-head"><h4>${icon(board.tax_per ? "coins" : "cube")} ${name}</h4><span>${note}</span></div>
+      <div class="cb-panel-head"><h4>${icon(board.tax_per ? "coins" : board.invoke_chart ? "thermometer" : "cube")} ${name}</h4><span>${note}</span></div>
       ${body}
     </section>`;
 }
@@ -155,6 +174,17 @@ export function classBoardOverlay(view, store) {
     </div>`;
 }
 
+// Robot strip note: the invoke value right now, the current price change and "heat locked" (238).
+function robotNote(p, board) {
+  const heat = p.resource.value;
+  const parts = [t("ui.board.strip_invoke", { n: board.invoke_chart[Math.min(heat, board.invoke_chart.length - 1)] })];
+  const value = board.price_as ?? heat;
+  const change = (board.price_bands || []).reduce((sum, b) => sum + ((b.min ?? value) <= value && value <= (b.max ?? value) ? b.amount : 0), 0);
+  if (change) parts.push(t(change < 0 ? "ui.board.cards_cheaper" : "ui.board.cards_dearer", { n: Math.abs(change) }));
+  if (board.resource_locked) parts.push(t("ui.board.locked"));
+  return `· ${parts.join(" · ")}`;
+}
+
 // Your own board as a strip in the bottom panel (replaces the plain stats row): emblem + name + VP, the resource
 // track, inf, the removal-cost track and the elements played this turn. Click the emblem / name for the full board.
 const ELEMENT_ORDER = ["fire", "water", "wind", "lightning", "shadow"];
@@ -170,9 +200,10 @@ export function boardStrip(view, p) {
     const over = res.limit !== null && res.limit !== undefined && v > res.limit && !board.tax_per;
     // Equal spacing; tax groups (Monarch) are told apart by alternating shades.
     const band = board.tax_per && Math.floor(v / board.tax_per) % 2 ? "band" : "";
-    cells.push(cell(v, `mini ${over ? "over" : ""} ${v === res.value ? "here" : ""} ${band}`));
+    const heat = board.invoke_chart ? `heat h${v}` : "";
+    cells.push(cell(v, `mini ${over ? "over" : ""} ${v === res.value ? "here" : ""} ${band} ${heat}`));
   }
-  const resNote = board.tax_per
+  const resNote = board.invoke_chart ? robotNote(p, board) : board.tax_per
     ? t("ui.board.strip_tax", { n: p.tax ?? 0, resource_name: name })
     : res.limit !== null && res.limit !== undefined ? t("ui.board.strip_limit", { n: res.limit }) : "";
   const { removal_costs: costs, removal_index: used } = board;
@@ -192,7 +223,7 @@ export function boardStrip(view, p) {
           <span class="cbs-vp">${icon("star")}${p.vp} VP</span></span>
       </button>
       <div class="cb-panel cbs-box cbs-inf"><h6>${t("ui.panel.inf")}</h6><div class="cbs-big">${p.inf}</div>${devInf}</div>
-      <div class="cb-panel cbs-box cbs-res"><h6>${icon(board.tax_per ? "coins" : "cube")} ${name} <span>${resNote}</span></h6>
+      <div class="cb-panel cbs-box cbs-res"><h6>${icon(board.tax_per ? "coins" : board.invoke_chart ? "thermometer" : "cube")} ${name} <span>${resNote}</span></h6>
         <div class="cb-cells row" style="--n:${cells.length}">${cells.join("")}</div></div>
       <div class="cb-panel cbs-box cbs-rem"><h6>${t("ui.board.removal")} <span>${t("ui.board.strip_removal", { n: p.removal_cost ?? "–" })}</span> ${removed}</h6>
         <div class="cb-cells row" style="--n:${costs.length}">${removal}</div></div>

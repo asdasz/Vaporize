@@ -1,0 +1,13 @@
+# Robot market card 241 (legacy card number: 185).
+id: ROB-P241
+number: 241
+type: unit
+cost: 6
+elements: []
+class: robot
+source: private
+attack: 1
+health: {invoke: 1}
+triggers:
+  on_ally_death:   # you may move it into the dead ally's spot if that's a higher tier (up to tier 3)
+    - {do: move_self_to_freed_spot, max_tier: 3}

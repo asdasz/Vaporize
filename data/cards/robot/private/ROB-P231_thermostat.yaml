@@ -1,0 +1,11 @@
+# Robot market card 231 (legacy card number: 175).
+id: ROB-P231
+number: 231
+type: influence
+cost: 4
+elements: [wind]
+class: robot
+source: private
+effects:
+  - {do: gain_inf, amount: 2}
+  - {do: set_resource, amount: 4}

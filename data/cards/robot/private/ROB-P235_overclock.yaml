@@ -1,0 +1,15 @@
+# Robot market card 235 (legacy card number: 179).
+id: ROB-P235
+number: 235
+type: spell
+cost: 4
+elements: [fire, water]
+class: robot
+source: private
+effects:
+  - if: {value_at_least: {value: {count: {resource: {}}}, min: 4}}
+    then:
+      - {do: deal_damage, amount: {invoke: 2}, target: {side: any}}
+    else:
+      - {do: prepare}
+      - {do: draw, count: 1}

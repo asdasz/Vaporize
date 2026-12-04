@@ -22,21 +22,40 @@ def get_market(state: GameState, seat: int, market: str) -> MarketState:
     raise IllegalAction("error.unknown_market")
 
 
-def basic_price(state: GameState, catalog: Catalog) -> int | None:
+def player_price_modifier(state: GameState, catalog: Catalog, seat: int) -> int:
+    """Class passives that change every card's price for this player, e.g. Robot: at 0-1 heat cards cost 1 inf less,
+    at 6-7 heat 1 inf more (`resource_price_modifier` bands). 232 makes it count "as if you had 0 heat" this turn."""
+    player = state.players[seat]
+    rules = [p for p in catalog.cls(player.class_id).passives if p.get("modifier") == "resource_price_modifier"]
+    if not rules:
+        return 0
+    value = next((int(m["value"]) for m in player.turn_modifiers if m["kind"] == "price_as_resource"), player.resource)
+    return sum(
+        int(band["amount"])
+        for rule in rules
+        for band in rule["bands"]
+        if band.get("min", value) <= value <= band.get("max", value)
+    )
+
+
+def basic_price(state: GameState, catalog: Catalog, seat: int | None = None) -> int | None:
     top = state.basic_supply.top()
-    return catalog.card(top.def_id).cost if top else None
+    if top is None:
+        return None
+    extra = player_price_modifier(state, catalog, seat) if seat is not None else 0
+    return max(0, catalog.card(top.def_id).cost + extra)
 
 
 def price(state: GameState, catalog: Catalog, seat: int, market: str, slot: int) -> int | None:
     if market == "basic":
-        return basic_price(state, catalog)
+        return basic_price(state, catalog, seat)
     m = get_market(state, seat, market)
     if not 0 <= slot < len(m.row) or m.row.slots[slot] is None:
         return None
     card = m.row.slots[slot]
     assert card is not None
     mod = SHARED_PRICE_MODIFIERS[slot] if market == "shared" else 0
-    return max(0, catalog.card(card.def_id).cost + mod)
+    return max(0, catalog.card(card.def_id).cost + mod + player_price_modifier(state, catalog, seat))
 
 
 def market_params(state: GameState, market: MarketState, slot: int) -> dict[str, int]:
@@ -192,7 +211,7 @@ def slide(state: GameState, m: MarketState, name: str, events: list[Event]) -> N
 
 def legal_market(state: GameState, catalog: Catalog, seat: int) -> dict[str, object]:
     out: dict[str, object] = {}
-    basic = basic_price(state, catalog)
+    basic = basic_price(state, catalog, seat)
     out["basic_buy"] = basic is not None and basic <= state.players[seat].inf
     alt: list[dict[str, object]] = []
     for name, slots in (("shared", range(SHARED_MARKET_SIZE)), ("private", range(PRIVATE_MARKET_SIZE)), ("basic", range(1))):

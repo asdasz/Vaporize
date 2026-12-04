@@ -1,0 +1,11 @@
+# Robot market card 234 (legacy card number: 178).
+id: ROB-P234
+number: 234
+type: influence
+cost: 9
+elements: [lightning]
+class: robot
+source: private
+effects:
+  - {do: gain_inf, amount: 5}
+  - {do: sacrifice_ally, inf: half_cost}   # may kill one of your units: its printed cost / 2, rounded up, min. 1

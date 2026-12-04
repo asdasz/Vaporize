@@ -1,0 +1,11 @@
+# Robot starter card 204 (legacy card number: 164).
+id: ROB-S204
+number: 204
+type: influence
+cost: 0
+elements: [lightning]
+class: robot
+source: starter
+effects:
+  - do: gain_inf
+    amount: 1

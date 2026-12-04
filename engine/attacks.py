@@ -129,7 +129,9 @@ def attack(
     thorns = sum(int(m.get("thorns", 0)) for m in target_mods)
     thorns += sum(int(m.get("ally_thorns", 0)) for _, u in state.units_of(target.owner) for m in catalog.card(u.def_id).modifiers)
     if thorns and find_unit(state, attacker_uid):  # "deal 1 dmg to all units that attack this unit"
-        damage_unit(EffectContext(state, catalog, target.owner, target, events), attacker_uid, thorns)
+        child = ctx.as_seat(target.owner, target)  # thorns are the target owner's damage (deaths may ask, e.g. 241)
+        damage_unit(child, attacker_uid, thorns)
+        ctx.adopt(child)
     if ctx.kills:
         for marked_seat, vp in attacker.temp_kill_vp:  # e.g. 761: "if this attack kills any unit, gain 1 VP"
             state.players[marked_seat].vp += vp

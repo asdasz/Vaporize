@@ -1,0 +1,12 @@
+# Robot market card 238 (legacy card number: 182).
+id: ROB-P238
+number: 238
+type: spell
+cost: 11
+elements: [fire]
+class: robot
+source: private
+effects:
+  - {do: set_resource, amount: 7}
+  - {do: draw, count: 2}
+  - {do: lock_resource}   # until the end of this turn, ignore any change to your heat

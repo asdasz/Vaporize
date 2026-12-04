@@ -691,5 +691,118 @@
   "MON-P145": {
     "name": "MON 145 · Unit",
     "text": "**When played**: if this unit enters the board with 10 HP or more, it gains a **shield**."
+  },
+  "ROB-S201": {
+    "name": "ROB 201 · Influence",
+    "text": "Gain 1 inf."
+  },
+  "ROB-S202": {
+    "name": "ROB 202 · Influence",
+    "text": "Gain 1 inf."
+  },
+  "ROB-S203": {
+    "name": "ROB 203 · Influence",
+    "text": "Gain 1 inf."
+  },
+  "ROB-S204": {
+    "name": "ROB 204 · Influence",
+    "text": "Gain 1 inf."
+  },
+  "ROB-S205": {
+    "name": "ROB 205 · Influence",
+    "text": "Gain 1 inf."
+  },
+  "ROB-S206": {
+    "name": "ROB 206 · Influence",
+    "text": "Gain 1 inf."
+  },
+  "ROB-S207": {
+    "name": "ROB 207 · Spell",
+    "text": "**Prepare**."
+  },
+  "ROB-S208": {
+    "name": "ROB 208 · Spell",
+    "text": "Deal [**invoke**] + 1 damage to a unit on the same tier as any of your units."
+  },
+  "ROB-S209": {
+    "name": "ROB 209 · Spell",
+    "text": "Lose 2 heat."
+  },
+  "ROB-S210": {
+    "name": "ROB 210 · Influence",
+    "text": "Gain 1 inf."
+  },
+  "ROB-S211": {
+    "name": "ROB 211 · Unit",
+    "text": "**When played**: gain 1 heat."
+  },
+  "ROB-S212": {
+    "name": "ROB 212 · Unit",
+    "text": ""
+  },
+  "ROB-P231": {
+    "name": "ROB 231 · Influence",
+    "text": "Gain 2 inf and set your heat to 4."
+  },
+  "ROB-P232": {
+    "name": "ROB 232 · Influence",
+    "text": "Gain [**invoke**] inf. This turn, card prices on the market change as if you had 0 heat."
+  },
+  "ROB-P233": {
+    "name": "ROB 233 · Influence",
+    "text": "Gain 1 inf for each heat you have (max. 5), then lose all of your heat."
+  },
+  "ROB-P234": {
+    "name": "ROB 234 · Influence",
+    "text": "Gain 5 inf. You may kill one of your units to gain its printed cost halved (rounded up, min. 1) as inf."
+  },
+  "ROB-P235": {
+    "name": "ROB 235 · Spell",
+    "text": "If your heat is at least 4, deal [**invoke**] + 2 damage to a single unit. Otherwise, **prepare** and draw 1 card."
+  },
+  "ROB-P236": {
+    "name": "ROB 236 · Spell",
+    "text": "Give all your units 2 HP and +2 attack this turn."
+  },
+  "ROB-P237": {
+    "name": "ROB 237 · Spell",
+    "text": "Deal 1 damage to all units on a single tier, then lose 1 heat. You may repeat this up to 3 more times while your heat is above 0."
+  },
+  "ROB-P238": {
+    "name": "ROB 238 · Spell",
+    "text": "Set your heat to 7 and draw 2 cards. Until the end of this turn, ignore any change to your heat."
+  },
+  "ROB-P239": {
+    "name": "ROB 239 · Unit",
+    "text": "This unit takes 1 less damage while your heat is 0 or 1."
+  },
+  "ROB-P240": {
+    "name": "ROB 240 · Unit",
+    "text": "**End of turn**: if this unit's row is full, your other units in this row gain 1 HP."
+  },
+  "ROB-P241": {
+    "name": "ROB 241 · Unit",
+    "text": "Whenever one of your other units dies, you may move this unit into its spot (up to tier 3)."
+  },
+  "ROB-P242": {
+    "name": "ROB 242 · Unit",
+    "text": "**When played**: loses 1 HP for each heat you have."
+  },
+  "ROB-P243": {
+    "name": "ROB 243 · Unit",
+    "text": "**When played**, choose one: gain 4 HP; gain 3 attack; or move it to tier 2. If you control at least 2 units with your non-primary elements, choose once more.",
+    "options": [
+      "Gain 4 HP",
+      "Gain 3 attack",
+      "Move it to tier 2"
+    ]
+  },
+  "ROB-P244": {
+    "name": "ROB 244 · Unit",
+    "text": "Whenever your heat resets from 7 to 0, gain 1 VP."
+  },
+  "ROB-P245": {
+    "name": "ROB 245 · Unit",
+    "text": "This unit's attack is equal to your heat. Whenever you reach 7 heat, kill this unit and deal 7 damage **split** among the units on its tier. Gain 1 VP for each unit killed this way."
   }
 }

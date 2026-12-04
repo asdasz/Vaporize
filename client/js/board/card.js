@@ -111,9 +111,9 @@ export function marketCard(entry, { affordable = null, showModifier = false, own
   const priceClass = affordable === true ? "ok" : "";
   const dim = affordable === false ? "dim" : "";
   const border = ownerSeat !== null ? `style="border-left:3px solid ${seatColor(ownerSeat)}"` : "";
-  // Printed cost stays on the badge; the slot modifier is shown next to it, e.g. "5 (−1)".
+  // Printed cost stays on the badge; the modifier (shared slot, Robot heat) is shown next to it, e.g. "5 (−1)".
   // Affordability (green badge) uses the real price.
-  const mod = showModifier && modifier ? `<span class="mod">(${modifier > 0 ? `+${modifier}` : `−${-modifier}`})</span>` : "";
+  const mod = (showModifier || modifier) && modifier ? `<span class="mod">(${modifier > 0 ? `+${modifier}` : `−${-modifier}`})</span>` : "";
   const stats =
     card.type === "unit"
       ? `<span class="mstats">${icon("attack")}${statText(card.attack)} ${icon("health")}${statText(card.health, card.min_health)}</span>`

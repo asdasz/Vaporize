@@ -129,11 +129,18 @@ def deal_damage_tier(ctx: EffectContext, p: dict[str, Any]) -> None:
         damage_unit(ctx, unit.uid, amount)
 
 
-@effect("heal_all", required=("amount", "target"))
+@effect("heal_all", required=("amount", "target"), optional=("same_tier", "exclude_self"))
 def heal_all(ctx: EffectContext, p: dict[str, Any]) -> None:
-    """Give HP to every matching unit."""
+    """Give HP to every matching unit. `same_tier`: only on the tier of the unit with this ability (240);
+    `exclude_self`: not that unit itself."""
     amount = resolve_value(ctx, p["amount"])
-    for _, unit in find_targets(ctx.state, ctx.seat, p["target"]):
+    source_uid = ctx.source.uid if ctx.source else None
+    source_tier = next((t for t, u in ctx.state.units_of(ctx.seat) if u.uid == source_uid), None)
+    for tier, unit in find_targets(ctx.state, ctx.seat, p["target"]):
+        if p.get("same_tier") and tier != source_tier:
+            continue
+        if p.get("exclude_self") and unit.uid == source_uid:
+            continue
         heal_unit(ctx, unit.uid, amount)
 
 
@@ -236,10 +243,10 @@ def destroy_tier(ctx: EffectContext, p: dict[str, Any]) -> None:
             destroy_unit(ctx, unit)
 
 
-@effect("sacrifice_ally", optional=("transfer_hp", "vp"))
+@effect("sacrifice_ally", optional=("transfer_hp", "vp", "inf"))
 def sacrifice_ally(ctx: EffectContext, p: dict[str, Any]) -> None:
     """You may kill another of your units. `transfer_hp`: this unit gains its HP. `vp: tier_minus_one`: gain VP
-    equal to the killed unit's tier − 1."""
+    equal to the killed unit's tier − 1. `inf: half_cost`: gain its printed cost halved, rounded up, min. 1 (234)."""
     from engine.combat import destroy_unit
 
     source_uid = ctx.source.uid if ctx.source else None
@@ -263,9 +270,47 @@ def sacrifice_ally(ctx: EffectContext, p: dict[str, Any]) -> None:
     if p.get("transfer_hp") and ctx.source is not None:
         ctx.source.current_hp = (ctx.source.current_hp or 0) + hp
         ctx.emit("log.heal", card=ctx.source.def_id, owner=ctx.source.owner, amount=hp)
+    if p.get("inf") == "half_cost":
+        gained = max(1, (ctx.catalog.card(unit.def_id).cost + 1) // 2)
+        ctx.player.inf += gained
+        ctx.emit("log.gain_inf", seat=ctx.seat, amount=gained)
     if p.get("vp") == "tier_minus_one" and tier > 1:
         ctx.player.vp += tier - 1
         ctx.emit("log.gain_vp", seat=ctx.seat, amount=tier - 1)
+
+
+@effect("self_destruct_split", required=("amount",), optional=("vp_per_kill",))
+def self_destruct_split(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """245: kill the unit with this ability, then deal `amount` damage split among the units on the tier it stood on
+    (every player's). Gain `vp_per_kill` VP for each unit that damage kills."""
+    from engine.combat import destroy_unit
+
+    unit = ctx.source
+    tier = next((t for t, u in ctx.state.units_of(ctx.seat) if unit is not None and u.uid == unit.uid), None)
+    if unit is None or tier is None:
+        return
+    destroy_unit(ctx, unit)
+    amount = resolve_value(ctx, p["amount"])
+    targets = {u.uid: t for pl in ctx.state.players for t, u in ctx.state.units_of(pl.seat) if t == tier}
+    if not targets or amount <= 0:
+        return
+    answer = ctx.ask(
+        Prompt(
+            kind="split_damage",
+            key="prompt.self_destruct_split",
+            params={"amount": amount, "card": unit.def_id, "tier": tier},
+            options=tuple(targets),
+            total=amount,
+            tiers=targets,
+        )
+    )
+    before = ctx.kills
+    for uid, part in (answer or {}).items():
+        damage_unit(ctx, uid, part)
+    vp = int(p.get("vp_per_kill", 0)) * (ctx.kills - before)
+    if vp:
+        ctx.player.vp += vp
+        ctx.emit("log.gain_vp", seat=ctx.seat, amount=vp)
 
 
 @effect("heal_self", required=("amount",))

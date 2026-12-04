@@ -1,0 +1,15 @@
+# Robot market card 245 (legacy card number: 189).
+id: ROB-P245
+number: 245
+type: unit
+cost: 8
+elements: [fire]
+class: robot
+source: private
+attack: 0                  # printed "X": its attack is your heat
+health: 6
+modifiers:
+  - attack_equals_resource: true
+triggers:
+  on_resource_max:     # whenever you reach 7 heat
+    - {do: self_destruct_split, amount: 7, vp_per_kill: 1}

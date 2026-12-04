@@ -92,6 +92,24 @@ def _source_hp_at_least(ctx: EffectContext, p: dict[str, Any]) -> bool:
     return any(u.uid == ctx.source.uid and (u.current_hp or 0) >= p["min"] for _, u in ctx.state.units_of(ctx.seat))
 
 
+def _source_row_full(ctx: EffectContext, p: dict[str, Any]) -> bool:
+    """Every spot of the row the unit with this ability stands in is taken (240). Undeveloped tokens have no row."""
+    if ctx.source is None or ctx.player.tokens.find(ctx.source.uid):
+        return False
+    tier = next((t for t, u in ctx.state.units_of(ctx.seat) if u.uid == ctx.source.uid), None)
+    if tier is None:
+        return False
+    row = ctx.state.tier4 if tier == 4 else ctx.player.tiers[tier]
+    return not row.has_free()
+
+
+def _ally_units_with_elements(ctx: EffectContext, p: dict[str, Any]) -> bool:
+    """You control at least `min` units with a matching element (e.g. `non_primary`, 243; the unit itself counts)."""
+    primary = ctx.class_def.primary_elements
+    units = [u for _, u in ctx.state.units_of(ctx.seat)]
+    return sum(1 for u in units if _matches(elements_of(u, ctx.catalog), p["filter"], primary)) >= p["min"]
+
+
 def _removed_this_turn(ctx: EffectContext, p: dict[str, Any]) -> bool:
     return ctx.player.removals_this_turn >= p["min"]
 
@@ -110,6 +128,8 @@ _CONDITIONS: dict[str, tuple[ConditionFn, frozenset[str], frozenset[str]]] = {
     "removed_this_turn": (_removed_this_turn, frozenset({"min"}), frozenset()),
     "ally_unit_hp_at_least": (_ally_unit_hp_at_least, frozenset({"min"}), frozenset()),
     "source_hp_at_least": (_source_hp_at_least, frozenset({"min"}), frozenset()),
+    "source_row_full": (_source_row_full, frozenset(), frozenset()),
+    "ally_units_with_elements": (_ally_units_with_elements, frozenset({"filter", "min"}), frozenset()),
 }
 
 

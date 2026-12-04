@@ -52,6 +52,7 @@ class PlayerState:
     prepares_this_turn: int = 0  # every prepare triggered this turn (start-of-turn ones included)
     enemy_kills_this_turn: int = 0  # enemy units destroyed by this player's cards or units this turn
     kills_this_turn: int = 0  # every unit (any owner) destroyed by this player's cards or units this turn (138)
+    developments_this_turn: int = 0  # Robot: the first development each turn is cheaper
     units_lost_this_turn: int = 0  # this player's units that died during the current turn, whoever's turn it is (131)
     locked_cards: list[str] = field(default_factory=list)  # hand cards revealed "won't be played this turn"
     removals_this_turn: int = 0  # cards removed from the game this turn

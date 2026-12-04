@@ -1,0 +1,11 @@
+# Robot starter card 210 (legacy card number: 171).
+id: ROB-S210
+number: 210
+type: influence
+cost: 0
+elements: [water]
+class: robot
+source: starter
+effects:
+  - do: gain_inf
+    amount: 1

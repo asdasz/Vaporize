@@ -153,9 +153,11 @@ export function promptPanel(view, store) {
   const pending = view.pending;
   if (!pending) return "";
   const cardLabel = pending.kind === "end_turn" ? t("ui.pending.end_turn") : pending.card ? cardName(pending.card.id) : "";
-  const headKey = pending.kind === "attack" ? "ui.prompt.attacking" : "ui.prompt.playing";
+  const headKey = { attack: "ui.prompt.attacking", develop: "ui.prompt.developing" }[pending.kind] || "ui.prompt.playing";
+  const answerer = pending.answerer ?? pending.seat;
   if (!pending.prompt) {
-    return `<div class="prompt waiting">${t("ui.prompt.waiting", { player: playerName(view, pending.seat), card_name: cardLabel })}</div>`;
+    // Usually the acting player chooses; sometimes another player must answer (e.g. 241 when their unit dies).
+    return `<div class="prompt waiting">${t("ui.prompt.waiting", { player: playerName(view, answerer), card_name: cardLabel })}</div>`;
   }
   const prompt = pending.prompt;
   const draft = store.draft || {};

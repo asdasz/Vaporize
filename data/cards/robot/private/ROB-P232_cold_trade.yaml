@@ -1,0 +1,11 @@
+# Robot market card 232 (legacy card number: 176).
+id: ROB-P232
+number: 232
+type: influence
+cost: 7
+elements: [wind]
+class: robot
+source: private
+effects:
+  - {do: gain_inf, amount: {invoke: 0}}
+  - {do: price_as_resource, value: 0}   # this turn, card prices as if you had 0 heat

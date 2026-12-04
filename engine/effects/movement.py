@@ -103,7 +103,7 @@ def develop(ctx: EffectContext, p: dict[str, Any]) -> None:
     )
     if uid is None:
         return
-    develop_unit(ctx.state, ctx.catalog, ctx.seat, next(o for o in options if o.uid == uid), ctx.events)
+    develop_unit(ctx.state, ctx.catalog, ctx.seat, next(o for o in options if o.uid == uid), ctx.events, ctx)
 
 
 def _slot_of(state: GameState, unit: CardInstance) -> tuple[SlotRow, int]:
@@ -162,7 +162,7 @@ def _can_move_self(state: GameState, seat: int, p: dict[str, Any]) -> bool:
     return _row(state, seat, p["tier"]).has_free()
 
 
-@effect("move_self_to_tier", required=("tier",), can_apply=_can_move_self)
+@effect("move_self_to_tier", required=("tier",), optional=("if_free",), can_apply=_can_move_self)
 def move_self_to_tier(ctx: EffectContext, p: dict[str, Any]) -> None:
     """Move the unit with this ability straight to `tier` (needs a free spot), e.g. 799."""
     from engine.development import unit_tier
@@ -170,7 +170,43 @@ def move_self_to_tier(ctx: EffectContext, p: dict[str, Any]) -> None:
     unit = ctx.source
     found = unit_tier(ctx.state, ctx.seat, unit.uid) if unit else None
     if found is None or not _row(ctx.state, ctx.seat, p["tier"]).has_free():
+        if p.get("if_free"):  # 243 "place it in tier 2": nothing happens when that tier is full
+            return
         raise IllegalAction("error.tier_full", tier=p["tier"])
     _row(ctx.state, ctx.seat, found[0]).take(unit.uid)
     _row(ctx.state, ctx.seat, p["tier"]).place(unit)
     ctx.emit("log.unit_moved", card=unit.def_id, owner=unit.owner, tier=p["tier"])
+
+
+@effect("move_self_to_freed_spot", optional=("max_tier",))
+def move_self_to_freed_spot(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """241 (`on_ally_death`): the owner may move this unit into the spot the dead ally left, if that spot is on a higher
+    tier (at most `max_tier`). The owner is asked, even during another player's turn."""
+    from engine.development import unit_tier
+
+    spot = ctx.trigger
+    unit = ctx.source
+    found = unit_tier(ctx.state, ctx.seat, unit.uid) if unit else None
+    tier, slot = spot.get("tier"), spot.get("slot")
+    if found is None or unit is None or tier is None or slot is None or spot.get("owner") != ctx.seat:
+        return
+    if tier > int(p.get("max_tier", 3)) or tier <= found[0] or ctx.state.players[ctx.seat].tokens.find(unit.uid):
+        return
+    row = _row(ctx.state, ctx.seat, tier)
+    if row.slots[slot] is not None:
+        return
+    answer = ctx.ask(
+        Prompt(
+            kind="choose_unit",
+            key="prompt.move_to_freed_spot",
+            params={"card": unit.def_id, "tier": tier, "skip_key": "ui.prompt.stay"},
+            options=(unit.uid,),
+            allow_skip=True,
+            cancellable=False,
+        )
+    )
+    if answer is None:
+        return
+    _row(ctx.state, ctx.seat, found[0]).take(unit.uid)
+    row.place(unit, slot)
+    ctx.emit("log.unit_moved", card=unit.def_id, owner=unit.owner, tier=tier)

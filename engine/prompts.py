@@ -28,6 +28,7 @@ class Prompt:
     tiers: dict[str, int] = field(default_factory=dict)  # split_damage: uid -> tier
     allow_skip: bool = False  # answer None skips an optional effect
     cancellable: bool = True  # False once hidden information has been shown (e.g. scout)
+    seat: int | None = None  # who answers (set by EffectContext.ask); may differ from the acting player (e.g. 241)
 
     def option_ids(self) -> list[str]:
         if self.kind in ("choose_card", "choose_cards", "order_cards"):
@@ -95,6 +96,7 @@ class Prompt:
             "tiers": dict(self.tiers),
             "allow_skip": self.allow_skip,
             "cancellable": self.cancellable,
+            "seat": self.seat,
         }
 
 
@@ -115,6 +117,12 @@ class PendingChoice:
     answers: list[Any]
     prompt: Prompt
     swap: tuple[str, str] | None = None  # element swap chosen when the card was played
-    kind: str = "play"  # "play" (a card), "end_turn" (end-of-turn abilities) or "attack" (on-attack abilities)
+    kind: str = "play"  # "play" (a card), "end_turn" (end- and next start-of-turn abilities), "attack" or "develop"
     hand_discards: tuple[str, ...] = ()  # end_turn: chosen hand-card discards
     target_uid: str = ""  # attack: the attacked unit (card_uid holds the attacker)
+    pay: str = "inf"  # develop: how the development is paid
+
+    @property
+    def answerer(self) -> int:
+        """The player who must answer the prompt (usually the acting player)."""
+        return self.seat if self.prompt.seat is None else self.prompt.seat

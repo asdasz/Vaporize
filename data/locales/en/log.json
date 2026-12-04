@@ -75,5 +75,12 @@
   "bank_take": "{player} takes {amount} {resource_name} from {card_name}.",
   "bank_doubled": "The {resource_name} on {card_name} doubles to {amount}.",
   "unit_developed_resource": "{player} develops {card_name} to Tier {tier} for {cost} {resource_name}.",
-  "market_card_left": "{card_name} leaves the {market_name}."
+  "market_card_left": "{card_name} leaves the {market_name}.",
+  "develop_cancelled": "{player} doesn't develop after all.",
+  "resource_reset": "{player}'s {resource_name} goes above the top and resets to 0.",
+  "resource_locked": "{player}'s {resource_name} can't change for the rest of this turn.",
+  "resource_unchanged": "{player}'s {resource_name} doesn't change (locked this turn).",
+  "invoke_chart": "{player} invokes for {value} (at {heat} {resource_name}).",
+  "price_as_resource": "This turn {player}'s card prices count as if they had {value} {resource_name}.",
+  "unit_attack_gained": "{card_name} ({owner_name}) gains +{amount} attack."
 }

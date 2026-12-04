@@ -1,0 +1,11 @@
+# Robot market card 236 (legacy card number: 180).
+id: ROB-P236
+number: 236
+type: spell
+cost: 7
+elements: [lightning]
+class: robot
+source: private
+effects:
+  - {do: heal_all, amount: 2, target: {side: ally}}
+  - {do: boost_attack, amount: 2}   # this turn

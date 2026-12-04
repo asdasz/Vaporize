@@ -20,13 +20,16 @@ def destroy_unit(ctx: EffectContext, unit: CardInstance) -> None:
     """Remove a unit from the board. Cards go to the owner's discard pile; tokens are deleted."""
     state = ctx.state
     owner = state.players[unit.owner]
+    spot: dict[str, int] = {}  # the freed tier spot (not for tokens that never developed)
     if owner.tokens.find(unit.uid):
         owner.tokens.take(unit.uid)
     elif state.tier4.find(unit.uid):
+        spot = {"tier": 4, "slot": _slot_index(state.tier4.slots, unit.uid)}
         state.tier4.take(unit.uid)
     else:
-        for row in owner.tiers.values():
+        for tier, row in owner.tiers.items():
             if row.find(unit.uid):
+                spot = {"tier": tier, "slot": _slot_index(row.slots, unit.uid)}
                 row.take(unit.uid)
                 break
     ctx.emit("log.unit_destroyed", card=unit.def_id, owner=unit.owner)
@@ -35,7 +38,6 @@ def destroy_unit(ctx: EffectContext, unit: CardInstance) -> None:
     owner.units_lost_this_turn += 1
     if unit.owner != ctx.seat:
         ctx.player.enemy_kills_this_turn += 1
-    _enemy_death_triggers(ctx, unit.owner)
     # Cards like "while in your discard pile: gain 1 VP whenever you kill a unit" (played cards count too).
     killer = ctx.player
     vp = sum(
@@ -52,26 +54,38 @@ def destroy_unit(ctx: EffectContext, unit: CardInstance) -> None:
             ctx.emit("log.shuffled_on_death", card=unit.def_id, owner=unit.owner)
         else:
             owner.discard.put_bottom(unit)
+    _death_triggers(ctx, unit.owner, spot)
 
 
-def _enemy_death_triggers(ctx: EffectContext, dead_owner: int) -> None:
-    """Units with `on_enemy_death` react whenever another player's unit dies (e.g. 137 "gain 1 gold")."""
+def _slot_index(slots: list[CardInstance | None], uid: str) -> int:
+    return next(i for i, c in enumerate(slots) if c is not None and c.uid == uid)
+
+
+def _death_triggers(ctx: EffectContext, dead_owner: int, spot: dict[str, int]) -> None:
+    """React to a unit dying: `on_enemy_death` for other players' units (e.g. 137 "gain 1 gold"), `on_ally_death`
+    for its owner's other units (e.g. 241, which may ask its owner, even on another player's turn)."""
     from engine.resolver import resolve_effects  # local import: resolver imports the effects package
 
     for player in ctx.state.players:
-        if player.seat == dead_owner:
-            continue
+        trigger = "on_ally_death" if player.seat == dead_owner else "on_enemy_death"
         for _, unit in ctx.state.units_of(player.seat):
-            nodes = ctx.catalog.card(unit.def_id).triggers.get("on_enemy_death", ())
-            if nodes and not unit.is_token:
-                resolve_effects(EffectContext(ctx.state, ctx.catalog, player.seat, unit, ctx.events), nodes)
+            nodes = ctx.catalog.card(unit.def_id).triggers.get(trigger, ())
+            if nodes and not unit.is_token and find_unit(ctx.state, unit.uid):
+                child = ctx.as_seat(player.seat, unit, {**spot, "owner": dead_owner})
+                resolve_effects(child, nodes)
+                ctx.adopt(child)
 
 
 def unit_attack(state: GameState, catalog: Catalog, unit: CardInstance) -> int:
     """A unit's attack right now: its fixed attack (or its current HP with `attack_equals_hp`, 143),
     this turn's bonuses and `ally_attack_bonus` auras of its owner's other units (043)."""
     mods = catalog.card(unit.def_id).modifiers
-    base = (unit.current_hp or 0) if any(m.get("attack_equals_hp") for m in mods) else (unit.fixed_attack or 0)
+    if any(m.get("attack_equals_hp") for m in mods):
+        base = unit.current_hp or 0
+    elif any(m.get("attack_equals_resource") for m in mods):  # 245: "attack equal to your current heat"
+        base = state.players[unit.owner].resource
+    else:
+        base = unit.fixed_attack or 0
     aura = sum(
         int(m.get("ally_attack_bonus", 0))
         for _, other in state.units_of(unit.owner)
@@ -93,6 +107,12 @@ def damage_unit(ctx: EffectContext, uid: str, amount: int) -> None:
     catalog = ctx.catalog
     # "all your units receive 1 less dmg from all sources" (auras on the owner's board)
     amount -= sum(int(m.get("ally_damage_reduction", 0)) for _, u in ctx.state.units_of(unit.owner) for m in catalog.card(u.def_id).modifiers)
+    # 239: "reduce dmg this unit takes by 1 if your heat is 0 or 1"
+    owner_resource = ctx.state.players[unit.owner].resource
+    for m in catalog.card(unit.def_id).modifiers:
+        rule = m.get("damage_reduction_at_resource")
+        if rule and rule.get("min", owner_resource) <= owner_resource <= rule.get("max", owner_resource):
+            amount -= int(rule.get("amount", 1))
     cap = min((int(m["max_damage_per_hit"]) for m in catalog.card(unit.def_id).modifiers if "max_damage_per_hit" in m), default=None)
     if cap is not None:
         amount = min(amount, cap)  # "takes max. N damage from a single source"
@@ -110,7 +130,9 @@ def damage_unit(ctx: EffectContext, uid: str, amount: int) -> None:
     if nodes and not unit.is_token:  # e.g. 791 "whenever this unit takes dmg and survives, gain 1 VP"
         from engine.resolver import resolve_effects
 
-        resolve_effects(EffectContext(ctx.state, catalog, unit.owner, unit, ctx.events), nodes)
+        child = ctx.as_seat(unit.owner, unit)
+        resolve_effects(child, nodes)
+        ctx.adopt(child)
 
 
 def _cheat_death(ctx: EffectContext, unit: CardInstance) -> bool:

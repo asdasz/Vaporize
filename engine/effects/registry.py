@@ -78,7 +78,7 @@ def validate_effects(nodes: Any, where: str) -> list[str]:
             errors += [f"{w}: unknown key {k!r} in repeat" for k in sorted(node.keys() - {"repeat", "effects"})]
             continue
         if "choose_one" in node:
-            extra = node.keys() - {"choose_one", "label"}
+            extra = node.keys() - {"choose_one", "label", "labels"}
             errors += [f"{w}: unknown key {k!r} in choose_one" for k in sorted(extra)]
             options = node["choose_one"]
             if not isinstance(options, list) or len(options) < 2:

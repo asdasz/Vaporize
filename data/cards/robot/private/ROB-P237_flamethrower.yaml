@@ -1,0 +1,16 @@
+# Robot market card 237 (legacy card number: 181).
+id: ROB-P237
+number: 237
+type: spell
+cost: 4
+elements: [fire]
+class: robot
+source: private
+effects:
+  - {do: deal_damage_tier, amount: 1}
+  - {do: lose_resource, amount: 1}
+  - do: pay_resource_times   # repeat up to 3 more times, 1 heat each, while your heat is above 0
+    cost: 1
+    times: 3
+    effects:
+      - {do: deal_damage_tier, amount: 1}

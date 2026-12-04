@@ -50,7 +50,9 @@ def _run_unit_triggers(
             _run(state, catalog, seat, unit, nodes, events, answers)
 
 
-def start_turn(state: GameState, catalog: Catalog, events: list[Event]) -> None:
+def start_turn(state: GameState, catalog: Catalog, events: list[Event], answers: Answers | None = None) -> None:
+    """Start the current player's turn. Start-of-turn abilities may ask (e.g. a Robot prepare); `answers` are shared
+    with the end of the previous turn, which is replayed like a card until every question is answered."""
     player = state.current_player
     for other in state.players:
         other.units_lost_this_turn = 0  # "killed this turn" counts the current turn only
@@ -61,6 +63,7 @@ def start_turn(state: GameState, catalog: Catalog, events: list[Event]) -> None:
     player.prepares_this_turn = 0
     player.enemy_kills_this_turn = 0
     player.kills_this_turn = 0
+    player.developments_this_turn = 0
     player.locked_cards = []
     player.removals_this_turn = 0
     player.turn_modifiers = []
@@ -68,6 +71,7 @@ def start_turn(state: GameState, catalog: Catalog, events: list[Event]) -> None:
     player.prepares_this_turn = 0
     player.enemy_kills_this_turn = 0
     player.kills_this_turn = 0
+    player.developments_this_turn = 0
     player.locked_cards = []
     player.removals_this_turn = 0
     player.free_refresh_used = False
@@ -76,8 +80,8 @@ def start_turn(state: GameState, catalog: Catalog, events: list[Event]) -> None:
     cdef = catalog.cls(player.class_id)
     player.any_tier_attacks = sum(1 for p in cdef.passives if p.get("modifier") == "any_tier_attack_once_per_turn")
     events.append(Event("log.turn_started", {"seat": player.seat, "round": state.round}))
-    _run_class_trigger(state, catalog, player.seat, "sot", events)
-    _run_unit_triggers(state, catalog, player.seat, "sot", events)
+    _run_class_trigger(state, catalog, player.seat, "sot", events, answers)
+    _run_unit_triggers(state, catalog, player.seat, "sot", events, answers)
 
 
 def score_units(state: GameState, catalog: Catalog, seat: int, events: list[Event]) -> int:
@@ -137,12 +141,13 @@ def end_turn(
     player.prepares_this_turn = 0
     player.enemy_kills_this_turn = 0
     player.kills_this_turn = 0
+    player.developments_this_turn = 0
     player.locked_cards = []
     player.removals_this_turn = 0
     # 4. Draw back up to 7.
     draw_up_to(state, seat, HAND_SIZE, events)
     events.append(Event("log.turn_ended", {"seat": seat}))
-    _advance(state, catalog, events)
+    _advance(state, catalog, events, shared)
 
 
 def _grow_banks(state: GameState, catalog: Catalog, seat: int, events: list[Event]) -> None:
@@ -153,7 +158,7 @@ def _grow_banks(state: GameState, catalog: Catalog, seat: int, events: list[Even
             events.append(Event("log.bank_doubled", {"seat": seat, "card": unit.def_id, "amount": unit.stored}))
 
 
-def _advance(state: GameState, catalog: Catalog, events: list[Event]) -> None:
+def _advance(state: GameState, catalog: Catalog, events: list[Event], answers: Answers | None = None) -> None:
     nxt = (state.current + 1) % len(state.players)
     if nxt == state.first_player:
         if any(p.vp >= VP_GOAL for p in state.players):
@@ -162,7 +167,7 @@ def _advance(state: GameState, catalog: Catalog, events: list[Event]) -> None:
         state.round += 1
         events.append(Event("log.round_started", {"round": state.round}))
     state.current = nxt
-    start_turn(state, catalog, events)
+    start_turn(state, catalog, events, answers)
 
 
 def highest_tier(state: GameState, seat: int) -> int:

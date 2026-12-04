@@ -35,11 +35,15 @@ UNIT_MODIFIERS = {
     "develop_with_resource",  # may be developed paying the class resource instead of inf (unused since the 145 rework)
     "ally_attack_bonus",  # 043: your other units get +N attack while this unit is on the board
     "attack_equals_hp",  # 143: its attack is its current HP
+    "attack_equals_resource",  # 245: its attack is its owner's class resource (heat)
+    "damage_reduction_at_resource",  # 239: {max, amount}: takes less damage while its owner's resource is in range
 }
 CLASS_MODIFIERS = {
     "spell_invoke_bonus", "element_swap_once_per_turn",
     "unit_health_bonus",  # Monarch: your units enter play with +N HP
     "any_tier_attack_once_per_turn",  # Monarch: once per turn a unit may attack without tier restrictions
+    "first_develop_discount",  # Robot: your first development each turn costs `amount` less
+    "resource_price_modifier",  # Robot: card prices change with your heat (`bands`: [{min, max, amount}])
 }
 CARD_INVOKE_KEYS = {"free", "max"}
 
@@ -189,8 +193,11 @@ def parse_class(raw: Any, where: str) -> tuple[ClassDef | None, list[str]]:
 
     res = raw["resource"]
     resource = ResourceRule(
-        key=res["key"], start=res.get("start", 0), limit=res.get("limit"), hard_max=res.get("hard_max")
+        key=res["key"], start=res.get("start", 0), limit=res.get("limit"), hard_max=res.get("hard_max"),
+        overflow=res.get("overflow"),
     )
+    if resource.overflow not in (None, "reset"):
+        errors.append(f"{where}: resource.overflow must be 'reset'")
     tiers: dict[int, TierRule] = {}
     for tier in (1, 2, 3, 4):
         t = raw["tiers"].get(tier)
@@ -216,6 +223,10 @@ def parse_class(raw: Any, where: str) -> tuple[ClassDef | None, list[str]]:
     invoke_mode = (raw.get("invoke") or {}).get("mode")
     if invoke_mode not in INVOKE_MODES:
         errors.append(f"{where}: invoke.mode must be one of {INVOKE_MODES}")
+    if invoke_mode == "resource_chart":
+        chart = (raw.get("invoke") or {}).get("chart")
+        if not isinstance(chart, list) or not chart or any(not isinstance(v, int) for v in chart):
+            errors.append(f"{where}: invoke.chart must be a list of integers (value per resource amount)")
     invoke_max = (raw.get("invoke") or {}).get("max")
     if invoke_max is not None and (isinstance(invoke_max, bool) or not isinstance(invoke_max, int) or invoke_max < 1):
         errors.append(f"{where}: invoke.max must be a positive integer")

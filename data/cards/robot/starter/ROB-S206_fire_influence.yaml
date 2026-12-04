@@ -1,0 +1,11 @@
+# Robot starter card 206 (legacy card number: 167).
+id: ROB-S206
+number: 206
+type: influence
+cost: 0
+elements: [fire]
+class: robot
+source: starter
+effects:
+  - do: gain_inf
+    amount: 1

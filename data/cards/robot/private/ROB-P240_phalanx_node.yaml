@@ -1,0 +1,15 @@
+# Robot market card 240 (legacy card number: 184).
+id: ROB-P240
+number: 240
+type: unit
+cost: 4
+elements: [lightning]
+class: robot
+source: private
+attack: 1
+health: {invoke: 1}
+triggers:
+  eot:
+    - if: {source_row_full: {}}   # this unit's row is full
+      then:
+        - {do: heal_all, amount: 1, target: {side: ally}, same_tier: true, exclude_self: true}

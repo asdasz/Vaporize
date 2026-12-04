@@ -477,3 +477,25 @@ button.class-name:hover { color: var(--accent); }
 .cbs-res { grid-area: res; }
 .cbs-rem { grid-area: rem; }
 .cbs-elsbox { grid-area: els; }
+
+/* Robot heat track (character board + strip): cool -> hot cells, invoke values, price bands, wrap arrow */
+.cb-heat, .cb-bands, .cb-wrap-arrow { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+.cb-heat-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.cb-heat-col .cb-cell { width: 100%; }
+.cb-inv { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; font-size: 11px; }
+.cb-inv .ic { width: 10px; height: 10px; }
+.cb-bands { margin-top: 4px; }
+.cb-band { border-radius: 6px; padding: 2px 6px; font-size: 10.5px; font-weight: 600; text-align: center; }
+.cb-band.cool { background: #d9e4ef; color: #2c4a66; }
+.cb-band.hot { background: #f2c9b2; color: #7a3416; }
+.cb-wrap-arrow { margin-bottom: 4px; }
+.cb-wrap-arrow span { grid-column: 1 / -1; text-align: center; font-size: 10.5px; font-weight: 600; border: 1.5px solid #2a2622; border-bottom: none;
+  border-radius: 8px 8px 0 0; padding: 1px 0 3px; margin: 0 6% ; }
+.cb-heat-col:nth-child(1) .cb-cell, .cb-cell.mini.h0 { background: #dbe6f0; }
+.cb-heat-col:nth-child(2) .cb-cell, .cb-cell.mini.h1 { background: #e3e9ee; }
+.cb-heat-col:nth-child(3) .cb-cell, .cb-cell.mini.h2 { background: #ebeae6; }
+.cb-heat-col:nth-child(4) .cb-cell, .cb-cell.mini.h3 { background: #efe6da; }
+.cb-heat-col:nth-child(5) .cb-cell, .cb-cell.mini.h4 { background: #f2dfcc; }
+.cb-heat-col:nth-child(6) .cb-cell, .cb-cell.mini.h5 { background: #f3d6bf; }
+.cb-heat-col:nth-child(7) .cb-cell, .cb-cell.mini.h6 { background: #f1c7aa; }
+.cb-heat-col:nth-child(8) .cb-cell, .cb-cell.mini.h7 { background: #eab493; }

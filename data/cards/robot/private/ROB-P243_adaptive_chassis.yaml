@@ -1,0 +1,23 @@
+# Robot market card 243 (legacy card number: 187).
+id: ROB-P243
+number: 243
+type: unit
+cost: 7
+elements: [all]
+class: robot
+source: private
+attack: 1
+health: 2
+effects:                   # when played: choose one, twice with 2+ units with your non-primary elements
+  - label: options
+    choose_one:
+      - [{do: heal_self, amount: 4}]
+      - [{do: gain_attack_self, amount: 3}]
+      - [{do: move_self_to_tier, tier: 2, if_free: true}]
+  - if: {ally_units_with_elements: {filter: non_primary, min: 2}}
+    then:
+      - label: options
+        choose_one:
+          - [{do: heal_self, amount: 4}]
+          - [{do: gain_attack_self, amount: 3}]
+          - [{do: move_self_to_tier, tier: 2, if_free: true}]

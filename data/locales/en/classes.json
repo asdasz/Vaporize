@@ -18,5 +18,19 @@
     ],
     "prepare": "Gain 2 gold.",
     "invoke": "Spend up to 10 gold at once. The invoke value equals the gold spent."
+  },
+  "robot": {
+    "name": "Robot",
+    "passives": [
+      "You start the game at 0 heat. If your heat would go above 7, set it to 0 instead.",
+      "Your first unit development each turn costs 1 inf less.",
+      "At 0–1 heat, all cards cost 1 inf less. At 6–7 heat, all cards cost 1 inf more."
+    ],
+    "prepare": "Choose one: gain 1 heat, or lose 1 heat.",
+    "invoke": "Gain value based on your current heat: 0 → 0 · 1–2 → 1 · 3–5 → 2 · 6 → 3 · 7 → 4. Then gain 1 heat.",
+    "prepare_options": [
+      "Gain 1 heat",
+      "Lose 1 heat"
+    ]
   }
 }

@@ -1,0 +1,12 @@
+# Robot market card 239 (legacy card number: 183).
+id: ROB-P239
+number: 239
+type: unit
+cost: 3
+elements: [water]
+class: robot
+source: private
+attack: 1
+health: 3
+modifiers:
+  - damage_reduction_at_resource: {max: 1, amount: 1}   # takes 1 less damage while your heat is 0 or 1

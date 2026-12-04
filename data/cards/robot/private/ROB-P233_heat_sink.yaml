@@ -1,0 +1,11 @@
+# Robot market card 233 (legacy card number: 177).
+id: ROB-P233
+number: 233
+type: influence
+cost: 5
+elements: [fire]
+class: robot
+source: private
+effects:
+  - {do: gain_inf, amount: {min: [{count: {resource: {}}}, 5]}}   # 1 inf per heat, max. 5
+  - {do: set_resource, amount: 0}   # then lose all your heat

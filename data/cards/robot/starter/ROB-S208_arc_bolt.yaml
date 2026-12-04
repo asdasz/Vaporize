@@ -1,0 +1,12 @@
+# Robot starter card 208 (legacy card number: 169).
+id: ROB-S208
+number: 208
+type: spell
+cost: 0
+elements: [fire]
+class: robot
+source: starter
+effects:
+  - do: deal_damage
+    amount: {invoke: 1}
+    target: {side: any, tiers: with_ally_units}   # a unit on the same tier as any of your units

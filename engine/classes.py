@@ -12,6 +12,7 @@ class ResourceRule:
     start: int = 0
     limit: int | None = None  # cap for passive / prepare gains
     hard_max: int | None = None  # absolute cap, reachable by card effects only
+    overflow: str | None = None  # "reset": going above hard_max sets it to 0 instead (Robot heat)
 
 
 @dataclass(frozen=True)

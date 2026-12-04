@@ -39,7 +39,9 @@ def resolve_effects(ctx: EffectContext, nodes: tuple[dict[str, Any], ...] | list
                 Prompt(
                     kind="choose_option",
                     key="prompt.choose_one",
-                    params={"card": card_id, "label": node.get("label")},  # label: which option texts (several per card)
+                    # label: which option texts of the card (several per card); labels: a locale key for options
+                    # that don't belong to a card (e.g. the Robot's prepare: "classes.robot.prepare_options")
+                    params={"card": card_id, "label": node.get("label"), **({"labels": node["labels"]} if "labels" in node else {})},
                     options=tuple(range(len(options))),
                 )
             )

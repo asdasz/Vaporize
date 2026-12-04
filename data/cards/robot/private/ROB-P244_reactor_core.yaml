@@ -1,0 +1,13 @@
+# Robot market card 244 (legacy card number: 188).
+id: ROB-P244
+number: 244
+type: unit
+cost: 8
+elements: [shadow]
+class: robot
+source: private
+attack: 2
+health: {mul: [{invoke: 0}, 2]}   # invoke x 2
+triggers:
+  on_resource_reset:   # whenever your heat resets from 7 to 0
+    - {do: gain_vp, amount: 1}

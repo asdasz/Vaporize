@@ -1,0 +1,14 @@
+# Robot starter card 211 (legacy card number: 172).
+id: ROB-S211
+number: 211
+type: unit
+cost: 0
+elements: [fire]
+class: robot
+source: starter
+attack: 1
+health: {invoke: -1}   # invoke - 1 ...
+min_health: 1          # ... min. 1
+effects:               # when played
+  - do: gain_resource
+    amount: 1

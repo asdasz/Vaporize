@@ -165,6 +165,8 @@
     "skip_market_card": "Resolve nothing",
     "stop": "Stop",
     "attacking": "Attacking with {card_name}",
+    "developing": "Developing {card_name}",
+    "stay": "Stay",
     "pay_times": "×{times} (pay {total} {resource_name})",
     "value_free": "Value {value} (no {resource_name} spent)"
   },
@@ -301,6 +303,12 @@
     "open_hint": "Open your character board",
     "strip_tax": "· end-of-turn tax {n}",
     "strip_removal": "· next {n} inf",
-    "strip_limit": "· limit {n}"
+    "strip_limit": "· limit {n}",
+    "cards_cheaper": "Cards −{n} inf",
+    "cards_dearer": "Cards +{n} inf",
+    "wraps": "Above {n} → back to 0",
+    "start_at": "Start the game at {n}",
+    "strip_invoke": "invoke {n}",
+    "locked": "locked this turn"
   }
 }

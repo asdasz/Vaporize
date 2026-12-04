@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from engine.cards import CardInstance
 from engine.catalog import Catalog
@@ -10,6 +11,9 @@ from engine.errors import IllegalAction
 from engine.events import Event
 from engine.state import GameState
 from engine.zones import SlotRow, Zone
+
+if TYPE_CHECKING:
+    from engine.context import EffectContext
 
 MAX_TIER = 4
 
@@ -79,11 +83,17 @@ def develop_discount(state: GameState, catalog: Catalog, seat: int) -> int:
     total = sum(int(m.get("develop_discount", 0)) for _, u in state.units_of(seat) for m in catalog.card(u.def_id).modifiers)
     if any(m["kind"] == "next_develop_discount_per_prepare" for m in player.turn_modifiers):
         total += player.prepares_this_turn
+    if player.developments_this_turn == 0:  # Robot: "your first unit development each turn costs 1 inf less"
+        passives = catalog.cls(player.class_id).passives
+        total += sum(int(p.get("amount", 0)) for p in passives if p.get("modifier") == "first_develop_discount")
     return total
 
 
-def develop_unit(state: GameState, catalog: Catalog, seat: int, option: DevelopOption, events: list[Event]) -> None:
-    """Pay and move the unit up. Developing doesn't heal or untap it."""
+def develop_unit(
+    state: GameState, catalog: Catalog, seat: int, option: DevelopOption, events: list[Event], parent: EffectContext | None = None
+) -> None:
+    """Pay and move the unit up. Developing doesn't heal or untap it. `parent` (a card or the Develop action)
+    lets on-develop abilities ask questions."""
     unit = unit_tier(state, seat, option.uid)
     assert unit is not None
     _, card = unit
@@ -96,6 +106,7 @@ def develop_unit(state: GameState, catalog: Catalog, seat: int, option: DevelopO
         from_develop = min(player.develop_inf, option.cost)  # develop-only inf goes first
         player.develop_inf -= from_develop
         player.inf -= option.cost - from_develop
+    player.developments_this_turn += 1
     # "your next development costs less" is used up by this development
     player.turn_modifiers = [m for m in player.turn_modifiers if m["kind"] != "next_develop_discount_per_prepare"]
     events.append(
@@ -110,7 +121,12 @@ def develop_unit(state: GameState, catalog: Catalog, seat: int, option: DevelopO
         from engine.context import EffectContext
         from engine.resolver import resolve_effects
 
-        resolve_effects(EffectContext(state, catalog, seat, card, events), nodes)
+        if parent is None:
+            resolve_effects(EffectContext(state, catalog, seat, card, events), nodes)
+        else:
+            child = parent.as_seat(seat, card)
+            resolve_effects(child, nodes)
+            parent.adopt(child)
 
 
 def legal_develops(state: GameState, catalog: Catalog, seat: int, pay: str = "inf") -> list[DevelopOption]:

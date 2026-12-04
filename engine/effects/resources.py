@@ -6,6 +6,7 @@ from typing import Any
 
 from engine.context import EffectContext
 from engine.effects.registry import effect
+from engine.resource import LOCK, change_resource
 from engine.values import resolve_value
 
 
@@ -23,22 +24,28 @@ def gain_inf(ctx: EffectContext, p: dict[str, Any]) -> None:
 
 @effect("gain_resource", required=("amount",), optional=("up_to_limit",))
 def gain_resource(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """`up_to_limit`: gains stop at the class limit (Mage mana), unless a card lets you exceed it."""
     rule = ctx.class_def.resource
-    cap = rule.limit if p.get("up_to_limit") and not ctx.exceed_limit else rule.hard_max
-    before = ctx.player.resource
-    after = before + resolve_value(ctx, p["amount"])
-    if cap is not None:
-        after = min(after, max(cap, before))  # never reduce a value already above the cap
-    ctx.player.resource = after
-    ctx.emit("log.gain_resource", seat=ctx.seat, amount=after - before, resource=rule.key)
+    cap = rule.limit if p.get("up_to_limit") and not ctx.exceed_limit else None
+    change_resource(ctx, resolve_value(ctx, p["amount"]), cap=cap)
 
 
 @effect("lose_resource", required=("amount",))
 def lose_resource(ctx: EffectContext, p: dict[str, Any]) -> None:
-    before = ctx.player.resource
-    ctx.player.resource = max(0, before - resolve_value(ctx, p["amount"]))
-    lost = before - ctx.player.resource
-    ctx.emit("log.lose_resource", seat=ctx.seat, amount=lost, resource=ctx.class_def.resource.key)
+    change_resource(ctx, -resolve_value(ctx, p["amount"]))
+
+
+@effect("set_resource", required=("amount",))
+def set_resource(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """Set your class resource to `amount` (e.g. 231 "set your heat to 4"; 0 = lose all)."""
+    change_resource(ctx, set_to=resolve_value(ctx, p["amount"]))
+
+
+@effect("lock_resource")
+def lock_resource(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """238: "until the end of this turn, ignore any change to your heat"."""
+    ctx.player.turn_modifiers.append({"kind": LOCK})
+    ctx.emit("log.resource_locked", seat=ctx.seat, resource=ctx.class_def.resource.key)
 
 
 @effect("gain_vp", required=("amount",))

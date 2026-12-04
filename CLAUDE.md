@@ -59,10 +59,14 @@ vaporize/
 │   │   ├── monarch/
 │   │   │   ├── starter/         # MON-S101 … MON-S112
 │   │   │   └── private/         # MON-P131 … MON-P145
-│   │   └── robot/ …
+│   │   ├── robot/
+│   │   │   ├── starter/         # ROB-S201 … ROB-S212
+│   │   │   └── private/         # ROB-P231 … ROB-P245
+│   │   └── …
 │   ├── classes/
 │   │   ├── mage.yaml            # character board: tiers, resource, passives, prepare, invoke
-│   │   └── monarch.yaml
+│   │   ├── monarch.yaml
+│   │   └── robot.yaml
 │   └── locales/
 │       └── en/
 │           ├── ui.json          # UI strings
@@ -88,6 +92,7 @@ vaporize/
 │   ├── attacks.py               # unit attacks (range, tap, kill rewards)
 │   ├── market.py                # buy / refresh, price modifiers, market reveal + reshuffle
 │   ├── removal.py               # removing cards from the game (cost track)
+│   ├── resource.py              # change_resource: every class-resource gain/loss/set (Robot heat reset, lock, triggers)
 │   ├── bank.py                  # keeping class resource on a unit (`resource_bank`; no card uses it now)
 │   ├── development.py           # develop (tier up) rules, legal develops, end-of-turn VP preview
 │   ├── errors.py                # IllegalAction (translation key + params)
@@ -201,7 +206,7 @@ Rule notes the engine must respect:
 
 ## Markets
 
-- `Buy(seat, market, slot, pay)` with `pay` = `inf` (default) or `vp` for cards with `alt_cost: {lose_vp: N}` (you need at least N VP; market price modifiers don't apply). `market` = `shared`, `private` (your own only) or `basic` (top card of the basic supply; `slot` is ignored, no price modifier, nothing is revealed so it's undoable). Price = printed cost, in the shared market +1 for the leftmost slot and −1 for the rightmost. The card goes to your discard pile (owner = you) and a new card is revealed into the same slot.
+- `Buy(seat, market, slot, pay)` with `pay` = `inf` (default) or `vp` for cards with `alt_cost: {lose_vp: N}` (you need at least N VP; market price modifiers don't apply). `market` = `shared`, `private` (your own only) or `basic` (top card of the basic supply; `slot` is ignored, no slot modifier, nothing is revealed so it's undoable). Price = printed cost, in the shared market +1 for the leftmost slot and −1 for the rightmost, plus the buyer's class price change (`player_price_modifier`: Robot −1 at 0–1 heat, +1 at 6–7, on every market and the basic supply; 232 counts "as if 0 heat" this turn). The view's `modifier` per market card includes it (shared: the viewer's; private: the owner's). The card goes to your discard pile (owner = you) and a new card is revealed into the same slot.
 - `Refresh(seat, market)`: the rightmost card goes to the market's removed pile, the others slide right, and a new card is revealed on the left. The first shared refresh each turn is free; every other refresh costs 1 inf.
 - When a market deck is empty, its removed pile is shuffled into a new deck.
 - Revealing a market card is hidden information, so a buy or refresh that reveals a card becomes a new undo checkpoint.
@@ -253,7 +258,8 @@ Some effects need a decision: how much to invoke, which unit to hit, which scout
 - `Respond(seat, answer)` replays the whole card from that state with all answers so far. Replay is deterministic because the RNG lives in the state. It either resolves completely (and pushes one undo entry) or stops at the next prompt.
 - `CancelChoice` drops the pending card. It isn't allowed once hidden cards were shown during this card (scout, draw, market reveal): `ctx.ask` then marks the prompt `cancellable: false`.
 - While a choice is pending, every other action is rejected with `error.choice_pending`.
-- `pending.kind` is `play` (a card), `end_turn` or `attack` (on-attack abilities); each replays from the state before it.
+- `pending.kind` is `play` (a card), `end_turn` (end-of-turn abilities **and the next player's start-of-turn abilities**, e.g. a Robot prepare), `attack` (on-attack abilities, thorns) or `develop` (on-develop abilities); each replays from the state before it.
+- **Who answers:** every prompt carries `seat` (set by `ctx.ask` from the context's seat). It's usually the acting player, but triggers of other players' units ask their owner (241 when an ally dies during an opponent's attack). `PendingChoice.answerer` gives it; `Respond` must come from that seat (`error.not_your_choice`), only the answerer sees the prompt in the view (`pending.answerer`), and the acting player can't cancel another player's question. Triggers that fire mid-resolution use `ctx.as_seat(seat, unit, trigger)` + `ctx.adopt(child)` so they share the replay answers.
 - Prompt kinds: `number` (min..max), `choose_unit` (uids), `choose_card` (card views), `choose_cards` (list of uids, min..max), `split_damage` ({uid: amount}, optional `same_tier`), `order_cards` (all options in a new order, first = top), `choose_option` (index into `choose_one`), `choose_tier`. Optional (positive) effects set `allow_skip`, and the answer `null` skips them.
 - `params.skip_key` names the skip button (e.g. `ui.prompt.skip_damage` = "Deal no damage"), so a player can play a damage spell just to get rid of it without hurting their own units.
 - Only the acting player sees the prompt in their view. The others only see who is choosing and for which card.
@@ -310,6 +316,9 @@ triggers:                # units: ongoing abilities
   on_attack: []          # when this unit attacks, before damage (may ask; e.g. 142)
   on_other_buy: []       # whenever another player buys a card
   on_enemy_death: []     # whenever another player's unit dies, any cause (e.g. 137)
+  on_ally_death: []      # whenever another of its owner's units dies; `ctx.trigger` = {tier, slot, owner} of the freed spot (241)
+  on_resource_reset: []  # its owner's resource went above the top and reset to 0 (244)
+  on_resource_max: []    # its owner's resource reached the top (245)
 
 pre_effects: []          # units: resolved before invoke-based stats are set (e.g. 779)
 
@@ -319,7 +328,8 @@ modifiers:               # units: static, while on the board
                                  # taunt, cleave {freeze_if}, ally_thorns, ally_damage_reduction,
                                  # cheat_death {element, min}, shuffle_on_death,
                                  # vp_per_tax (144), resource_bank, develop_with_resource,
-                                 # ally_attack_bonus (043: other units +N attack), attack_equals_hp (143)
+                                 # ally_attack_bonus (043: other units +N attack), attack_equals_hp (143),
+                                 # attack_equals_resource (245), damage_reduction_at_resource {max, amount} (239)
 
 alt_cost: {lose_vp: 3}   # optional: the card may also be bought by losing VP (Buy with pay: vp)
 hand_eot: {discard_for_vp: 1}   # optional: at your end of turn, may discard it from hand for VP
@@ -359,7 +369,10 @@ Initial primitive list (extend as cards require):
 | Name | Params |
 |---|---|
 | `gain_inf` | `amount`, optional `develop_only` (132: only for developing units, this turn) |
-| `gain_resource` / `lose_resource` | `amount` (class resource: mana, heat, …) |
+| `gain_resource` / `lose_resource` | `amount` (class resource: mana, heat, …); all go through `engine/resource.py: change_resource` |
+| `set_resource` | `amount` (231 "set your heat to 4", 0 = lose all) |
+| `lock_resource` | — : ignore any change to your class resource until the end of the turn (238) |
+| `price_as_resource` | `value`: this turn your card prices change as if your resource were `value` (232) |
 | `gain_vp` | `amount` |
 | `prepare` | optional `times`, `exceed_limit` (resource may go past the class limit, up to `hard_max`) |
 | `deal_damage` | `amount`, `target`, optional `split: true` (or from `grant_keyword: split`), `if_killed: [effects]`, `different: true` (not a unit this card already hit) |
@@ -383,7 +396,7 @@ Initial primitive list (extend as cards require):
 | `disrupt` | optional `card_type`, `count`: look at each other player's hand, choose card(s), they discard them |
 | `reveal_for` | `element`, `count`, `then`: reveal hand cards (locked: can't be played this turn) to resolve `then` |
 | `shuffle_into_deck` | `count`: choose up to N other cards from your discard pile, shuffle them into your deck |
-| `heal_all` | `amount`, `target`: HP for every matching unit |
+| `heal_all` | `amount`, `target`, optional `same_tier` (the source unit's tier), `exclude_self`: HP for every matching unit |
 | `deal_damage_each_opponent` | `amount`, optional `tiers`: one chosen unit of each other player |
 | `swap_units` | optional `heal`, `damage`, `per_opponent`: swap the places of 2 units |
 | `boost_units` | `target`, optional `attack` (value), `extra_attacks`, `all`, `kill_vp` (you gain VP if its attack kills this turn): this turn only |
@@ -397,9 +410,12 @@ Initial primitive list (extend as cards require):
 | `status_damaged` | `status`: token on every unit this card harmed |
 | `destroy_each_opponent` | optional `max_cost`: kill one unit of each other player (shields don't help) |
 | `destroy_tier` | — : kill every unit on a chosen tier |
-| `sacrifice_ally` | optional `transfer_hp`, `vp: tier_minus_one` |
+| `sacrifice_ally` | optional `transfer_hp`, `vp: tier_minus_one`, `inf: half_cost` (234) |
+| `self_destruct_split` | `amount`, optional `vp_per_kill`: kill the source unit, split damage among the units on its tier (245) |
 | `heal_self` | `amount`: the unit with this ability gains HP |
-| `move_self_to_tier` | `tier` (needs a free spot; usable with `required`) |
+| `move_self_to_tier` | `tier` (needs a free spot; usable with `required`), optional `if_free` (do nothing when full) |
+| `move_self_to_freed_spot` | optional `max_tier` (3): `on_ally_death`, the owner may move the unit into the freed spot if it's higher (241) |
+| `gain_attack_self` | `amount`: the source unit gets permanent +attack (243) |
 | `others_lose_vp` | `amount` (never below 0) |
 | `influence_bonus` | `amount`: each other influence card played later this turn gives extra inf |
 | `summon` | `attack`, `health`, `count` |
@@ -422,7 +438,7 @@ Turn modifiers (`player.turn_modifiers`) hold "this turn" effects such as "your 
 
 **Targets** (`targeting.py`): `{side: any | ally | enemy, tiers: [1, 2, 3, 4] | with_ally_units | with_ally_units_or_above}`. Tokens count as tier 1. Allies and enemies alike unless `side` says otherwise.
 
-**Conditions** (`conditions.py`): `played_this_turn {element | elements, min, other}`, `in_discard {element, min, other}`, `value_at_least {value, min}` (e.g. "invoke for 4"), `ally_tiers_at_least {min}`, `unique_played_elements_at_least {min, other}`, `played_matching {filter: non_primary | primary, min}`, `discard_count_at_least {min}`, `card_kills_at_least {min}` (units killed by this card so far), `source_on_tier {tier}`, `removed_this_turn {min}`, `ally_unit_hp_at_least {min}` (one of your units has ≥ min HP), `source_hp_at_least {min}` (the unit with this ability).
+**Conditions** (`conditions.py`): `played_this_turn {element | elements, min, other}`, `in_discard {element, min, other}`, `value_at_least {value, min}` (e.g. "invoke for 4"), `ally_tiers_at_least {min}`, `unique_played_elements_at_least {min, other}`, `played_matching {filter: non_primary | primary, min}`, `discard_count_at_least {min}`, `card_kills_at_least {min}` (units killed by this card so far), `source_on_tier {tier}`, `removed_this_turn {min}`, `ally_unit_hp_at_least {min}` (one of your units has ≥ min HP), `source_hp_at_least {min}` (the unit with this ability), `source_row_full {}` (240), `ally_units_with_elements {filter, min}` (your units with e.g. a non-primary element, the unit itself included; 243).
 
 An `if` block may carry `once_per_turn: true`: it's checked every time, fires the first time its condition is true, and then stays off until the end of the turn (tracked in `player.turn_flags`, per source unit).
 
@@ -454,9 +470,11 @@ prepare: [{do: gain_resource, amount: 1, up_to_limit: true}]
 invoke: {mode: spend_resource_any}       # value = amount spent
 ```
 
-Class modifiers: `spell_invoke_bonus`, `element_swap_once_per_turn` (Mage), `unit_health_bonus {amount}` (units enter with +N HP) and `any_tier_attack_once_per_turn` (Monarch). `invoke` may carry `max` (Monarch: spend up to 10 gold at once). Class EOT passives run after unit EOT triggers.
+Class modifiers: `spell_invoke_bonus`, `element_swap_once_per_turn` (Mage), `unit_health_bonus {amount}` (units enter with +N HP), `any_tier_attack_once_per_turn` (Monarch), `first_develop_discount {amount}` and `resource_price_modifier {bands: [{min, max, amount}]}` (Robot). `invoke` may carry `max` (Monarch: spend up to 10 gold at once). Invoke modes: `spend_resource_any` (choose how much to spend) and `resource_chart` (`chart`: value per resource amount, no question; then `then_gain`). `resource.overflow: reset` sends the resource back to 0 when it would go above `hard_max`. Class EOT passives run after unit EOT triggers. A class prepare may be a `choose_one` with `labels: classes.<id>.prepare_options` (option texts not tied to a card).
 
 The **Monarch** (`monarch.yaml`): primary water + wind; gold 0–20 (`limit`/`hard_max` 20), kept between turns; EOT `pay_tax` (1 per 4 gold); units +1 HP; one any-tier attack per turn; prepare = gain 2 gold; invoke = spend up to 10 gold. Tiers 2 / 2 / 3 spots, develop 3 / 4 / 5.
+
+The **Robot** (`robot.yaml`): primary lightning + fire; heat 0–7, start 0, above 7 → 0 (`overflow: reset`); first development each turn 1 inf cheaper; card prices −1 at 0–1 heat, +1 at 6–7; prepare = choose gain or lose 1 heat; invoke = chart 0,1,1,2,2,2,3,4 by heat, then +1 heat. Tiers 3 / 3 / 2 spots, develop 3 / 4 / 5.
 
 Class-specific rules that don't fit the generic primitives go in `engine/classes/<class>.py` as small hook functions referenced from the YAML.
 
@@ -476,7 +494,7 @@ Class-specific rules that don't fit the generic primitives go in `engine/classes
 - **Lobby:** everyone sees the players (2–4 seats, empty ones dashed) and can change their own class. The host's *Start game* button is enabled from 2 players; the host may also wait for a 3rd and 4th. Non-hosts can leave; the host leaving closes the room.
 - **Playing:** `GET /api/rooms/{code}/game` and `POST /api/rooms/{code}/actions` with the token in the `X-Player-Token` header. The server takes the seat from the token, so you only ever see your own hand and act for your own seat. Online games are hidden from the dev endpoints (`/api/dev/games/...`). The client keeps the token in `sessionStorage` (per tab: two tabs can be two players; reloading keeps your seat).
 - **Updates:** for now every client polls `GET /api/rooms/{code}/version` once a second (lobby and game) and reloads when it changed, like the dev games. WebSockets can replace polling later without changing the engine.
-- Classes may repeat in a room for now (only two classes exist). Once there are 4+ classes, enforce one of each.
+- Classes may repeat in a room for now (three classes exist). Once there are 4+ classes, enforce one of each.
 - Rooms are saved with the dev games (`.devgames.pkl`), so a local server restart keeps them; a redeploy on Northflank doesn't.
 - The dev hot-seat mode stays: `GET /api/dev/classes`, `POST /api/dev/games {players, classes}`, any seat via "Viewing as". Dev games carry a `version` that each window polls (`GET /api/dev/games/{id}/version`), not while its own action is in flight, a card is being dragged or the tab is hidden.
 
@@ -544,7 +562,7 @@ Elements are shown as **icons**, never as colours, so they don't clash with play
 - Dragging a hand card **up** and releasing it anywhere on the screen above the hand plays the card. While dragging, a translucent drop zone covers the whole viewport above the hand (green if the card can be played, grey/red if not). A single click doesn't play it.
 - Dragging a hand card left or right moves it to the drop position and the other cards shift to make room (live, animated; e.g. dragging card 1 between 3 and 4 gives 2, 3, 1, 4, …). Hand order is cosmetic and client-side only (kept per game and seat in `sessionStorage`).
 - **Pointing at** any card with the mouse (hand, market, played row, table, piles, prompt choices) for ~0.35 s shows it big in the middle of the screen with its whole text; moving to another card switches at once, moving off or clicking closes it (`client/js/board/zoom.js`). On touch screens a long press (~0.45 s) does the same and the click after it is swallowed. Card texts that don't fit their box end with a "…" marker. Hovering the class name shows passives, prepare and invoke.
-- **Character board** (`client/js/board/classboard.js`): clicking a class name (any player's plate, or your own in the panel) opens that class's board, styled like the printed "Character boards design" sheets (class colour and emblem, cream panels): primary elements, passives (with START/END OF TURN pills), prepare, invoke, the resource track (current value marked; Mage limit with hatched "card effects only" cells, Monarch tax groups), the units table (spots, develop costs, VP per tier), the VP track (tens + ones, current value marked) and the removal-cost track (used and next cost). Class colour and emblem live in `THEMES` there. Texts come from `classes.json`, numbers from `player.board` and `tier_rules` in the view. The lobby and the host/join forms show the chosen class's passives, prepare and invoke under the class picker.
+- **Character board** (`client/js/board/classboard.js`): clicking a class name (any player's plate, or your own in the panel) opens that class's board, styled like the printed "Character boards design" sheets (class colour and emblem, cream panels): primary elements, passives (with START/END OF TURN pills), prepare, invoke, the resource track (current value marked; Mage limit with hatched "card effects only" cells, Monarch tax groups; Robot heat cells cool → hot with the invoke value under each, price bands and the "above 7 → back to 0" arrow), the units table (spots, develop costs, VP per tier), the VP track (tens + ones, current value marked) and the removal-cost track (used and next cost). Class colour and emblem live in `THEMES` there. Texts come from `classes.json`, numbers from `player.board` and `tier_rules` in the view. The lobby and the host/join forms show the chosen class's passives, prepare and invoke under the class picker.
 - **Double-clicking** a playable hand card plays it (same as dragging it up).
 - **Hand order:** by default influence cards, then spells, then units (by card number). After you drag cards around your order is kept, and newly drawn cards are added on the right in the default order.
 - Prompts (targets, order of simultaneous effects, split damage) appear as an inline panel above the hand, not a blocking modal.

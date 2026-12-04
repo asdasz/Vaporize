@@ -5,7 +5,7 @@ from __future__ import annotations
 from engine.context import EffectContext
 from engine.prompts import Prompt
 
-INVOKE_MODES = ("spend_resource_any",)
+INVOKE_MODES = ("spend_resource_any", "resource_chart")
 
 
 def invoke_bonus(ctx: EffectContext) -> int:
@@ -59,6 +59,18 @@ def invoke(ctx: EffectContext) -> int:
         spent = ctx.ask(Prompt(kind="number", key="prompt.invoke", params=params, min=0, max=max(0, min(caps))))
         if not free:
             ctx.player.resource -= spent
+    elif mode == "resource_chart":
+        # Robot: the value comes from a chart indexed by your current heat (no choice), then you gain heat.
+        chart = cdef.invoke["chart"]
+        value = int(chart[min(max(ctx.player.resource, 0), len(chart) - 1)]) + bonus
+        ctx.invoke_value = value
+        ctx.emit("log.invoke_chart", seat=ctx.seat, value=value, heat=ctx.player.resource, resource=cdef.resource.key)
+        gain = int(cdef.invoke.get("then_gain", 0))
+        if gain:
+            from engine.resource import change_resource  # local import: resource -> context
+
+            change_resource(ctx, gain)
+        return value
     else:
         raise ValueError(f"unknown invoke mode {mode!r} for class {cdef.id}")
     value = spent + bonus

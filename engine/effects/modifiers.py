@@ -98,6 +98,25 @@ def boost_self(ctx: EffectContext, p: dict[str, Any]) -> None:
     ctx.emit("log.unit_boosted", card=unit.def_id, owner=unit.owner, attack=p.get("attack", 0), extra=0)
 
 
+@effect("gain_attack_self", required=("amount",))
+def gain_attack_self(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """The unit with this ability gets +amount attack for as long as it stays on the board (243 "gain 3 attack")."""
+    unit = ctx.source
+    if unit is None or unit.fixed_attack is None:
+        return
+    amount = resolve_value(ctx, p["amount"])
+    unit.fixed_attack += amount
+    ctx.emit("log.unit_attack_gained", card=unit.def_id, owner=unit.owner, amount=amount)
+
+
+@effect("price_as_resource", required=("value",))
+def price_as_resource(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """232: "this turn, modify card costs on the market as if you had 0 heat" (`resource_price_modifier` classes)."""
+    ctx.player.turn_modifiers = [m for m in ctx.player.turn_modifiers if m["kind"] != "price_as_resource"]
+    ctx.player.turn_modifiers.append({"kind": "price_as_resource", "value": int(p["value"])})
+    ctx.emit("log.price_as_resource", seat=ctx.seat, value=int(p["value"]), resource=ctx.class_def.resource.key)
+
+
 @effect("next_develop_discount")
 def next_develop_discount(ctx: EffectContext, p: dict[str, Any]) -> None:
     """Your next development this turn costs 1 less for each prepare you triggered this turn."""

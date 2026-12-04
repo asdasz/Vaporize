@@ -293,13 +293,39 @@ def _resolve_attack(
     return new_state, events
 
 
+def _resolve_develop(
+    base: GameState, catalog: Catalog, seat: int, unit_uid: str, pay: str, answers: list[Any]
+) -> tuple[GameState, list[Event]]:
+    """Develop; if an on-develop ability (or a unit dying to it, e.g. 241) needs a choice, wait for it."""
+    option = check_develop(base, catalog, seat, unit_uid, pay=pay)
+    new_state = copy_state(base)
+    events: list[Event] = []
+    try:
+        develop_unit(new_state, catalog, seat, option, events, EffectContext(new_state, catalog, seat, None, events, answers=list(answers)))
+    except NeedChoice as need:
+        waiting = copy_state(base)
+        waiting.pending = PendingChoice(seat, unit_uid, list(answers), need.prompt, None, "develop", pay=pay)
+        return waiting, []
+    if reveals_information(events):
+        new_state.undo_stack = []
+    else:
+        unit = next(u for _, u in base.units_of(seat) if u.uid == unit_uid)
+        new_state.undo_stack.append(UndoEntry(snapshot(base), unit.def_id))
+    return new_state, events
+
+
 def _respond(state: GameState, catalog: Catalog, action: Respond) -> tuple[GameState, list[Event]]:
-    _check_turn(state, action.seat)
+    if state.phase != "actions":
+        raise IllegalAction("error.game_over")
     pending = state.pending
     if pending is None:
         raise IllegalAction("error.no_choice_pending")
+    if action.seat != pending.answerer:  # usually the acting player; another player for e.g. 241
+        raise IllegalAction("error.not_your_choice")
     base = copy_state(state)
     base.pending = None
+    if pending.kind == "develop":
+        return _resolve_develop(base, catalog, pending.seat, pending.card_uid, pending.pay, [*pending.answers, action.answer])
     if pending.kind == "end_turn":
         return _resolve_end_turn(base, catalog, pending.seat, pending.hand_discards, [*pending.answers, action.answer])
     if pending.kind == "attack":
@@ -314,7 +340,7 @@ def _cancel_choice(state: GameState, action: CancelChoice) -> tuple[GameState, l
     pending = state.pending
     if pending is None:
         raise IllegalAction("error.no_choice_pending")
-    if not pending.prompt.cancellable:
+    if not pending.prompt.cancellable or pending.answerer != pending.seat:  # can't drop another player's question
         raise IllegalAction("error.choice_not_cancellable")
     new_state = copy_state(state)
     new_state.pending = None
@@ -323,6 +349,8 @@ def _cancel_choice(state: GameState, action: CancelChoice) -> tuple[GameState, l
         return new_state, [Event("log.end_turn_cancelled", {"seat": pending.seat})]
     if pending.kind == "attack":
         return new_state, [Event("log.attack_cancelled", {"seat": pending.seat})]
+    if pending.kind == "develop":
+        return new_state, [Event("log.develop_cancelled", {"seat": pending.seat})]
     return new_state, [Event("log.play_cancelled", {"seat": pending.seat, "card": card.def_id if card else ""})]
 
 
@@ -365,12 +393,7 @@ def apply_action(state: GameState, catalog: Catalog, action: Action) -> tuple[Ga
         return _resolve_play(state, catalog, action.seat, action.card_uid, [], action.swap)
     if isinstance(action, Develop):
         _check_turn(state, action.seat)
-        option = check_develop(state, catalog, action.seat, action.unit_uid, pay=action.pay)
-        new_state = copy_state(state)
-        develop_unit(new_state, catalog, action.seat, option, events)
-        unit = next(u for _, u in state.units_of(action.seat) if u.uid == action.unit_uid)
-        new_state.undo_stack.append(UndoEntry(snapshot(state), unit.def_id))
-        return new_state, events
+        return _resolve_develop(state, catalog, action.seat, action.unit_uid, action.pay, [])
     if isinstance(action, Bank):
         _check_turn(state, action.seat)
         new_state = copy_state(state)

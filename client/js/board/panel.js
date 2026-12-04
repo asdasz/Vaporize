@@ -6,33 +6,10 @@ import { promptPanel } from "./prompt.js";
 import { mySeatCards } from "./seats.js";
 import { swapPanel } from "./swap.js";
 import { bankPanel } from "./bank.js";
-import { classTooltip } from "./seats.js";
-import { cardName, esc, findUnit, playerName, resourceName, seatColor, winnerNames } from "./util.js";
+import { boardStrip } from "./classboard.js";
+import { cardName, findUnit, playerName, resourceName, seatColor, winnerNames } from "./util.js";
 
-const ELEMENTS = ["fire", "water", "wind", "lightning", "shadow"];
 
-function stats(me) {
-  const res = me.resource;
-  const els = ELEMENTS.map(
-    (e) => `<span class="${me.played_elements[e] ? "has" : ""}" title="${t(`ui.elements.${e}`)}">${icon(e)}${me.played_elements[e]}</span>`,
-  ).join("");
-  return `
-    <div class="stats-row">
-      <div class="stat me-plate"><div class="label"><span class="dot" style="background:${seatColor(me.seat)}"></span>
-        <b>${esc(me.name)}</b> · <span class="class-name" title="${classTooltip(me.class_id)}">${t(`classes.${me.class_id}.name`)}</span></div>
-        <div class="big">${icon("star")}${me.vp}<small> VP</small></div></div>
-      <div class="stat"><div class="label">${t("ui.panel.inf")}</div><div class="big inf">${me.inf}${
-        me.develop_inf ? `<small class="dev-inf" title="${t("ui.panel.develop_inf_hint")}"> ${t("ui.panel.develop_inf", { amount: me.develop_inf })}</small>` : ""
-      }</div></div>
-      <div class="stat"><div class="label">${t("ui.panel.resource", { resource_name: resourceName(res.key), limit: res.limit ?? "–" })}</div>
-        <div class="big">${res.value}<small> / ${res.limit ?? "–"}</small></div>
-        ${me.tax !== null && me.tax !== undefined ? `<div class="label tax ${me.tax ? "has" : ""}">${t("ui.panel.tax", { amount: me.tax, resource_name: resourceName(res.key) })}</div>` : ""}</div>
-      <div class="stat"><div class="label">${t("ui.panel.removal")}</div><div class="big">${me.removal_cost ?? "–"}<small> inf</small></div></div>
-      <div class="stat"><div class="label">${t("ui.panel.played_elements")}</div><div class="els-count">${els}</div></div>
-      ${me.removed_count ? `<div class="stat"><div class="label">${t("ui.panel.removed")}</div>
-        <button class="mini-link" data-action="view-pile" data-seat="${me.seat}" data-which="removed">${icon("trash")}${me.removed_count}</button></div>` : ""}
-    </div>`;
-}
 
 function chips(view, store) {
   const out = [];
@@ -118,7 +95,7 @@ export function playerPanel(view, store) {
   return `
     <div class="panel" style="--seat-color:${seatColor(me.seat)}">
       ${mySeatCards(view)}
-      ${stats(me)}
+      ${boardStrip(view, me)}
       ${chips(view, store)}
       ${promptPanel(view, store)}
       ${swapPanel(view, store)}

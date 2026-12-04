@@ -1,5 +1,5 @@
 // Start screen (Host game / Join game / local test), the host & join forms and the room lobby.
-import { t } from "./i18n.js";
+import { raw, t } from "./i18n.js";
 
 const esc = (value) =>
   String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
@@ -23,6 +23,16 @@ export function rememberName(name) {
 
 const classOptions = (classes, selected) =>
   classes.map((c) => `<option value="${c}" ${c === selected ? "selected" : ""}>${t(`classes.${c}.name`)}</option>`).join("");
+
+// How the class plays, from the locale (passives, prepare, invoke): shown under the class choice.
+export function classSummary(classId) {
+  const bold = (text) => esc(text || "").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  const passives = raw(`classes.${classId}.passives`) || [];
+  return `
+    <ul>${passives.map((p) => `<li>${bold(p)}</li>`).join("")}</ul>
+    <div><b>${t("ui.board.prepare")}:</b> ${bold(raw(`classes.${classId}.prepare`))}</div>
+    <div><b>${t("ui.board.invoke")}:</b> ${bold(raw(`classes.${classId}.invoke`))}</div>`;
+}
 
 const notice = (key) => (key ? `<div class="chip error lobby-notice">${t(key)}</div>` : "");
 
@@ -58,6 +68,7 @@ export function renderPlayerForm(root, { mode, classes, code = "", onSubmit, onB
       ${joining ? `<label>${t("ui.lobby.code")}<input name="code" value="${esc(code)}" maxlength="6" required placeholder="ABC234" class="code-input"></label>` : ""}
       <label>${t("ui.lobby.name")}<input name="name" value="${esc(savedName())}" maxlength="20" placeholder="${t("ui.lobby.name_placeholder")}"></label>
       <label>${t("ui.lobby.class")}<select name="class_id">${classOptions(classes, classes[joining ? Math.min(1, classes.length - 1) : 0])}</select></label>
+      <div class="class-desc" data-class-desc>${classSummary(classes[joining ? Math.min(1, classes.length - 1) : 0])}</div>
       <div class="error-line" data-error></div>
       <div class="buttons">
         <button type="button" data-go="back">${t("ui.lobby.back")}</button>
@@ -69,7 +80,9 @@ export function renderPlayerForm(root, { mode, classes, code = "", onSubmit, onB
   root.onclick = (event) => {
     if (event.target.closest("[data-go=back]")) onBack();
   };
-  root.onchange = null;
+  root.onchange = (event) => {
+    if (event.target.name === "class_id") form.querySelector("[data-class-desc]").innerHTML = classSummary(event.target.value);
+  };
   root.onsubmit = async (event) => {
     event.preventDefault();
     const data = new FormData(form);
@@ -100,7 +113,8 @@ export function renderLobby(root, room, { onStart, onLeave, onClass, onCopy, cop
         : `<span class="muted">${t(`classes.${p.class_id}.name`)}</span>`;
       return `<li class="seat-row ${p.you ? "you" : ""}"><span class="dot" style="background:var(--seat-${i})"></span>
         <b>${esc(p.name)}</b>${p.host ? `<span class="badge">${t("ui.lobby.host_badge")}</span>` : ""}${p.you ? `<span class="badge you">${t("ui.lobby.you")}</span>` : ""}
-        <span class="seat-class">${cls}</span></li>`;
+        <span class="seat-class">${cls}</span></li>
+        ${p.you ? `<li class="class-desc">${classSummary(p.class_id)}</li>` : ""}`;
     })
     .join("");
   const enough = room.players.length >= room.min_players;

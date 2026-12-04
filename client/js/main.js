@@ -28,6 +28,7 @@ const store = {
   pileView: null, // {seat, which: "discard" | "removed"} while a pile overlay is open
   logOpen: true, // game log expanded
   bankEdit: null, // uid of the unit whose bank panel (143: keep gold on it) is open
+  boardSeat: null, // seat whose character board overlay is open
 };
 
 // Reset the local draft whenever a new prompt appears.
@@ -495,6 +496,10 @@ const handlers = {
   },
   showMarket: (key) => {
     store.openMarket = key; // buttons side by side: always switch, never hide
+    draw();
+  },
+  showBoard: (seat) => {
+    store.boardSeat = seat;
     draw();
   },
   viewPile: (pile) => {

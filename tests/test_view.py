@@ -30,3 +30,14 @@ def test_legal_moves_only_for_current_player() -> None:
     current, other = state.current, (state.current + 1) % 2
     assert build_view(state, catalog(), current)["legal"]["plays_left"] == 5
     assert build_view(state, catalog(), other)["legal"]["playable"] == []
+
+
+def test_view_has_the_character_board() -> None:
+    from tests.helpers import catalog, make_game
+    from engine.view import build_view
+
+    state = make_game(classes=["monarch", "mage"])
+    boards = [p["board"] for p in build_view(state, catalog(), 0)["players"]]
+    assert boards[0]["primary_elements"] == ["water", "wind"] and boards[0]["tax_per"] == 4 and boards[0]["invoke_max"] == 10
+    assert boards[1]["primary_elements"] == ["fire", "water"] and boards[1]["tax_per"] is None
+    assert boards[1]["removal_costs"][:4] == [1, 1, 2, 2] and boards[1]["removal_index"] == 0

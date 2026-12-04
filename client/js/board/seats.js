@@ -26,7 +26,7 @@ export function seatSide(view, seat) {
   return SIDES[view.players.length][relativeSeat(view, seat)];
 }
 
-const backs = (count) => `<span class="backs">${"<i></i>".repeat(Math.min(count, 12))}</span>`;
+const backs = (count) => `<span class="backs">${"<i></i>".repeat(Math.min(count, 10))}</span>`;
 
 export function deckPile(p) {
   return `<div class="spile deck" data-pile="seat${p.seat}-deck" title="${t("ui.seat.deck", { count: p.deck_count })}">
@@ -56,15 +56,17 @@ function plate(view, p) {
   return `
     <div class="plate ${current ? "current" : ""}" style="--seat-color:${seatColor(p.seat)}">
       <div class="plate-head"><span class="dot" style="background:${seatColor(p.seat)}"></span>
-        <b>${esc(p.name)}</b><span class="muted class-name" title="${classTooltip(p.class_id)}">${t(`classes.${p.class_id}.name`)}</span>
+        <b>${esc(p.name)}</b><button class="muted class-name" data-action="class-board" data-seat="${p.seat}" title="${classTooltip(p.class_id)}">${t(`classes.${p.class_id}.name`)}</button>
         ${current ? `<span class="turn-badge">${t("ui.seat.turn")}</span>` : ""}</div>
-      <div class="plate-stats">
+      <div class="plate-stats top">
         <span class="vp" title="VP">${icon("star")}${p.vp}</span>
         <span class="eot ${p.eot_vp ? "has" : ""}">${t("ui.tiers.eot_vp", { vp: p.eot_vp })}</span>
-        <span title="${t("ui.seat.hand", { count: p.hand_count })}">${backs(p.hand_count)} ${p.hand_count}</span>
-        ${current ? `<span>${t("ui.seat.inf", { inf: p.inf })}</span>` : ""}
+        <span class="plate-hand" title="${t("ui.seat.hand", { count: p.hand_count })}">${backs(p.hand_count)} ${p.hand_count}</span>
+      </div>
+      <div class="plate-stats">
         <span class="muted">${res.value}/${res.limit ?? "–"} ${t(`ui.resources.${res.key}`)}</span>
         ${p.tax ? `<span class="muted">${t("ui.seat.tax", { amount: p.tax })}</span>` : ""}
+        ${current ? `<span>${t("ui.seat.inf", { inf: p.inf })}</span>` : ""}
         ${removed}
       </div>
     </div>`;

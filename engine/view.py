@@ -80,6 +80,21 @@ def _player(state: GameState, catalog: Catalog, player: PlayerState, viewer: int
             str(t): {"spots": r.spots, "develop_cost": r.develop_cost, "vp": r.vp} for t, r in cdef.tiers.items()
         },
         "private_market": _market(player.private_market, catalog, None),
+        "board": _board(catalog, player),
+    }
+
+
+def _board(catalog: Catalog, player: PlayerState) -> dict[str, Any]:
+    """What the character board shows besides texts (those come from the locale): elements, tracks, tax."""
+    cdef = catalog.cls(player.class_id)
+    taxes = [e for p in cdef.passives if p.get("trigger") == "eot" for e in p.get("effects", []) if e.get("do") == "pay_tax"]
+    return {
+        "primary_elements": list(cdef.primary_elements),
+        "resource_start": cdef.resource.start,
+        "removal_costs": list(cdef.removal_costs),
+        "removal_index": player.removal_index,
+        "tax_per": int(taxes[0].get("per", 4)) if taxes else None,
+        "invoke_max": cdef.invoke.get("max"),
     }
 
 

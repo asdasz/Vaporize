@@ -6,6 +6,7 @@ import { bindZoom, markClipped } from "./zoom.js";
 import { logBox } from "./log.js";
 import { playerPanel } from "./panel.js";
 import { pileOverlay } from "./piles.js";
+import { classBoardOverlay } from "./classboard.js";
 import { removalOverlay } from "./removal.js";
 import { privateMarkets, sharedMarket } from "./markets.js";
 import { seatsOn } from "./seats.js";
@@ -37,7 +38,8 @@ export function renderBoard(root, view, store, handlers) {
     </div>
     <div class="play-zone" data-ok="${t("ui.panel.play_zone")}" data-blocked="${t("ui.panel.play_zone_blocked")}"></div>
     ${removalOverlay(view, store)}
-    ${pileOverlay(view, store)}`;
+    ${pileOverlay(view, store)}
+    ${classBoardOverlay(view, store)}`;
   layoutTable(root);
   markClipped(root);
   bindZoom(() => store.view);
@@ -52,6 +54,10 @@ export function renderBoard(root, view, store, handlers) {
     if (!el && store.attacker) handlers.selectAttacker(null);  // click elsewhere: drop the attacker selection
     if (!el || el.disabled) return;
     const action = el.dataset.action;
+    if (action === "close-board-backdrop") {
+      if (!event.target.closest("[data-stop]")) handlers.showBoard(null);
+      return;
+    }
     if (action === "close-pile-backdrop") {
       if (!event.target.closest("[data-stop]")) handlers.viewPile(null);
       return;
@@ -63,6 +69,8 @@ export function renderBoard(root, view, store, handlers) {
     if (action === "end-turn") handlers.endTurn();
     else if (action === "view-pile") handlers.viewPile({ seat: Number(el.dataset.seat), which: el.dataset.which, market: el.dataset.market });
     else if (action === "close-pile") handlers.viewPile(null);
+    else if (action === "class-board") handlers.showBoard(Number(el.dataset.seat));
+    else if (action === "close-board") handlers.showBoard(null);
     else if (action === "toggle-log") handlers.toggleLog();
     else if (action === "eot-confirm") handlers.endTurnConfirm();
     else if (action === "eot-cancel") handlers.endTurnCancel();
@@ -110,7 +118,8 @@ export function renderBoard(root, view, store, handlers) {
     if (card && card.dataset.playable === "1" && !event.target.closest("button")) handlers.playCard(card.dataset.handUid);
   };
   document.onkeydown = (event) => {
-    if (event.key === "Escape" && store.pileView) handlers.viewPile(null);
+    if (event.key === "Escape" && store.boardSeat !== null && store.boardSeat !== undefined) handlers.showBoard(null);
+    else if (event.key === "Escape" && store.pileView) handlers.viewPile(null);
     else if (event.key === "Escape" && store.removal?.open) handlers.removal({ open: false });
   };
 

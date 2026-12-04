@@ -105,7 +105,7 @@ Rule interpretations and technical choices that aren't spelled out in `docs/RULE
 97. **799**: it enters on tier 1 first (needs a free tier 1 spot), then may move to tier 3 if there's a free spot there.
 98. **801**'s taunt covers attacks and enemy card effects that choose a unit, not "all units on a tier" effects.
 99. **802** counts elements that appear on at least 2 *other* cards played this turn (each card counts an element once).
-100. **803**: its attack hits every enemy unit on the target's tier (not your own units). With 4+ water in your discard pile, they're frozen.
+100. **803**: its attack hits every unit on the target's tier, your own included, except 803 itself (Jan, Dec 2026). With 4+ water in your discard pile, they're all frozen.
 101. **804** affects influence cards played *after* it this turn.
 102. **807** counts 807 itself (it's fire and wind and in "played this turn"). Each point is a separate 1-damage / 1-HP choice.
 103. **810**: VP can't go below 0.
@@ -133,6 +133,24 @@ Rule interpretations and technical choices that aren't spelled out in `docs/RULE
 122. **144**: +1 VP for every gold paid as tax (0 tax = 0 VP; 135 means no tax and no VP).
 123. **145**: may be developed paying gold instead of inf, same cost (discounts apply); the UI shows a second, gold "↑" button.
 124. **Dev games**: each seat picks its class on the start screen. Classes may repeat in dev mode (the online lobby will enforce one of each).
+
+### Card list update (sheet of 3 Dec 2026)
+
+Cards were synced with "Vaporize - cards list" (edits up to 2 Dec). These replace the older decisions 23 (036 option 1), 26, 29, 30, 48, 61, 65, 70, 80, 85 and 111–123 where they disagree. Wording-only changes were not copied. 812–870 (new shared cards) and the Robot / Highroller cards aren't in the game yet.
+
+125. **036** option 1 is now invoke damage (no +1). **039** is all five elements and no longer gives 1 inf. **042** gives invoke − 1 attack.
+126. **043** (lightning unit, 5, 1 / invoke + 2): your *other* units get +2 attack while it's on the board (an aura; it stops when it leaves). The attack shown on units includes it.
+127. **725**: 3 inf, 1 damage, +1 inf if that kills. **732**: 2 inf (no invoke). **744**: invoke damage; +2 with 2 other fire cards. **751**: +1 attack and one extra attack. **752** spares your own units. **759** is fire + wind, so it now counts itself for "2 wind cards". **764** costs 8. **770**: invoke damage to all units. **778**: 2 damage to each attacker. **779**: attack 1 (prepare ×2 still happens before its HP is set). **790**: HP invoke + 4.
+128. **131** "any enemy unit has been killed this turn": any other player's unit died during the current turn, whoever killed it (also by thorns or during an opponent's effects).
+129. **132** develops your unit with the most current HP for free (cost 4 card). On a tie you choose. If that unit can't develop (frozen, tier 4, no free spot) nothing happens: it doesn't fall back to the next unit. *(Assumed free; to confirm.)*
+130. **133** gives 4 inf. **135**: 3 inf, or 5 if one of your units has at least 8 HP right now (no more "no tax").
+131. **137**: +1 gold whenever another player's unit dies, any cause. Your own units dying don't count.
+132. **138**: 1 VP + 1 per unit your cards and units destroyed this turn (any owner, also by attacks).
+133. **139** is fire + wind, cost 5: +1 inf per unit killed by it.
+134. **140**: your next invoke this turn (any card: spell, unit or influence) doesn't spend gold. You still choose 0 … min(gold, 10). It's used up by that invoke.
+135. **142**: pay 1 gold for +1 attack, up to 2 times. Cost 3, HP 3.
+136. **143** (cost 7, HP invoke, +1 Monarch): its attack is always its current HP, plus this turn's bonuses. Off the board it shows "X". The old "keep gold on it" ability is gone; the engine keeps it as an unused modifier.
+137. **144**: cost 10, HP 7. **145** (water, cost 8, 3 / invoke + 2): when played, if its HP after the Monarch +1 is 10 or more, it gets a shield. The old "develop with gold" ability is gone (unused modifier).
 
 ## Technical
 

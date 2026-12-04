@@ -8,6 +8,6 @@ class: mage
 source: private
 effects:
   - do: boost_attack
-    amount: {invoke: 0}
+    amount: {invoke: -1}
   - do: vp_per_attack_kill
     amount: 1

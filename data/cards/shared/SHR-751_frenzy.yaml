@@ -7,4 +7,4 @@ elements: []
 class: shared
 source: shared
 effects:
-  - {do: boost_units, target: {side: ally}, attack: 2, extra_attacks: 1}
+  - {do: boost_units, target: {side: ally}, attack: 1, extra_attacks: 1}

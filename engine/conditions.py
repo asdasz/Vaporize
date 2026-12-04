@@ -80,6 +80,18 @@ def _source_on_tier(ctx: EffectContext, p: dict[str, Any]) -> bool:
     return any(u.uid == ctx.source.uid and t == p["tier"] for t, u in ctx.state.units_of(ctx.seat))
 
 
+def _ally_unit_hp_at_least(ctx: EffectContext, p: dict[str, Any]) -> bool:
+    """One of your units has at least `min` HP right now (135)."""
+    return any((u.current_hp or 0) >= p["min"] for _, u in ctx.state.units_of(ctx.seat))
+
+
+def _source_hp_at_least(ctx: EffectContext, p: dict[str, Any]) -> bool:
+    """The unit with this ability has at least `min` HP (145: "enters the board with 10 HP or more")."""
+    if ctx.source is None:
+        return False
+    return any(u.uid == ctx.source.uid and (u.current_hp or 0) >= p["min"] for _, u in ctx.state.units_of(ctx.seat))
+
+
 def _removed_this_turn(ctx: EffectContext, p: dict[str, Any]) -> bool:
     return ctx.player.removals_this_turn >= p["min"]
 
@@ -96,6 +108,8 @@ _CONDITIONS: dict[str, tuple[ConditionFn, frozenset[str], frozenset[str]]] = {
     "card_kills_at_least": (_card_kills_at_least, frozenset({"min"}), frozenset()),
     "source_on_tier": (_source_on_tier, frozenset({"tier"}), frozenset()),
     "removed_this_turn": (_removed_this_turn, frozenset({"min"}), frozenset()),
+    "ally_unit_hp_at_least": (_ally_unit_hp_at_least, frozenset({"min"}), frozenset()),
+    "source_hp_at_least": (_source_hp_at_least, frozenset({"min"}), frozenset()),
 }
 
 

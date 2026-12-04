@@ -40,6 +40,12 @@ def invoke(ctx: EffectContext) -> int:
     bonus = invoke_bonus(ctx)
     rules = (ctx.catalog.card(ctx.source.def_id).invoke_rules if ctx.source else None) or {}
     free = bool(rules.get("free"))  # 134: "this invoke does not spend your gold"
+    if not free:  # 140: "your next invoke this turn does not spend your gold" (used up by this invoke)
+        mods = ctx.player.turn_modifiers
+        i = next((n for n, m in enumerate(mods) if m["kind"] == "next_invoke_free"), None)
+        if i is not None:
+            free = True
+            ctx.player.turn_modifiers = mods[:i] + mods[i + 1 :]
     if mode == "spend_resource_any":
         # Spend any amount of the class resource, up to the class cap (Monarch: 10 at once) and the card's cap.
         caps = [ctx.player.resource]

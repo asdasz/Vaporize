@@ -75,12 +75,17 @@ def _degrade_one(ctx: EffectContext, options: list[tuple[int, CardInstance]], re
         ctx.emit("log.gain_inf", seat=ctx.seat, amount=amount)
 
 
-@effect("develop", optional=("cost_override",))
+@effect("develop", optional=("cost_override", "highest_hp"))
 def develop(ctx: EffectContext, p: dict[str, Any]) -> None:
-    """Develop one of your units (for `cost_override` inf, e.g. 0 = free)."""
+    """Develop one of your units (for `cost_override` inf, e.g. 0 = free). With `highest_hp` (132) only your
+    unit with the most HP qualifies (you choose on a tie); if it can't develop, nothing happens."""
     cost = p.get("cost_override")
     options = []
-    for _, unit in ctx.state.units_of(ctx.seat):
+    units = [u for _, u in ctx.state.units_of(ctx.seat)]
+    if p.get("highest_hp") and units:
+        top = max(u.current_hp or 0 for u in units)
+        units = [u for u in units if (u.current_hp or 0) == top]
+    for unit in units:
         try:
             options.append(check_develop(ctx.state, ctx.catalog, ctx.seat, unit.uid, cost))
         except IllegalAction:

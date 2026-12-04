@@ -7,4 +7,4 @@ elements: [lightning]
 class: shared
 source: shared
 effects:
-  - {do: deal_damage_tier, amount: 1, status: stun}
+  - {do: deal_damage_tier, amount: 1, status: stun, spare_allies: true}

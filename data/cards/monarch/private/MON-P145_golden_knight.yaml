@@ -2,11 +2,14 @@
 id: MON-P145
 number: 145
 type: unit
-cost: 10
-elements: [shadow]
+cost: 8
+elements: [water]
 class: monarch
 source: private
-attack: 6
-health: 6
-modifiers:
-  - develop_with_resource: true   # can be developed paying gold instead of inf (same amounts)
+attack: 3
+health: {invoke: 2}
+effects:                   # when played: runs after its HP is set (Monarch +1 included)
+  - if: {source_hp_at_least: {min: 10}}
+    then:
+      - do: shield
+        self: true

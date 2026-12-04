@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from engine.actions import Attack, Bank, Buy, Develop, EndTurn, IllegalAction, PlayCard, Respond, apply_action
+from engine.actions import Attack, EndTurn, IllegalAction, PlayCard, Respond, apply_action
 from engine.state import GameState
 from engine.view import build_view
 from tests.helpers import catalog, make_game, place_unit, set_hand
@@ -160,35 +160,47 @@ def test_112_health_is_invoke_minus_one_at_least_one_in_total() -> None:
 # --- market cards -------------------------------------------------------------------------------
 
 
-def test_131_prepares_after_two_water() -> None:
-    state, seat, uids = _setup(["MON-S101", "MON-S102", "MON-P131"])
-    for uid in uids[:3]:
-        state = _play(state, seat, uid)
-    assert (state.players[seat].inf, state.players[seat].resource) == (4, 2)
-
-
-def test_132_inf_only_for_developing() -> None:
-    state, seat, uids = _setup(["MON-P132"])
-    unit = place_unit(state, 0, 1)
+def test_131_prepares_only_after_an_enemy_unit_died_this_turn() -> None:
+    state, seat, uids = _setup(["MON-P131", "MON-P131", "MON-P139"], gold=1)
     state = _play(state, seat, uids[0])
-    p = state.players[seat]
-    assert (p.inf, p.develop_inf) == (0, 3)
-    with pytest.raises(IllegalAction):
-        apply_action(state, catalog(), Buy(seat, "basic", 0))
-    state = _do(state, Develop(seat, unit.uid))
-    assert state.players[seat].develop_inf == 0
-    state = _end(state)
-    assert state.players[0].develop_inf == 0
-
-
-def test_132_develop_inf_is_used_first_then_inf() -> None:
-    state, seat, uids = _setup(["MON-P132", "MON-S101"])
-    unit = place_unit(state, 0, 2)
-    state = _play(state, seat, uids[0])
+    assert (state.players[seat].inf, state.players[seat].resource) == (2, 1)  # nothing died yet
+    weak = place_unit(state, 1, 1, hp=1)
+    state = _play(state, seat, uids[2], weak.uid)  # 139 kills it (1 gold)
     state = _play(state, seat, uids[1])
-    state = _do(state, Develop(seat, unit.uid))  # T3 costs 4: 3 develop-only + 1 inf
-    p = state.players[seat]
-    assert (p.develop_inf, p.inf) == (0, 0)
+    assert state.players[seat].resource == 0 + 2  # prepare
+
+
+def test_131_counts_enemy_units_killed_by_anyone() -> None:
+    state, seat, uids = _setup(["MON-P131"])
+    state.players[1].units_lost_this_turn = 1  # e.g. killed by a third player's thorns
+    state = _play(state, seat, uids[0])
+    assert state.players[seat].resource == 2
+    state = _end(state)
+    assert state.players[1].units_lost_this_turn == 0  # reset when the next turn starts
+
+
+def test_132_develops_the_highest_hp_unit_for_free() -> None:
+    state, seat, uids = _setup(["MON-P132"])
+    small = place_unit(state, 0, 1, hp=2)
+    big = place_unit(state, 0, 1, hp=5)
+    state, _ = apply_action(state, catalog(), PlayCard(seat, uids[0]))
+    assert state.pending.prompt.options == (big.uid,)
+    state = _do(state, Respond(seat, big.uid))
+    tiers = {u.uid: t for t, u in state.units_of(0)}
+    assert (tiers[big.uid], tiers[small.uid], state.players[0].inf) == (2, 1, 0)
+
+
+def test_132_tie_lets_you_choose_and_blocked_unit_means_nothing() -> None:
+    state, seat, uids = _setup(["MON-P132"])
+    a, b = place_unit(state, 0, 1, hp=4), place_unit(state, 0, 1, hp=4)
+    state, _ = apply_action(state, catalog(), PlayCard(seat, uids[0]))
+    assert set(state.pending.prompt.options) == {a.uid, b.uid}
+    state, seat, uids = _setup(["MON-P132"])
+    frozen = place_unit(state, 0, 1, hp=6)
+    frozen.status["freeze"] = 1
+    place_unit(state, 0, 1, hp=2)
+    state = _play(state, seat, uids[0])  # the highest HP unit can't develop: nothing happens
+    assert all(t == 1 for t, _ in state.units_of(0))
 
 
 def test_133_unspent_inf_becomes_gold_before_tax() -> None:
@@ -196,7 +208,7 @@ def test_133_unspent_inf_becomes_gold_before_tax() -> None:
     state = _play(state, seat, uids[0])
     state = _play(state, seat, uids[1])
     state = _end(state)
-    assert state.players[0].resource == 1 + 4 - 1  # 5 gold, tax 1
+    assert state.players[0].resource == 1 + 5 - 1  # 4 + 1 inf -> 6 gold, tax 1
 
 
 def test_134_invoke_does_not_spend_gold_max_8() -> None:
@@ -208,11 +220,13 @@ def test_134_invoke_does_not_spend_gold_max_8() -> None:
     assert (p.inf, p.resource) == (8, 10)
 
 
-def test_135_no_tax_this_turn() -> None:
-    state, seat, uids = _setup(["MON-P135"], gold=12)
+def test_135_five_inf_with_an_8_hp_unit() -> None:
+    state, seat, uids = _setup(["MON-P135", "MON-P135"])
     state = _play(state, seat, uids[0])
-    state = _end(state)
-    assert state.players[0].resource == 12
+    assert state.players[seat].inf == 3
+    place_unit(state, 0, 2, hp=8)
+    state = _play(state, seat, uids[1])
+    assert state.players[seat].inf == 3 + 5
 
 
 def test_136_bonuses() -> None:
@@ -223,20 +237,20 @@ def test_136_bonuses() -> None:
     assert (p.inf, p.resource) == (4 + 4 + 2, 4)
 
 
-def test_137_gold_when_another_player_buys() -> None:
-    state, _, _ = _setup([])
-    place_unit(state, 1, 1, "MON-P137")
-    state.players[0].inf = 10
-    state = _do(state, Buy(0, "basic", 0))
-    assert state.players[1].resource == 1
+def test_137_gold_when_an_enemy_unit_dies() -> None:
+    state, seat, uids = _setup(["MON-P139"], gold=2)
     place_unit(state, 0, 1, "MON-P137")
-    state = _do(state, Buy(0, "basic", 0))
-    assert (state.players[0].resource, state.players[1].resource) == (0, 2)  # your own buys don't count
+    place_unit(state, 1, 1, "MON-P137")
+    weak = place_unit(state, 1, 2, hp=1)
+    state = _play(state, seat, uids[0], weak.uid, None)  # 1 gold: kills it
+    assert (state.players[0].resource, state.players[1].resource) == (2 - 1 + 1, 0)  # its own player gets nothing
 
 
-def test_138_vp_per_four_gold() -> None:
-    state, seat, uids = _setup(["MON-P138"], gold=9)
-    state = _play(state, seat, uids[0])
+def test_138_vp_per_unit_killed_this_turn() -> None:
+    state, seat, uids = _setup(["MON-P139", "MON-P138"], gold=2)
+    a, b = place_unit(state, 1, 1, hp=1), place_unit(state, 1, 2, hp=1)
+    state = _play(state, seat, uids[0], a.uid, b.uid)
+    state = _play(state, seat, uids[1])
     assert state.players[seat].vp == 1 + 2
 
 
@@ -250,6 +264,13 @@ def test_139_pay_gold_per_damage_and_inf_on_kill() -> None:
     assert next(u for _, u in state.units_of(1)).current_hp == 4
 
 
+def test_139_one_inf_per_kill() -> None:
+    state, seat, uids = _setup(["MON-P139"], gold=2)
+    a, b = place_unit(state, 1, 1, hp=1), place_unit(state, 1, 2, hp=1)
+    state = _play(state, seat, uids[0], a.uid, b.uid)
+    assert (state.players[seat].resource, state.players[seat].inf) == (0, 2)
+
+
 def test_139_stop_early() -> None:
     state, seat, uids = _setup(["MON-P139"], gold=3)
     target = place_unit(state, 1, 2, hp=5)
@@ -257,12 +278,18 @@ def test_139_stop_early() -> None:
     assert (state.players[seat].resource, state.players[seat].inf) == (2, 0)
 
 
-def test_140_vp_per_unit() -> None:
-    state, seat, uids = _setup(["MON-P140"])
+def test_140_next_invoke_is_free() -> None:
+    state, seat, uids = _setup(["MON-P140", "MON-S111", "MON-S111"], gold=3)
     place_unit(state, 0, 1)
-    place_unit(state, 0, 2)
+    enemy = place_unit(state, 1, 1, hp=20)
     state = _play(state, seat, uids[0])
-    assert state.players[seat].vp == 3
+    state, _ = apply_action(state, catalog(), PlayCard(seat, uids[1]))
+    assert state.pending.prompt.params.get("free") and state.pending.prompt.max == 3  # up to the gold you own
+    state = _do(state, Respond(seat, 3), enemy.uid)
+    assert state.players[seat].resource == 3 and state.players[seat].turn_modifiers == []
+    state = _play(state, seat, uids[2], 3, enemy.uid)  # used up: this one spends gold
+    assert state.players[seat].resource == 0
+    assert next(u for _, u in state.units_of(1)).current_hp == 20 - 4 - 4
 
 
 def test_141_gold_per_unit_on_its_tier_all_players_before_tax() -> None:
@@ -299,12 +326,12 @@ def test_142_pay_gold_for_attack_when_attacking() -> None:
     state, _ = apply_action(state, catalog(), Attack(0, champ.uid, target.uid))
     assert state.pending.kind == "attack" and state.pending.prompt.max == 2
     state = _do(state, Respond(0, 2))
-    assert state.players[0].resource == 1
-    assert next(u for _, u in state.units_of(1)).current_hp == 9 - 5
+    assert state.players[0].resource == 3
+    assert next(u for _, u in state.units_of(1)).current_hp == 9 - 3
 
 
 def test_142_no_prompt_without_gold() -> None:
-    state, _, _ = _setup([], gold=1, opponent="mage")
+    state, _, _ = _setup([], gold=0, opponent="mage")
     champ = place_unit(state, 0, 1, "MON-P142")
     champ.fixed_attack = 1
     target = place_unit(state, 1, 1, hp=9)
@@ -312,37 +339,25 @@ def test_142_no_prompt_without_gold() -> None:
     assert next(u for _, u in state.units_of(1)).current_hp == 8
 
 
-def test_143_bank_doubles_and_is_not_taxed() -> None:
-    state, _, _ = _setup([], gold=8)
-    vault = place_unit(state, 0, 1, "MON-P143")
-    state = _do(state, Bank(0, vault.uid, 5))
-    assert state.players[0].resource == 3
-    state = _end(state)  # 3 gold: no tax; 5 on the vault -> 10
-    assert state.players[0].resource == 3
-    assert next(u for _, u in state.units_of(0)).stored == 10
-    with pytest.raises(IllegalAction):
-        apply_action(state, catalog(), Bank(0, vault.uid, -1))  # not your turn
-    state = _do(state, EndTurn(1))
-    state = _do(state, Bank(0, vault.uid, -10))
-    assert state.players[0].resource == 13
+def test_143_attack_is_its_current_hp() -> None:
+    from engine.combat import unit_attack
+
+    state, seat, uids = _setup(["MON-P143"], gold=5)
+    state = _play(state, seat, uids[0], 5)
+    vault = state.players[0].tiers[1].cards()[0]
+    assert vault.current_hp == 6 and unit_attack(state, catalog(), vault) == 6  # invoke 5 + 1 Monarch
+    vault.current_hp = 2
+    assert build_view(state, catalog(), 0)["players"][0]["tiers"]["1"][0]["attack"] == 2
+    enemy = place_unit(state, 1, 1, hp=3)
+    state = _do(state, Attack(0, vault.uid, enemy.uid))
+    assert next(u for _, u in state.units_of(1)).current_hp == 1
 
 
-def test_143_take_is_limited_by_the_gold_cap() -> None:
-    state, _, _ = _setup([], gold=18)
-    vault = place_unit(state, 0, 1, "MON-P143")
-    vault.stored = 10
-    with pytest.raises(IllegalAction):
-        apply_action(state, catalog(), Bank(0, vault.uid, -3))
-    assert build_view(state, catalog(), 0)["legal"]["bank"][vault.uid]["take"] == 2
+def test_143_shows_x_attack_off_the_board() -> None:
+    from engine.cardview import card_view
+    from engine.cards import CardInstance
 
-
-def test_143_gold_is_lost_when_it_dies() -> None:
-    state, seat, uids = _setup(["MON-P139"], gold=1)
-    vault = place_unit(state, 1, 1, "MON-P143", hp=1)
-    vault.stored = 6
-    state = _play(state, seat, uids[0], vault.uid)
-    dead = next(c for c in state.players[1].discard if c.def_id == "MON-P143")
-    assert dead.stored == 0
+    assert card_view(CardInstance(uid="x", def_id="MON-P143", owner=0), catalog())["attack"] == "X"
 
 
 def test_144_vp_per_tax() -> None:
@@ -352,14 +367,13 @@ def test_144_vp_per_tax() -> None:
     assert (state.players[0].resource, state.players[0].vp) == (6, 2)
 
 
-def test_145_develop_with_gold() -> None:
-    state, _, _ = _setup([], gold=3)
-    knight = place_unit(state, 0, 1, "MON-P145")
-    view = build_view(state, catalog(), 0)
-    assert view["legal"]["develop_resource"][knight.uid] == {"cost": 3, "to": 2}
-    assert knight.uid not in view["legal"]["develop"]
-    state = _do(state, Develop(0, knight.uid, pay="resource"))
-    assert state.players[0].resource == 0
-    other = place_unit(state, 0, 1)
-    with pytest.raises(IllegalAction):
-        apply_action(state, catalog(), Develop(0, other.uid, pay="resource"))
+def test_145_shield_when_it_enters_with_10_hp() -> None:
+    state, seat, uids = _setup(["MON-P145", "MON-P145"], gold=10)
+    state = _play(state, seat, uids[0], 6)  # 6 + 2 + 1 Monarch = 9 HP: no shield
+    state = _play(state, seat, uids[1], 4)  # wait: only 4 gold left -> 7 HP
+    hp_shield = sorted((u.current_hp, u.status["shield"]) for _, u in state.units_of(0))
+    assert hp_shield == [(7, 0), (9, 0)]
+    state, seat, uids = _setup(["MON-P145"], gold=7)
+    state = _play(state, seat, uids[0], 7)  # 7 + 2 + 1 = 10 HP
+    knight = state.players[0].tiers[1].cards()[0]
+    assert (knight.fixed_attack, knight.current_hp, knight.status["shield"]) == (3, 10, 1)

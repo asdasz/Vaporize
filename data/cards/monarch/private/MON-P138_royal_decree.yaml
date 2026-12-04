@@ -2,10 +2,10 @@
 id: MON-P138
 number: 138
 type: spell
-cost: 8
+cost: 9
 elements: [wind]
 class: monarch
 source: private
 effects:
   - do: gain_vp
-    amount: {sum: [1, {div_floor: [{count: {resource: {}}}, 4]}]}   # 1 + 1 for each 4 gold you own
+    amount: {sum: [1, {count: {kills_this_turn: {}}}]}   # 1 + 1 for each unit you've killed this turn

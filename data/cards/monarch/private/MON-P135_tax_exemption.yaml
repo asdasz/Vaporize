@@ -2,11 +2,15 @@
 id: MON-P135
 number: 135
 type: influence
-cost: 5
+cost: 6
 elements: [lightning]
 class: monarch
 source: private
 effects:
-  - do: gain_inf
-    amount: 3
-  - do: skip_tax           # you pay no tax at the end of this turn
+  - if: {ally_unit_hp_at_least: {min: 8}}
+    then:
+      - do: gain_inf
+        amount: 5
+    else:
+      - do: gain_inf
+        amount: 3

@@ -2,11 +2,11 @@
 id: MON-P132
 number: 132
 type: influence
-cost: 3
+cost: 4
 elements: [wind]
 class: monarch
 source: private
 effects:
-  - do: gain_inf
-    amount: 3
-    develop_only: true     # can only be spent on developing units
+  - do: develop            # your highest HP unit (you choose on a tie), for free
+    highest_hp: true
+    cost_override: 0

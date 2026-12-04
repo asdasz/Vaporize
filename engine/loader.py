@@ -31,8 +31,10 @@ UNIT_MODIFIERS = {
     "max_damage_per_hit", "prepare_before_invoke", "taunt", "cleave", "freeze_on_attack", "ally_thorns",
     "ally_damage_reduction", "cheat_death", "shuffle_on_death",
     "vp_per_tax",  # 144: gain N VP for each tax you pay
-    "resource_bank",  # 143: you may keep class resource on this unit
-    "develop_with_resource",  # 145: may be developed paying the class resource instead of inf
+    "resource_bank",  # you may keep class resource on this unit (no card uses it since the 143 rework)
+    "develop_with_resource",  # may be developed paying the class resource instead of inf (unused since the 145 rework)
+    "ally_attack_bonus",  # 043: your other units get +N attack while this unit is on the board
+    "attack_equals_hp",  # 143: its attack is its current HP
 }
 CLASS_MODIFIERS = {
     "spell_invoke_bonus", "element_swap_once_per_turn",

@@ -7,4 +7,4 @@ elements: [fire]
 class: shared
 source: shared
 attack: 4
-health: {invoke: 5}
+health: {invoke: 4}

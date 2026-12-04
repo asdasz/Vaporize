@@ -161,17 +161,19 @@ def test_802_hp_per_element_seen_twice() -> None:
     assert _play(state, seat, uids[4]).players[seat].tiers[1].cards()[0].current_hp == 2 + 4
 
 
-def test_803_cleave_hits_all_enemies_on_the_tier_and_freezes() -> None:
+def test_803_cleave_hits_every_unit_on_the_tier_but_itself_and_freezes() -> None:
     state, seat, _ = _setup([])
     enemy = (seat + 1) % 2
     lev = place_unit(state, seat, 1, def_id="SHR-803", hp=7)
     lev.fixed_attack = 2
+    mine = place_unit(state, seat, 1, hp=5)
     a, b, c = place_unit(state, enemy, 1, hp=5), place_unit(state, enemy, 1, hp=5), place_unit(state, enemy, 2, hp=5)
     state.players[seat].discard.cards = make_cards(state, seat, ["MAG-S006"] * 4)
     state, _ = apply_action(state, catalog(), Attack(seat, lev.uid, a.uid))
-    for u in (a, b):
-        assert _unit(state, enemy, u.uid).current_hp == 3 and _unit(state, enemy, u.uid).status["freeze"] == 1
+    for owner, u in ((enemy, a), (enemy, b), (seat, mine)):  # your own units on that tier are hit too
+        assert _unit(state, owner, u.uid).current_hp == 3 and _unit(state, owner, u.uid).status["freeze"] == 1
     assert _unit(state, enemy, c.uid).current_hp == 5
+    assert _unit(state, seat, lev.uid).current_hp == 7 and _unit(state, seat, lev.uid).status["freeze"] == 0
 
 
 def test_804_later_influence_cards_give_1_more() -> None:

@@ -52,18 +52,22 @@ def _run_unit_triggers(
 
 def start_turn(state: GameState, catalog: Catalog, events: list[Event]) -> None:
     player = state.current_player
+    for other in state.players:
+        other.units_lost_this_turn = 0  # "killed this turn" counts the current turn only
     player.inf = 0
     player.played_this_turn = []
     player.turn_modifiers = []
     player.turn_flags = []
     player.prepares_this_turn = 0
     player.enemy_kills_this_turn = 0
+    player.kills_this_turn = 0
     player.locked_cards = []
     player.removals_this_turn = 0
     player.turn_modifiers = []
     player.turn_flags = []
     player.prepares_this_turn = 0
     player.enemy_kills_this_turn = 0
+    player.kills_this_turn = 0
     player.locked_cards = []
     player.removals_this_turn = 0
     player.free_refresh_used = False
@@ -132,6 +136,7 @@ def end_turn(
     player.turn_flags = []
     player.prepares_this_turn = 0
     player.enemy_kills_this_turn = 0
+    player.kills_this_turn = 0
     player.locked_cards = []
     player.removals_this_turn = 0
     # 4. Draw back up to 7.

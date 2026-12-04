@@ -53,4 +53,4 @@ def test_attack_prompt_preview_shows_damage() -> None:
     state.players[0].resource = 4
     state, _ = apply_action(state, catalog(), Attack(0, champ.uid, target.uid))
     previews = build_view(state, catalog(), 0)["pending"]["previews"]
-    assert [previews[str(n)]["damage"] for n in range(3)] == [1, 3, 5]
+    assert [previews[str(n)]["damage"] for n in range(3)] == [1, 2, 3]  # +1 attack per gold paid

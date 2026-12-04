@@ -2,10 +2,9 @@
 id: MON-P140
 number: 140
 type: spell
-cost: 11
-elements: [water]
+cost: 5
+elements: [shadow]
 class: monarch
 source: private
 effects:
-  - do: gain_vp
-    amount: {sum: [1, {count: {ally_units: {}}}]}   # 1 + 1 for each of your units in play
+  - do: next_invoke_free   # your next invoke this turn doesn't spend your gold

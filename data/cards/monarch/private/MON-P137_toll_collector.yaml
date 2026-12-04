@@ -9,6 +9,6 @@ source: private
 attack: 1
 health: 5
 triggers:
-  on_other_buy:            # each time another player buys a card
+  on_enemy_death:          # each time another player's unit dies
     - do: gain_resource
       amount: 1

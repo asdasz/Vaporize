@@ -22,8 +22,8 @@ from engine.state import GameState, MarketState, PlayerState
 from engine.zones import SlotRow
 
 
-def _row(row: SlotRow, catalog: Catalog) -> list[dict[str, Any] | None]:
-    return [card_view(c, catalog) if c else None for c in row.slots]
+def _row(row: SlotRow, catalog: Catalog, state: GameState | None = None) -> list[dict[str, Any] | None]:
+    return [card_view(c, catalog, state) if c else None for c in row.slots]
 
 
 def _market(market: MarketState, catalog: Catalog, modifiers: tuple[int, ...] | None) -> dict[str, Any]:
@@ -74,8 +74,8 @@ def _player(state: GameState, catalog: Catalog, player: PlayerState, viewer: int
         "played_count": len(player.played_this_turn),
         "turn_modifiers": [dict(m) for m in player.turn_modifiers],
         "free_refresh_used": player.free_refresh_used,
-        "tiers": {str(t): _row(row, catalog) for t, row in player.tiers.items()},
-        "tokens": [card_view(c, catalog) for c in player.tokens],
+        "tiers": {str(t): _row(row, catalog, state) for t, row in player.tiers.items()},
+        "tokens": [card_view(c, catalog, state) for c in player.tokens],
         "tier_rules": {
             str(t): {"spots": r.spots, "develop_cost": r.develop_cost, "vp": r.vp} for t, r in cdef.tiers.items()
         },
@@ -138,7 +138,7 @@ def build_view(state: GameState, catalog: Catalog, viewer: int) -> dict[str, Any
         "phase": state.phase,
         "winners": list(state.winners),
         "players": [_player(state, catalog, p, viewer) for p in state.players],
-        "tier4": _row(state.tier4, catalog),
+        "tier4": _row(state.tier4, catalog, state),
         "shared_market": _market(state.shared_market, catalog, SHARED_PRICE_MODIFIERS),
         "basic_supply": {
             "count": len(state.basic_supply),
@@ -160,7 +160,7 @@ def build_view(state: GameState, catalog: Catalog, viewer: int) -> dict[str, Any
                     if free and swap_available(state, catalog, viewer) and (opts := swap_options(catalog, c))
                 },
             },
-            "attacks": legal_attacks(state, viewer) if free else {},
+            "attacks": legal_attacks(state, catalog, viewer) if free else {},
             "market": legal_market(state, catalog, viewer) if free else {},
             "shared_refresh_cost": refresh_cost(state, viewer, "shared"),
             "develop": {

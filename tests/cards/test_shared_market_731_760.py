@@ -53,12 +53,12 @@ def test_731_plays_for_5_inf() -> None:
     assert _play(state, seat, uids[0]).players[seat].inf == 5
 
 
-def test_732_invoke_minus_one_and_draw_after_two_lightning() -> None:
+def test_732_two_inf_and_draw_after_two_lightning() -> None:
     state, seat, uids = _setup(["MAG-S005", "MAG-S005", "SHR-732"], mana=3)
     for uid in uids[:2]:
         state = _play(state, seat, uid)
     hand = len(state.players[seat].hand)
-    state = _play(state, seat, uids[2], 3)
+    state = _play(state, seat, uids[2])  # no invoke since the rework
     assert state.players[seat].inf == 2 + 2 and len(state.players[seat].hand) == hand  # -1 played, +1 drawn
 
 
@@ -166,8 +166,17 @@ def test_744_one_unit_of_each_opponent_on_tiers_1_3() -> None:
     for o in (p.seat for p in state.players if p.seat != seat):
         targets.append((o, place_unit(state, o, 1, hp=5)))
         place_unit(state, o, 4, hp=5)  # out of reach (tier 4)
-    state = _play(state, seat, uids[0], 1, targets[0][1].uid, targets[1][1].uid)  # 1+1(class)+1 = 3
-    assert all(_unit(state, o, u.uid).current_hp == 2 for o, u in targets)
+    state = _play(state, seat, uids[0], 1, targets[0][1].uid, targets[1][1].uid)  # 1 + 1 (class) = 2
+    assert all(_unit(state, o, u.uid).current_hp == 3 for o, u in targets)
+
+
+def test_744_two_more_damage_after_two_other_fire() -> None:
+    state, seat, uids = _setup(["MAG-S001", "MAG-S002", "SHR-744"], mana=1)
+    enemy = place_unit(state, (seat + 1) % 2, 1, hp=9)
+    for uid in uids[:2]:
+        state = _play(state, seat, uid)
+    state = _play(state, seat, uids[2], 1, enemy.uid)  # 1 + 1 (class) + 2
+    assert _unit(state, (seat + 1) % 2, enemy.uid).current_hp == 9 - 4
 
 
 def test_745_prepare_and_scout_3_discard_any() -> None:
@@ -238,7 +247,7 @@ def test_750_prepare_x2_and_2_damage() -> None:
     assert state.players[seat].resource == 2 and _unit(state, (seat + 1) % 2, enemy.uid).current_hp == 1
 
 
-def test_751_plus_2_attack_and_two_attacks() -> None:
+def test_751_plus_1_attack_and_an_extra_attack() -> None:
     state, seat, uids = _setup(["SHR-751"])
     mine = place_unit(state, seat, 1)
     mine.fixed_attack = 1
@@ -246,18 +255,18 @@ def test_751_plus_2_attack_and_two_attacks() -> None:
     state = _play(state, seat, uids[0], mine.uid)
     state, _ = apply_action(state, catalog(), Attack(seat, mine.uid, e1.uid))
     state, _ = apply_action(state, catalog(), Attack(seat, mine.uid, e2.uid))
-    assert _unit(state, (seat + 1) % 2, e1.uid).current_hp == 6 and _unit(state, (seat + 1) % 2, e2.uid).current_hp == 6
+    assert _unit(state, (seat + 1) % 2, e1.uid).current_hp == 7 and _unit(state, (seat + 1) % 2, e2.uid).current_hp == 7
     with pytest.raises(IllegalAction):
         apply_action(state, catalog(), Attack(seat, mine.uid, e1.uid))
 
 
-def test_752_stun_and_1_damage_to_a_tier() -> None:
+def test_752_stun_and_1_damage_to_enemies_on_a_tier() -> None:
     state, seat, uids = _setup(["SHR-752"])
     a = place_unit(state, (seat + 1) % 2, 2, hp=3)
     b = place_unit(state, seat, 2, hp=3)
     state = _play(state, seat, uids[0], 2)
-    for s_, u in (((seat + 1) % 2, a), (seat, b)):
-        assert _unit(state, s_, u.uid).status["stun"] == 1 and _unit(state, s_, u.uid).current_hp == 2
+    assert _unit(state, (seat + 1) % 2, a.uid).status["stun"] == 1 and _unit(state, (seat + 1) % 2, a.uid).current_hp == 2
+    assert _unit(state, seat, b.uid).status["stun"] == 0 and _unit(state, seat, b.uid).current_hp == 3  # yours are spared
 
 
 def test_753_shuffle_up_to_invoke_cards_into_deck() -> None:
@@ -317,7 +326,7 @@ def test_757_next_develop_cheaper_per_prepare() -> None:
 
 def test_758_vp_per_kill_while_in_discard() -> None:
     state, seat, uids = _setup(["SHR-758", "SHR-725"])
-    weak = place_unit(state, (seat + 1) % 2, 1, hp=2)
+    weak = place_unit(state, (seat + 1) % 2, 1, hp=1)
     state = _play(state, seat, uids[0])  # in "played this turn" = in the discard pile for this rule
     state = _play(state, seat, uids[1], weak.uid)
     assert state.players[seat].vp == 1

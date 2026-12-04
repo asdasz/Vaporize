@@ -105,8 +105,8 @@ def test_036_single_target_or_split_on_ally_tiers() -> None:
     place_unit(state, seat, 2)
     a = place_unit(state, enemy, 2, hp=5)
     far = place_unit(state, enemy, 3, hp=5)
-    single = _play(state, seat, uids[0], 0, 1, far.uid)  # 1 + 1 + 1 = 3 to any unit
-    assert next(u for _, u in single.units_of(enemy) if u.uid == far.uid).current_hp == 2
+    single = _play(state, seat, uids[0], 0, 1, far.uid)  # 1 + 1 (class) = 2 to any unit
+    assert next(u for _, u in single.units_of(enemy) if u.uid == far.uid).current_hp == 3
     state, _ = apply_action(state, catalog(), PlayCard(seat, uids[0]))
     state, _ = apply_action(state, catalog(), Respond(seat, 1))
     state, _ = apply_action(state, catalog(), Respond(seat, 1))  # value 1 + 1 + 2 = 4, split
@@ -146,7 +146,7 @@ def test_039_everything_and_no_cancel_after_draw() -> None:
         apply_action(state, catalog(), CancelChoice(seat))
     state, _ = apply_action(state, catalog(), Respond(seat, None))
     p = state.players[seat]
-    assert (p.vp, p.inf, len(p.hand)) == (1, 1, 7)
+    assert (p.vp, p.inf, len(p.hand)) == (1, 0, 7)  # no inf since the rework
 
 
 def test_040_damages_all_units_on_chosen_tier() -> None:
@@ -176,31 +176,33 @@ def test_042_attack_boost_and_vp_per_attack_kill() -> None:
     state, seat, uids = _setup(["MAG-P042"], mana=2)
     enemy = (seat + 1) % 2
     mine = place_unit(state, seat, 1, hp=2)
-    target = place_unit(state, enemy, 1, hp=3)
-    state = _play(state, seat, uids[0], 2)  # +3 attack this turn
+    target = place_unit(state, enemy, 1, hp=2)
+    state = _play(state, seat, uids[0], 2)  # 2 + 1 (class) - 1 = +2 attack this turn
     attacker = next(u for _, u in state.units_of(seat) if u.uid == mine.uid)
-    assert attacker.attack_value == 3
+    assert attacker.attack_value == 2
     state, _ = apply_action(state, catalog(), Attack(seat, mine.uid, target.uid))
     assert state.units_of(enemy) == [] and state.players[seat].vp == 1
     state, _ = apply_action(state, catalog(), EndTurn(seat))
     assert next(u for _, u in state.units_of(seat)).temp_attack == 0
 
 
-def test_043_health_is_invoke_plus_one_and_eot_vp() -> None:
-    hand = ["MAG-P043", "MAG-S001", "MAG-S005", "MAG-S006", "MAG-S008"]
-    state, seat, uids = _setup(hand, mana=2)
-    state.players[seat].deck.cards = make_cards(state, seat, ["MAG-S002"] * 3)
+def test_043_health_is_invoke_plus_two_and_other_units_get_plus_two_attack() -> None:
+    from engine.combat import unit_attack
+    from engine.view import build_view
+
+    state, seat, uids = _setup(["MAG-P043"], mana=2)
+    other = place_unit(state, seat, 2)
+    other.fixed_attack = 1
     state = _play(state, seat, uids[0], 2)
     unit = state.players[seat].tiers[1].cards()[0]
-    assert unit.current_hp == 3  # units get no spell bonus
-    for uid in uids[1:4]:
-        state = _play(state, seat, uid)
-    shadow = make_cards(state, seat, ["MAG-S010"])[0]  # water + shadow
-    state.players[seat].hand.put_bottom(shadow)
-    state = _play(state, seat, uids[4])  # wind (008, no mana left -> automatic)
-    state = _play(state, seat, shadow.uid)
-    state, _ = apply_action(state, catalog(), EndTurn(seat))
-    assert state.players[seat].vp == 1
+    assert unit.current_hp == 4  # 2 + 2, units get no spell bonus
+    other = next(u for _, u in state.units_of(seat) if u.uid == other.uid)
+    assert unit_attack(state, catalog(), unit) == 1  # "other units" only
+    assert unit_attack(state, catalog(), other) == 3
+    assert build_view(state, catalog(), seat)["players"][seat]["tiers"]["2"][0]["attack"] == 3
+    enemy = place_unit(state, (seat + 1) % 2, 2, hp=3)
+    state, _ = apply_action(state, catalog(), Attack(seat, other.uid, enemy.uid))
+    assert state.units_of((seat + 1) % 2) == []
 
 
 def test_044_gains_2_inf_once_when_4_non_primary_cards_are_reached() -> None:

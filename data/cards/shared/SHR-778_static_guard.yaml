@@ -9,4 +9,4 @@ source: shared
 attack: 0
 health: {invoke: 2}
 modifiers:
-  - thorns: 1
+  - thorns: 2

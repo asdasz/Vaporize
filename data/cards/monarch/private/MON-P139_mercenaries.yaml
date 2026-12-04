@@ -2,8 +2,8 @@
 id: MON-P139
 number: 139
 type: spell
-cost: 4
-elements: [fire]
+cost: 5
+elements: [fire, wind]
 class: monarch
 source: private
 effects:
@@ -14,4 +14,4 @@ effects:
   - if: {card_kills_at_least: {min: 1}}
     then:
       - do: gain_inf
-        amount: 1
+        amount: {count: {card_kills: {}}}   # 1 inf for each unit killed this way

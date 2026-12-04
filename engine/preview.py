@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from engine.catalog import Catalog
+from engine.combat import unit_attack
 from engine.errors import IllegalAction
 from engine.events import Event
 from engine.history import copy_state
@@ -45,7 +46,7 @@ def _units(state: GameState) -> dict[str, int]:
     return {u.uid: u.current_hp or 0 for p in state.players for _, u in state.units_of(p.seat)}
 
 
-def _summary(base: GameState, trial: GameState, seat: int, card_uid: str, kind: str, nxt: Prompt | None) -> dict[str, Any]:
+def _summary(base: GameState, trial: GameState, catalog: Catalog, seat: int, card_uid: str, kind: str, nxt: Prompt | None) -> dict[str, Any]:
     before, after = base.players[seat], trial.players[seat]
     out: dict[str, Any] = {}
     vp = after.vp - before.vp
@@ -66,7 +67,7 @@ def _summary(base: GameState, trial: GameState, seat: int, card_uid: str, kind: 
         out["kills"] = kills
     unit = next((u for _, u in trial.units_of(seat) if u.uid == card_uid and uid_new(base, card_uid)), None)
     if unit is not None:
-        out["unit"] = [unit.attack_value, unit.current_hp or 0]
+        out["unit"] = [unit_attack(trial, catalog, unit), unit.current_hp or 0]
     if nxt is not None:
         out["next"] = {"key": nxt.key, "params": dict(nxt.params)}
     return out
@@ -89,5 +90,5 @@ def number_previews(state: GameState, catalog: Catalog) -> dict[str, dict[str, A
             nxt = _run(trial, catalog, [*pending.answers, value])
         except IllegalAction:
             continue
-        out[str(value)] = _summary(state, trial, pending.seat, pending.card_uid, pending.kind, nxt)
+        out[str(value)] = _summary(state, trial, catalog, pending.seat, pending.card_uid, pending.kind, nxt)
     return out

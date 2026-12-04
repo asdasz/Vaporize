@@ -7,6 +7,6 @@ elements: [fire]
 class: shared
 source: shared
 effects:
-  - if: {played_this_turn: {element: fire, min: 3, other: true}}
-    then: [{do: deal_damage_each_opponent, amount: {invoke: 3}, tiers: [1, 2, 3]}]
-    else: [{do: deal_damage_each_opponent, amount: {invoke: 1}, tiers: [1, 2, 3]}]
+  - if: {played_this_turn: {element: fire, min: 2, other: true}}
+    then: [{do: deal_damage_each_opponent, amount: {invoke: 2}, tiers: [1, 2, 3]}]
+    else: [{do: deal_damage_each_opponent, amount: {invoke: 0}, tiers: [1, 2, 3]}]

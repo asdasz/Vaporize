@@ -32,6 +32,9 @@ COUNTERS = {
     "ally_tiers": set(),
     "prepares_this_turn": set(),
     "enemy_kills_this_turn": set(),
+    "kills_this_turn": set(),
+    "enemy_units_died_this_turn": set(),
+    "card_kills": set(),
     "opponents": set(),
     "discard_cards": set(),
     "discard_element": {"element"},
@@ -94,6 +97,12 @@ def _count(ctx: EffectContext, counter: str, params: dict[str, Any]) -> int:
         return ctx.player.prepares_this_turn
     if counter == "enemy_kills_this_turn":
         return ctx.player.enemy_kills_this_turn
+    if counter == "kills_this_turn":  # 138: every unit your cards and units destroyed this turn
+        return ctx.player.kills_this_turn
+    if counter == "enemy_units_died_this_turn":  # 131: other players' units that died this turn, whoever killed them
+        return sum(p.units_lost_this_turn for p in ctx.state.players if p.seat != ctx.seat)
+    if counter == "card_kills":  # units destroyed by this card so far (139)
+        return ctx.kills
     if counter == "opponents":
         return len(ctx.state.players) - 1
     if counter == "discard_cards":  # discard pile incl. cards played this turn

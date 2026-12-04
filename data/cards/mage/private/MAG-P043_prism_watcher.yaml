@@ -2,15 +2,11 @@
 id: MAG-P043
 number: 43
 type: unit
-cost: 6
-elements: [water]
+cost: 5
+elements: [lightning]
 class: mage
 source: private
-attack: 0
-health: {invoke: 1}        # invoke + 1, set when it enters
-triggers:
-  eot:
-    - if: {unique_played_elements_at_least: {min: 5}}
-      then:
-        - do: gain_vp
-          amount: 1
+attack: 1
+health: {invoke: 2}        # invoke + 2, set when it enters
+modifiers:
+  - ally_attack_bonus: 2   # your other units gain +2 attack while this unit is on the board

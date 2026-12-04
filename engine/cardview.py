@@ -6,10 +6,13 @@ from typing import Any
 
 from engine.cards import CardInstance
 from engine.catalog import Catalog
+from engine.combat import unit_attack
+from engine.state import GameState
 from engine.elements import elements_of
 
 
-def card_view(card: CardInstance, catalog: Catalog) -> dict[str, Any]:
+def card_view(card: CardInstance, catalog: Catalog, state: GameState | None = None) -> dict[str, Any]:
+    """`state` (for units on the board) adds auras and HP-based attack to the shown attack."""
     cdef = catalog.card(card.def_id)
     view: dict[str, Any] = {
         "uid": card.uid,
@@ -28,7 +31,9 @@ def card_view(card: CardInstance, catalog: Catalog) -> dict[str, Any]:
         view["min_health"] = cdef.min_health
     if cdef.is_unit:
         view.update(
-            attack=card.attack_value if card.fixed_attack is not None else cdef.attack,
+            attack=(unit_attack(state, catalog, card) if state is not None else card.attack_value)
+            if card.fixed_attack is not None
+            else ("X" if any(m.get("attack_equals_hp") for m in cdef.modifiers) else cdef.attack),
             health=card.fixed_health if card.fixed_health is not None else cdef.health,
             hp=card.current_hp if card.current_hp is not None else cdef.health,
             status=dict(card.status),

@@ -88,7 +88,7 @@ vaporize/
 │   ├── attacks.py               # unit attacks (range, tap, kill rewards)
 │   ├── market.py                # buy / refresh, price modifiers, market reveal + reshuffle
 │   ├── removal.py               # removing cards from the game (cost track)
-│   ├── bank.py                  # keeping class resource on a unit (143)
+│   ├── bank.py                  # keeping class resource on a unit (`resource_bank`; no card uses it now)
 │   ├── development.py           # develop (tier up) rules, legal develops, end-of-turn VP preview
 │   ├── errors.py                # IllegalAction (translation key + params)
 │   ├── invoke.py                # class invoke modes + spell bonus
@@ -186,11 +186,12 @@ Rule notes the engine must respect:
 - Tokens can develop too: they leave `player.tokens` and take a normal spot on the next tier, but stay tokens (deleted when destroyed).
 - End of turn: every unit scores its tier's `vp` (T1 0, T2 1, T3 2, T4 3), tokens included. `eot_vp()` gives the same number as a preview for the UI.
 - The view lists legal develops as `legal.develop = {uid: {cost, to}}`. The UI shows a green "↑ T2 · 3" button on those units.
-- `Develop(seat, unit_uid, pay)`: `pay="resource"` pays the class resource instead of inf, only for units with the `develop_with_resource` modifier (145); listed in `legal.develop_resource` and shown as a second, gold "↑" button. Develop-only inf (`player.develop_inf`, 132) is spent before normal inf.
+- `Develop(seat, unit_uid, pay)`: `pay="resource"` pays the class resource instead of inf, only for units with the `develop_with_resource` modifier (no card uses it since the 145 rework); listed in `legal.develop_resource` and shown as a second, gold "↑" button. Develop-only inf (`player.develop_inf`, `gain_inf develop_only`) is spent before normal inf.
 
 ## Attacks
 
 - `Attack(seat, attacker_uid, target_uid)`: an untapped own unit with attack > 0 and no stun token hits an **enemy** unit on the same tier or one tier higher. Damage = attack (`fixed_attack + temp_attack`); shields absorb the hit; the target doesn't strike back. The attacker becomes tapped and untaps at the end of its owner's turn.
+- A unit's attack is `unit_attack()` in `engine/combat.py`: fixed attack (or current HP with `attack_equals_hp`) + this turn's bonus + `ally_attack_bonus` auras of its owner's other units. The view shows that number.
 - If the target is destroyed: `vp_per_attack_kill` turn modifiers pay VP and the attacker's `on_kill` trigger runs.
 - A unit attacks once per turn, plus static `extra_attacks` modifiers and `temp_extra_attacks` granted this turn (`boost_units`). `attacks_made` counts; the unit is tapped when it runs out. Both reset at its owner's end of turn.
 - `taunt` units (set from the modifier when they enter): enemies can't target that player's other units, by attacks or by effects, while they could target the taunting unit instead (`error.must_target_taunt`).
@@ -207,7 +208,7 @@ Rule notes the engine must respect:
 - The view lists `legal.market = {shared_buy: [slots], private_buy: [slots], shared_refresh: cost|null, private_refresh: cost|null}`. UI: buyable cards get a green outline (click to buy). Green refresh buttons sit next to the markets.
 - Each market column has the face-down **deck** above its cards and the face-up **removed** pile below them. Market changes are animated (`client/js/board/animate.js`, FLIP): on refresh the cards slide down, the bottom (rightmost) card flies to the removed pile and the new card comes out of the deck. A bought card flies to the buyer's discard pile.
 
-## Gold on units (143)
+## Resource on units (`resource_bank`, unused since the 143 rework)
 
 - `Bank(seat, unit_uid, amount)`: during your turn, move class resource onto (`amount > 0`) or off (`amount < 0`) one of your units with the `resource_bank` modifier. Stored in `CardInstance.stored`, not taxed, doubled at your end of turn (after tax), lost when the unit leaves the board (`reset_runtime`). Taking can't push you past the class `hard_max`. Undoable.
 - The view lists `legal.bank = {uid: {put, take, stored}}` and every unit view has `stored`. UI: a gold coin badge on the unit (green-outlined when you can use it) opens an inline panel above the hand with Put / Take amount buttons.
@@ -307,7 +308,8 @@ triggers:                # units: ongoing abilities
   on_card_played: []     # after each card its owner plays (while this unit is on the board)
   on_develop: []         # after this unit is developed (action or effect)
   on_attack: []          # when this unit attacks, before damage (may ask; e.g. 142)
-  on_other_buy: []       # whenever another player buys a card (e.g. 137)
+  on_other_buy: []       # whenever another player buys a card
+  on_enemy_death: []     # whenever another player's unit dies, any cause (e.g. 137)
 
 pre_effects: []          # units: resolved before invoke-based stats are set (e.g. 779)
 
@@ -316,7 +318,8 @@ modifiers:               # units: static, while on the board
                                  # stun_on_attack, freeze_on_attack, max_damage_per_hit, prepare_before_invoke,
                                  # taunt, cleave {freeze_if}, ally_thorns, ally_damage_reduction,
                                  # cheat_death {element, min}, shuffle_on_death,
-                                 # vp_per_tax (144), resource_bank (143), develop_with_resource (145)
+                                 # vp_per_tax (144), resource_bank, develop_with_resource,
+                                 # ally_attack_bonus (043: other units +N attack), attack_equals_hp (143)
 
 alt_cost: {lose_vp: 3}   # optional: the card may also be bought by losing VP (Buy with pay: vp)
 hand_eot: {discard_for_vp: 1}   # optional: at your end of turn, may discard it from hand for VP
@@ -362,8 +365,8 @@ Initial primitive list (extend as cards require):
 | `deal_damage` | `amount`, `target`, optional `split: true` (or from `grant_keyword: split`), `if_killed: [effects]`, `different: true` (not a unit this card already hit) |
 | `deal_damage_tier` | `amount`, optional `tiers` (or `source` = this unit's tier, no choice), `status` (token on each first), `spare_allies`, `exclude_self` |
 | `heal` | `amount`, `target`, optional `max_hp` (cap; never lowers HP) |
-| `shield` / `stun` / `freeze` | `target`, optional `count` (tokens), `units: N` (up to N different units), `all: true`, `heal` (HP for the chosen unit) |
-| `develop` | optional `cost_override` (e.g. 0 = free): develop one of your units |
+| `shield` / `stun` / `freeze` | `target`, optional `count` (tokens), `units: N` (up to N different units), `all: true`, `heal` (HP for the chosen unit); or `self: true` instead of `target` (the unit with this ability, 145) |
+| `develop` | optional `cost_override` (e.g. 0 = free), `highest_hp` (132: only your unit with the most HP; you choose on a tie): develop one of your units |
 | `degrade` | `target`, optional `times` (value; choose again each time), `refund` (gain the develop cost of the tier the unit leaves), `per_opponent` (one unit of each other player) |
 | `draw` | `count` |
 | `scout` | `count`, optional `draw: 1`, `discard_any: true`, or `draw: 1` + `rest_choice: true` (discard the rest or put them back in any order) |
@@ -371,6 +374,7 @@ Initial primitive list (extend as cards require):
 | `discard_from_hand` | optional `then`: you may discard 1 hand card (keeps the 2-card minimum); if you do, resolve `then` |
 | `move_played_to_deck` | optional `element`, `position` (top/bottom): you may put one of your other cards played this turn into your deck |
 | `next_spell_invoke_bonus` | `amount`, optional `element` + `element_amount` (printed elements) |
+| `next_invoke_free` | — : your next invoke this turn (any card) doesn't spend the class resource (140) |
 | `next_spell_twice` | optional `vp_per_kill`: next spell resolves twice with the same invoke value |
 | `boost_attack` | `amount`: your units gain attack until end of turn |
 | `vp_per_attack_kill` | `amount`: VP per enemy unit your units' attacks destroy this turn |
@@ -414,11 +418,11 @@ Control structures, handled by the resolver rather than registered as effects: `
 
 Turn modifiers (`player.turn_modifiers`) hold "this turn" effects such as "your next spell…". They're consumed by the next spell (`engine/playing.py`) or cleared at the end of the turn. Temporary attack bonuses live on the unit (`temp_attack`) and reset at its owner's end of turn.
 
-**Values** (`values.py`): an int, `{invoke: N}`, `{count: {played: {element, other}}}`, `{count: {unique_played_elements: {other}}}`, `{count: {ally_units: {min_tier}}}`, `{count: {ally_tiers: {}}}`, `{count: {prepares_this_turn: {}}}`, `{count: {enemy_kills_this_turn: {}}}`, `{count: {opponents: {}}}` (players − 1), `{count: {discard_cards: {}}}`, `{count: {discard_element: {element}}}`, `{count: {vp: {}}}`, `{count: {elements_at_least_twice: {other}}}`, `{count: {resource: {}}}` (your class resource on the track), `{count: {ally_units: {same_tier: true}}}` (your units on this unit's tier), `{count: {units_on_source_tier: {}}}` (every player's units on this unit's tier), `{sum: […]}`, `{mul: […]}`, `{max: […]}`, `{div_ceil: [a, b]}`, `{div_floor: [a, b]}` or `{min: [values…]}` ("max. 4" = `{min: [value, 4]}`). Unit `attack`/`health` may be values too (resolved once when the unit enters).
+**Values** (`values.py`): an int, `{invoke: N}`, `{count: {played: {element, other}}}`, `{count: {unique_played_elements: {other}}}`, `{count: {ally_units: {min_tier}}}`, `{count: {ally_tiers: {}}}`, `{count: {prepares_this_turn: {}}}`, `{count: {enemy_kills_this_turn: {}}}`, `{count: {opponents: {}}}` (players − 1), `{count: {discard_cards: {}}}`, `{count: {discard_element: {element}}}`, `{count: {vp: {}}}`, `{count: {elements_at_least_twice: {other}}}`, `{count: {resource: {}}}` (your class resource on the track), `{count: {kills_this_turn: {}}}` (units your cards and units destroyed this turn, any owner), `{count: {enemy_units_died_this_turn: {}}}` (other players' units that died this turn, whoever killed them), `{count: {card_kills: {}}}` (units this card destroyed so far), `{count: {ally_units: {same_tier: true}}}` (your units on this unit's tier), `{count: {units_on_source_tier: {}}}` (every player's units on this unit's tier), `{sum: […]}`, `{mul: […]}`, `{max: […]}`, `{div_ceil: [a, b]}`, `{div_floor: [a, b]}` or `{min: [values…]}` ("max. 4" = `{min: [value, 4]}`). Unit `attack`/`health` may be values too (resolved once when the unit enters).
 
 **Targets** (`targeting.py`): `{side: any | ally | enemy, tiers: [1, 2, 3, 4] | with_ally_units | with_ally_units_or_above}`. Tokens count as tier 1. Allies and enemies alike unless `side` says otherwise.
 
-**Conditions** (`conditions.py`): `played_this_turn {element | elements, min, other}`, `in_discard {element, min, other}`, `value_at_least {value, min}` (e.g. "invoke for 4"), `ally_tiers_at_least {min}`, `unique_played_elements_at_least {min, other}`, `played_matching {filter: non_primary | primary, min}`, `discard_count_at_least {min}`, `card_kills_at_least {min}` (units killed by this card so far), `source_on_tier {tier}`, `removed_this_turn {min}`.
+**Conditions** (`conditions.py`): `played_this_turn {element | elements, min, other}`, `in_discard {element, min, other}`, `value_at_least {value, min}` (e.g. "invoke for 4"), `ally_tiers_at_least {min}`, `unique_played_elements_at_least {min, other}`, `played_matching {filter: non_primary | primary, min}`, `discard_count_at_least {min}`, `card_kills_at_least {min}` (units killed by this card so far), `source_on_tier {tier}`, `removed_this_turn {min}`, `ally_unit_hp_at_least {min}` (one of your units has ≥ min HP), `source_hp_at_least {min}` (the unit with this ability).
 
 An `if` block may carry `once_per_turn: true`: it's checked every time, fires the first time its condition is true, and then stays off until the end of the turn (tracked in `player.turn_flags`, per source unit).
 

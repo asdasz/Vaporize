@@ -6,7 +6,7 @@ cost: 5
 elements: [wind]
 class: shared
 source: shared
-attack: 2
+attack: 1
 health: {max: [{invoke: 0}, 1]}   # invoke, min. 1
 pre_effects:
   - {do: prepare, times: 2}       # before its HP is set

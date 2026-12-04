@@ -7,7 +7,7 @@ from typing import Any
 from engine.cards import CardInstance
 from engine.cardview import attacks_allowed
 from engine.catalog import Catalog
-from engine.combat import damage_unit, find_unit
+from engine.combat import damage_unit, find_unit, unit_attack
 from engine.context import EffectContext
 from engine.errors import IllegalAction
 from engine.events import Event
@@ -25,7 +25,7 @@ def _tier_of(state: GameState, uid: str) -> tuple[int, int, CardInstance] | None
     return None
 
 
-def check_attack(state: GameState, seat: int, attacker_uid: str, target_uid: str | None = None) -> None:
+def check_attack(state: GameState, catalog: Catalog, seat: int, attacker_uid: str, target_uid: str | None = None) -> None:
     found = _tier_of(state, attacker_uid)
     if found is None or found[0] != seat:
         raise IllegalAction("error.not_your_unit")
@@ -34,7 +34,7 @@ def check_attack(state: GameState, seat: int, attacker_uid: str, target_uid: str
         raise IllegalAction("error.unit_tapped")
     if unit.status["stun"] > 0:
         raise IllegalAction("error.unit_stunned")
-    if unit.attack_value <= 0:
+    if unit_attack(state, catalog, unit) <= 0:
         raise IllegalAction("error.no_attack")
     if target_uid is None:
         return
@@ -43,7 +43,7 @@ def check_attack(state: GameState, seat: int, attacker_uid: str, target_uid: str
         raise IllegalAction("error.invalid_target")
     if target[1] not in (tier, tier + 1) and not _ignores_tiers(state, seat, unit):
         raise IllegalAction("error.out_of_range")
-    if target_uid not in attack_targets(state, seat, attacker_uid):
+    if target_uid not in attack_targets(state, catalog, seat, attacker_uid):
         raise IllegalAction("error.must_target_taunt")
 
 
@@ -52,10 +52,10 @@ def _ignores_tiers(state: GameState, seat: int, unit: CardInstance) -> bool:
     return unit.temp_any_tier or state.players[seat].any_tier_attacks > 0
 
 
-def attack_targets(state: GameState, seat: int, attacker_uid: str) -> list[str]:
+def attack_targets(state: GameState, catalog: Catalog, seat: int, attacker_uid: str) -> list[str]:
     """Enemy units the attacker can reach: same tier or one tier higher."""
     try:
-        check_attack(state, seat, attacker_uid)
+        check_attack(state, catalog, seat, attacker_uid)
     except IllegalAction:
         return []
     found = _tier_of(state, attacker_uid)
@@ -70,10 +70,10 @@ def attack_targets(state: GameState, seat: int, attacker_uid: str) -> list[str]:
     return targets
 
 
-def legal_attacks(state: GameState, seat: int) -> dict[str, list[str]]:
+def legal_attacks(state: GameState, catalog: Catalog, seat: int) -> dict[str, list[str]]:
     result = {}
     for _, unit in state.units_of(seat):
-        targets = attack_targets(state, seat, unit.uid)
+        targets = attack_targets(state, catalog, seat, unit.uid)
         if targets:
             result[unit.uid] = targets
     return result
@@ -89,7 +89,7 @@ def attack(
     answers: list[Any] | None = None,
 ) -> None:
     """Resolve an attack. On-attack abilities may ask questions (NeedChoice); the caller replays with `answers`."""
-    check_attack(state, seat, attacker_uid, target_uid)
+    check_attack(state, catalog, seat, attacker_uid, target_uid)
     attacker = find_unit(state, attacker_uid)
     target = find_unit(state, target_uid)
     assert attacker is not None and target is not None
@@ -110,11 +110,11 @@ def attack(
     target_mods = catalog.card(target.def_id).modifiers
     hit = [target]
     cleave = next((m["cleave"] for m in mods if "cleave" in m), None)
-    if cleave is not None:  # e.g. 803 "on attack: deal dmg to all units in a row"
+    if cleave is not None:  # e.g. 803 "on attack: deal dmg to all units in a row": every unit there, yours too, except itself
         tier = _tier_of(state, target_uid)[1]
-        hit = [u for p in state.players if p.seat != seat for t, u in state.units_of(p.seat) if t == tier]
+        hit = [u for p in state.players for t, u in state.units_of(p.seat) if t == tier and u.uid != attacker.uid]
     for unit in hit:
-        damage_unit(ctx, unit.uid, attacker.attack_value)
+        damage_unit(ctx, unit.uid, unit_attack(state, catalog, attacker))
     statuses = [s_ for s_, key in (("stun", "stun_on_attack"), ("freeze", "freeze_on_attack")) if any(m.get(key) for m in mods)]
     if isinstance(cleave, dict) and "freeze_if" in cleave:
         cond = cleave["freeze_if"]

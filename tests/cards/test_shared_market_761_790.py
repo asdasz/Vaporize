@@ -190,10 +190,10 @@ def test_777_prepares_when_played() -> None:
 def test_778_damages_its_attackers() -> None:
     state, seat, uids = _setup([])
     guard = place_unit(state, (seat + 1) % 2, 1, def_id="SHR-778", hp=5)
-    attacker = place_unit(state, seat, 1, hp=2)
+    attacker = place_unit(state, seat, 1, hp=3)
     attacker.fixed_attack = 1
     state, _ = apply_action(state, catalog(), Attack(seat, attacker.uid, guard.uid))
-    assert _unit(state, seat, attacker.uid).current_hp == 1
+    assert _unit(state, seat, attacker.uid).current_hp == 1  # 2 damage
 
 
 def test_779_prepare_x2_before_hp() -> None:
@@ -288,7 +288,7 @@ def test_789_prepare_before_each_invoke() -> None:
 
 
 def test_790_and_783_vanilla_invoke_hp() -> None:
-    for card, bonus in (("SHR-790", 5), ("SHR-783", 2), ("SHR-780", None)):
+    for card, bonus in (("SHR-790", 4), ("SHR-783", 2), ("SHR-780", None)):
         state, seat, uids = _setup([card], mana=1)
         state = _play(state, seat, uids[0], *(1,) if bonus is not None else ())
         unit = state.players[seat].tiers[1].cards()[0]

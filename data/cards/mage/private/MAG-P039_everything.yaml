@@ -3,13 +3,11 @@ id: MAG-P039
 number: 39
 type: spell
 cost: 9
-elements: []
+elements: [all]
 class: mage
 source: private
 effects:
   - do: gain_vp
-    amount: 1
-  - do: gain_inf
     amount: 1
   - do: draw
     count: 1

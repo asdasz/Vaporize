@@ -2,7 +2,7 @@
 id: SHR-764
 number: 764
 type: spell
-cost: 9
+cost: 8
 elements: [lightning]
 class: shared
 source: shared

@@ -74,9 +74,9 @@
   },
   "MAG-P036": {
     "name": "MAG 036 · Spell",
-    "text": "Choose one: deal [**invoke**] + 1 damage to a single unit; or deal [**invoke**] + 2 damage **split** among units on tiers where you have units.",
+    "text": "Choose one: deal [**invoke**] damage to a single unit; or deal [**invoke**] + 2 damage **split** among units on tiers where you have units.",
     "options": [
-      "Invoke + 1 damage to a single unit",
+      "Invoke damage to a single unit",
       "Invoke + 2 damage split among units on tiers with your units"
     ]
   },
@@ -90,7 +90,7 @@
   },
   "MAG-P039": {
     "name": "MAG 039 · Spell",
-    "text": "Gain 1 VP, 1 inf, draw 1 card and deal 1 damage."
+    "text": "Gain 1 VP, draw 1 card and deal 1 damage."
   },
   "MAG-P040": {
     "name": "MAG 040 · Spell",
@@ -102,11 +102,11 @@
   },
   "MAG-P042": {
     "name": "MAG 042 · Spell",
-    "text": "Each of your units gains [**invoke**] attack this turn. Gain 1 VP for each enemy unit killed by your units until the end of this turn."
+    "text": "Each of your units gains [**invoke**] − 1 attack this turn. Gain 1 VP for each enemy unit killed by your units until the end of this turn."
   },
   "MAG-P043": {
     "name": "MAG 043 · Unit",
-    "text": "**End of turn**: if you played cards with 5 different elements this turn, gain 1 VP."
+    "text": "Your other units gain +2 attack."
   },
   "MAG-P044": {
     "name": "MAG 044 · Unit",
@@ -214,7 +214,7 @@
   },
   "SHR-725": {
     "name": "SHR 725 · Influence",
-    "text": "Gain 2 inf. Then deal 2 damage to a chosen unit. If this kills it, gain 2 more inf."
+    "text": "Gain 3 inf. Then deal 1 damage to a chosen unit. If this kills it, gain 1 more inf."
   },
   "SHR-726": {
     "name": "SHR 726 · Influence",
@@ -242,7 +242,7 @@
   },
   "SHR-732": {
     "name": "SHR 732 · Influence",
-    "text": "Gain [**invoke**] − 1 inf. If you played 2 other lightning cards this turn, draw a card."
+    "text": "Gain 2 inf. If you played 2 other lightning cards this turn, draw a card."
   },
   "SHR-733": {
     "name": "SHR 733 · Influence",
@@ -302,7 +302,7 @@
   },
   "SHR-744": {
     "name": "SHR 744 · Spell",
-    "text": "Deal [**invoke**] + 1 damage to a single unit of each other player on tiers 1–3. If you played 3 other fire cards this turn, deal 2 more damage."
+    "text": "Deal [**invoke**] damage to a single unit of each other player on tiers 1–3. If you played 2 other fire cards this turn, deal 2 more damage."
   },
   "SHR-745": {
     "name": "SHR 745 · Spell",
@@ -330,11 +330,11 @@
   },
   "SHR-751": {
     "name": "SHR 751 · Spell",
-    "text": "Target ally unit gets +2 attack and can attack twice this turn."
+    "text": "Target ally unit gets +1 attack and can attack an extra time this turn."
   },
   "SHR-752": {
     "name": "SHR 752 · Spell",
-    "text": "**Stun** all units on a chosen tier and deal 1 damage to them."
+    "text": "**Stun** all enemy units on a chosen tier and deal 1 damage to them (your units aren't affected)."
   },
   "SHR-753": {
     "name": "SHR 753 · Spell",
@@ -406,7 +406,7 @@
   },
   "SHR-770": {
     "name": "SHR 770 · Spell",
-    "text": "Deal [**invoke**] / 2 + 1 (rounded up) damage to all units in the game. You may pay 3 inf so your units aren't harmed.",
+    "text": "Deal [**invoke**] damage to all units in the game. You may pay 3 inf so your units aren't harmed.",
     "spare": [
       "Pay 3 inf: your units aren't harmed",
       "Harm all units"
@@ -442,7 +442,7 @@
   },
   "SHR-778": {
     "name": "SHR 778 · Unit",
-    "text": "Deal 1 damage to every unit that attacks this unit."
+    "text": "Deal 2 damage to every unit that attacks this unit."
   },
   "SHR-779": {
     "name": "SHR 779 · Unit",
@@ -546,7 +546,7 @@
   },
   "SHR-803": {
     "name": "SHR 803 · Unit",
-    "text": "**On attack**: deal damage to all enemy units on that tier. If you have at least 4 water cards in your discard pile, **freeze** them."
+    "text": "**On attack**: deal damage to all other units on that tier, yours included. If you have at least 4 water cards in your discard pile, **freeze** them."
   },
   "SHR-804": {
     "name": "SHR 804 · Influence",
@@ -634,15 +634,15 @@
   },
   "MON-P131": {
     "name": "MON 131 · Influence",
-    "text": "Gain 2 inf. If you played 2 water cards this turn, also **prepare**."
+    "text": "Gain 2 inf. If any enemy unit has been killed this turn, also **prepare**."
   },
   "MON-P132": {
     "name": "MON 132 · Influence",
-    "text": "Gain 3 inf that can only be spent on developing units."
+    "text": "Develop your unit with the highest HP (you choose on a tie)."
   },
   "MON-P133": {
     "name": "MON 133 · Influence",
-    "text": "Gain 3 inf. At the end of the turn, turn all inf left into gold (before tax)."
+    "text": "Gain 4 inf. At the end of the turn, turn all inf left into gold (before tax)."
   },
   "MON-P134": {
     "name": "MON 134 · Influence",
@@ -650,7 +650,7 @@
   },
   "MON-P135": {
     "name": "MON 135 · Influence",
-    "text": "Gain 3 inf. You pay no tax at the end of this turn."
+    "text": "Gain 3 inf. If you have a unit with at least 8 HP, gain 5 inf instead."
   },
   "MON-P136": {
     "name": "MON 136 · Influence",
@@ -658,19 +658,19 @@
   },
   "MON-P137": {
     "name": "MON 137 · Unit",
-    "text": "Gain 1 gold each time another player buys a card."
+    "text": "Gain 1 gold each time an enemy unit dies."
   },
   "MON-P138": {
     "name": "MON 138 · Spell",
-    "text": "Gain 1 VP, +1 VP for each 4 gold you own."
+    "text": "Gain 1 VP, +1 VP for each unit you've killed this turn."
   },
   "MON-P139": {
     "name": "MON 139 · Spell",
-    "text": "Spend 1 gold to deal 1 damage to an enemy unit. Repeat as many times as you want. Gain 1 inf if you killed at least 1 unit this way."
+    "text": "Spend 1 gold to deal 1 damage to an enemy unit. Repeat as many times as you want. Gain 1 inf for each unit killed this way."
   },
   "MON-P140": {
     "name": "MON 140 · Spell",
-    "text": "Gain 1 VP, +1 VP for each of your units in play."
+    "text": "Your next invoke this turn doesn't spend your gold."
   },
   "MON-P141": {
     "name": "MON 141 · Unit",
@@ -678,11 +678,11 @@
   },
   "MON-P142": {
     "name": "MON 142 · Unit",
-    "text": "When it attacks, you can pay 2 gold to give this unit +2 attack this turn, up to 2 times."
+    "text": "When it attacks, you can pay 1 gold to give this unit +1 attack this turn, up to 2 times."
   },
   "MON-P143": {
     "name": "MON 143 · Unit",
-    "text": "During your turns you can put gold on this unit and take it back. At the end of your turn, double the gold on it. You pay no tax on this gold. All gold on it is lost when this unit dies."
+    "text": "This unit's attack is equal to its current HP."
   },
   "MON-P144": {
     "name": "MON 144 · Unit",
@@ -690,6 +690,6 @@
   },
   "MON-P145": {
     "name": "MON 145 · Unit",
-    "text": "You can develop this unit paying gold instead of inf (same amounts)."
+    "text": "**When played**: if this unit enters the board with 10 HP or more, it gains a **shield**."
   }
 }

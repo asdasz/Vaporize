@@ -3,7 +3,7 @@ id: SHR-759
 number: 759
 type: spell
 cost: 7
-elements: [fire]
+elements: [fire, wind]
 class: shared
 source: shared
 effects:

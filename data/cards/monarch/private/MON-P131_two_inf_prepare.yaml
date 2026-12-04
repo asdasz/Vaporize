@@ -9,6 +9,6 @@ source: private
 effects:
   - do: gain_inf
     amount: 2
-  - if: {played_this_turn: {element: water, min: 2, other: true}}
+  - if: {value_at_least: {value: {count: {enemy_units_died_this_turn: {}}}, min: 1}}   # any enemy unit killed this turn
     then:
       - do: prepare

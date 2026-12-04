@@ -8,8 +8,8 @@ class: shared
 source: shared
 effects:
   - do: gain_inf
-    amount: 2
+    amount: 3
   - do: deal_damage
-    amount: 2
+    amount: 1
     target: {side: any}
-    if_killed: [{do: gain_inf, amount: 2}]
+    if_killed: [{do: gain_inf, amount: 1}]

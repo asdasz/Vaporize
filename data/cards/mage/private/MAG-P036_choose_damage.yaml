@@ -9,7 +9,7 @@ source: private
 effects:
   - choose_one:
       - - do: deal_damage
-          amount: {invoke: 1}
+          amount: {invoke: 0}
           target: {side: any}
       - - do: deal_damage
           amount: {invoke: 2}

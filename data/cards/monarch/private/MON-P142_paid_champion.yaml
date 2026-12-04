@@ -2,17 +2,17 @@
 id: MON-P142
 number: 142
 type: unit
-cost: 4
+cost: 3
 elements: [fire]
 class: monarch
 source: private
 attack: 1
-health: 4
+health: 3
 triggers:
-  on_attack:               # when it attacks: pay 2 gold for +2 attack this turn, up to 2 times
+  on_attack:               # when it attacks: pay 1 gold for +1 attack this turn, up to 2 times
     - do: pay_resource_times
-      cost: 2
+      cost: 1
       times: 2
       effects:
         - do: boost_self
-          attack: 2
+          attack: 1

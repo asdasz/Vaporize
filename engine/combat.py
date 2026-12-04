@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from engine.cards import CardInstance
+from engine.catalog import Catalog
 from engine.context import EffectContext
 from engine.state import GameState
 
@@ -30,8 +31,11 @@ def destroy_unit(ctx: EffectContext, unit: CardInstance) -> None:
                 break
     ctx.emit("log.unit_destroyed", card=unit.def_id, owner=unit.owner)
     ctx.kills += 1
+    ctx.player.kills_this_turn += 1
+    owner.units_lost_this_turn += 1
     if unit.owner != ctx.seat:
         ctx.player.enemy_kills_this_turn += 1
+    _enemy_death_triggers(ctx, unit.owner)
     # Cards like "while in your discard pile: gain 1 VP whenever you kill a unit" (played cards count too).
     killer = ctx.player
     vp = sum(
@@ -48,6 +52,33 @@ def destroy_unit(ctx: EffectContext, unit: CardInstance) -> None:
             ctx.emit("log.shuffled_on_death", card=unit.def_id, owner=unit.owner)
         else:
             owner.discard.put_bottom(unit)
+
+
+def _enemy_death_triggers(ctx: EffectContext, dead_owner: int) -> None:
+    """Units with `on_enemy_death` react whenever another player's unit dies (e.g. 137 "gain 1 gold")."""
+    from engine.resolver import resolve_effects  # local import: resolver imports the effects package
+
+    for player in ctx.state.players:
+        if player.seat == dead_owner:
+            continue
+        for _, unit in ctx.state.units_of(player.seat):
+            nodes = ctx.catalog.card(unit.def_id).triggers.get("on_enemy_death", ())
+            if nodes and not unit.is_token:
+                resolve_effects(EffectContext(ctx.state, ctx.catalog, player.seat, unit, ctx.events), nodes)
+
+
+def unit_attack(state: GameState, catalog: Catalog, unit: CardInstance) -> int:
+    """A unit's attack right now: its fixed attack (or its current HP with `attack_equals_hp`, 143),
+    this turn's bonuses and `ally_attack_bonus` auras of its owner's other units (043)."""
+    mods = catalog.card(unit.def_id).modifiers
+    base = (unit.current_hp or 0) if any(m.get("attack_equals_hp") for m in mods) else (unit.fixed_attack or 0)
+    aura = sum(
+        int(m.get("ally_attack_bonus", 0))
+        for _, other in state.units_of(unit.owner)
+        if other.uid != unit.uid
+        for m in catalog.card(other.def_id).modifiers
+    )
+    return max(0, base + unit.temp_attack + aura)
 
 
 def damage_unit(ctx: EffectContext, uid: str, amount: int) -> None:

@@ -41,7 +41,7 @@ from server.stats import MarketRecorder
 
 LOG_LIMIT = 60
 # Bump when engine state classes change, so old save files are ignored instead of half-loading.
-SAVE_VERSION = 12
+SAVE_VERSION = 13
 
 logger = logging.getLogger(__name__)
 

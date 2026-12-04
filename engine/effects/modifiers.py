@@ -23,6 +23,13 @@ def next_spell_invoke_bonus(ctx: EffectContext, p: dict[str, Any]) -> None:
     ctx.emit("log.next_spell_bonus", seat=ctx.seat)
 
 
+@effect("next_invoke_free")
+def next_invoke_free(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """140: your next invoke this turn doesn't spend your class resource (any card that invokes)."""
+    ctx.player.turn_modifiers.append({"kind": "next_invoke_free"})
+    ctx.emit("log.next_invoke_free", seat=ctx.seat)
+
+
 @effect("next_spell_twice", optional=("vp_per_kill",))
 def next_spell_twice(ctx: EffectContext, p: dict[str, Any]) -> None:
     """Your next spell this turn resolves twice with the same invoke value."""

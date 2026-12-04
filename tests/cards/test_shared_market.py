@@ -225,11 +225,11 @@ def test_724_from_tier4_goes_to_owner_tier3_and_needs_free_spot() -> None:
 
 def test_725_extra_inf_when_it_kills() -> None:
     state, seat, uids = _setup(["SHR-725"])
-    weak = place_unit(state, (seat + 1) % 2, 1, hp=2)
-    assert _play(state, seat, uids[0], weak.uid).players[seat].inf == 4
+    weak = place_unit(state, (seat + 1) % 2, 1, hp=1)
+    assert _play(state, seat, uids[0], weak.uid).players[seat].inf == 3 + 1
     state, seat, uids = _setup(["SHR-725"])
     tough = place_unit(state, (seat + 1) % 2, 1, hp=5)
-    assert _play(state, seat, uids[0], tough.uid).players[seat].inf == 2
+    assert _play(state, seat, uids[0], tough.uid).players[seat].inf == 3
 
 
 def test_726_can_be_bought_with_3_vp() -> None:

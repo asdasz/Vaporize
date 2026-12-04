@@ -1,0 +1,13 @@
+# Highroller market card 342 (legacy card number: 213).
+id: HRL-P342
+number: 342
+type: unit
+cost: 10
+elements: [wind]
+class: highroller
+source: private
+attack: 2
+health: {invoke: 4}
+triggers:
+  eot:
+    - {do: reveal_for_vp, min_cost: 8, vp: 1}   # a hand card with printed cost 8+: reveal it, gain 1 VP

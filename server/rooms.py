@@ -73,7 +73,7 @@ class Rooms:
     def _clean_class(self, class_id: str | None) -> str:
         classes = sorted(self.games.catalog.classes)
         if class_id is None:
-            return classes[0]
+            return "mage" if "mage" in classes else classes[0]
         if class_id not in self.games.catalog.classes:
             raise RoomError("error.unknown_class")
         return class_id
@@ -167,7 +167,7 @@ class Rooms:
             "host": room.members[seat].token == room.host,  # are *you* the host
             "min_players": MIN_PLAYERS,
             "max_players": MAX_PLAYERS,
-            "classes": sorted(self.games.catalog.classes),
+            "classes": self.games.class_ids(),
             "players": [
                 {"seat": i, "name": m.name, "class_id": m.class_id, "host": m.token == room.host, "you": i == seat}
                 for i, m in enumerate(room.members)

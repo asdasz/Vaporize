@@ -35,6 +35,7 @@ COUNTERS = {
     "kills_this_turn": set(),
     "enemy_units_died_this_turn": set(),
     "card_kills": set(),
+    "last_roll": set(),
     "opponents": set(),
     "discard_cards": set(),
     "discard_element": {"element"},
@@ -74,8 +75,8 @@ def _played(ctx: EffectContext, other: bool) -> list[tuple[str, ...]]:
 
 def _count(ctx: EffectContext, counter: str, params: dict[str, Any]) -> int:
     other = bool(params.get("other"))
-    if counter == "played":
-        return sum(1 for els in _played(ctx, other) if params["element"] in els)
+    if counter == "played":  # without `element`: every card played this turn
+        return sum(1 for els in _played(ctx, other) if "element" not in params or params["element"] in els)
     if counter == "unique_played_elements":
         return len({e for els in _played(ctx, other) for e in els})
     if counter == "ally_units":
@@ -101,6 +102,8 @@ def _count(ctx: EffectContext, counter: str, params: dict[str, Any]) -> int:
         return ctx.player.kills_this_turn
     if counter == "enemy_units_died_this_turn":  # 131: other players' units that died this turn, whoever killed them
         return sum(p.units_lost_this_turn for p in ctx.state.players if p.seat != ctx.seat)
+    if counter == "last_roll":  # Highroller: your last invoke's final die result (0 before the first roll)
+        return ctx.player.last_roll or 0
     if counter == "card_kills":  # units destroyed by this card so far (139)
         return ctx.kills
     if counter == "opponents":

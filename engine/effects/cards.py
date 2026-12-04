@@ -343,3 +343,75 @@ def resolve_market_card(ctx: EffectContext, p: dict[str, Any]) -> None:
     market.removed.put_bottom(card)
     ctx.emit("log.market_card_resolved", seat=ctx.seat, card=card.def_id, market="shared", slot=slot)
     reveal(ctx.state, market, "shared", slot, ctx.events)
+
+
+@effect("reveal_card_for_inf")
+def reveal_card_for_inf(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """334: reveal a card from your hand and gain inf equal to half its printed cost, rounded up."""
+    options = list(ctx.player.hand)
+    if not options:
+        return
+    uid = ctx.ask(
+        Prompt(
+            kind="choose_card",
+            key="prompt.reveal_for_inf",
+            params={"skip_key": "ui.prompt.skip_reveal"},
+            options=tuple(card_view(c, ctx.catalog) for c in options),
+            allow_skip=True,
+        )
+    )
+    card = ctx.player.hand.find(uid) if uid is not None else None
+    if card is None:
+        return
+    ctx.emit("log.card_shown", seat=ctx.seat, card=card.def_id)
+    amount = (ctx.catalog.card(card.def_id).cost + 1) // 2
+    ctx.player.inf += amount
+    ctx.emit("log.gain_inf", seat=ctx.seat, amount=amount)
+
+
+@effect("reveal_for_vp", required=("min_cost", "vp"))
+def reveal_for_vp(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """342: if you have a card in hand with printed cost `min_cost`+, reveal it and gain `vp` VP."""
+    card = next((c for c in ctx.player.hand if ctx.catalog.card(c.def_id).cost >= int(p["min_cost"])), None)
+    if card is None:
+        return
+    ctx.emit("log.card_shown", seat=ctx.seat, card=card.def_id)
+    ctx.player.vp += int(p["vp"])
+    ctx.emit("log.gain_vp", seat=ctx.seat, amount=int(p["vp"]))
+
+
+@effect("search_deck", required=("count",), optional=("filter",))
+def search_deck(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """340: look at your whole deck, draw up to `count` cards matching `filter` (e.g. `non_primary`: with any of your
+    non-primary elements), then shuffle the deck."""
+    from engine.conditions import _matches  # the same element filters as `played_matching`
+    from engine.elements import elements_of
+
+    deck = ctx.player.deck
+    if deck.is_empty():
+        reshuffle_discard(ctx.state, ctx.seat, ctx.events)
+    if deck.is_empty():
+        return
+    ctx.emit("log.scouted", seat=ctx.seat, count=len(deck))
+    primary = ctx.class_def.primary_elements
+    filt = p.get("filter")
+    options = [c for c in deck if filt is None or _matches(elements_of(c, ctx.catalog), filt, primary)]
+    n = min(resolve_value(ctx, p["count"]), len(options))
+    if n > 0:
+        chosen = ctx.ask(
+            Prompt(
+                kind="choose_cards",
+                key="prompt.search_deck",
+                params={"count": n},
+                options=tuple(card_view(c, ctx.catalog) for c in options),
+                min=0,
+                max=n,
+                cancellable=False,
+            )
+        )
+        for uid in chosen:
+            ctx.player.hand.put_bottom(deck.take(uid))
+        if chosen:
+            ctx.emit("log.cards_drawn", seat=ctx.seat, count=len(chosen))
+    deck.shuffle(ctx.state.rng)
+    ctx.emit("log.deck_shuffled", seat=ctx.seat)

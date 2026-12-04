@@ -102,9 +102,15 @@ def check_buy(state: GameState, catalog: Catalog, seat: int, market: str, slot: 
         return 0
     if pay != "inf":
         raise IllegalAction("error.unknown_payment")
-    if state.players[seat].inf < cost:
+    if spendable_inf(state, seat) < cost:
         raise IllegalAction("error.not_enough_inf", cost=cost)
     return cost
+
+
+def spendable_inf(state: GameState, seat: int) -> int:
+    """Inf you can spend on buying: normal inf plus buy-only inf (344)."""
+    player = state.players[seat]
+    return player.inf + player.buy_inf
 
 
 def _pay(
@@ -119,10 +125,15 @@ def _pay(
         where["owner"] = seat
     if pay == "vp":
         lose = (catalog.card(card.def_id).alt_cost or {})["lose_vp"]
-        player.vp -= lose
         events.append(Event("log.card_bought_vp", {"seat": seat, "card": card.def_id, "vp": lose, "market": market, **where}))
+        from engine.context import EffectContext  # local imports: vp -> combat -> context
+        from engine.vp import lose_vp
+
+        lose_vp(EffectContext(state, catalog, seat, None, events), lose)  # 345 reacts to VP lost this way too
     else:
-        player.inf -= cost
+        from_buy = min(player.buy_inf, cost)  # buy-only inf goes first (344)
+        player.buy_inf -= from_buy
+        player.inf -= cost - from_buy
         events.append(Event("log.card_bought", {"seat": seat, "card": card.def_id, "price": cost, "market": market, **where}))
 
 
@@ -212,7 +223,7 @@ def slide(state: GameState, m: MarketState, name: str, events: list[Event]) -> N
 def legal_market(state: GameState, catalog: Catalog, seat: int) -> dict[str, object]:
     out: dict[str, object] = {}
     basic = basic_price(state, catalog, seat)
-    out["basic_buy"] = basic is not None and basic <= state.players[seat].inf
+    out["basic_buy"] = basic is not None and basic <= spendable_inf(state, seat)
     alt: list[dict[str, object]] = []
     for name, slots in (("shared", range(SHARED_MARKET_SIZE)), ("private", range(PRIVATE_MARKET_SIZE)), ("basic", range(1))):
         for i in slots:
@@ -227,7 +238,7 @@ def legal_market(state: GameState, catalog: Catalog, seat: int) -> dict[str, obj
     for name in ("shared", "private"):
         m = get_market(state, seat, name)
         out[f"{name}_buy"] = [
-            i for i in range(len(m.row)) if (c := price(state, catalog, seat, name, i)) is not None and c <= state.players[seat].inf
+            i for i in range(len(m.row)) if (c := price(state, catalog, seat, name, i)) is not None and c <= spendable_inf(state, seat)
         ]
         try:
             out[f"{name}_refresh"] = check_refresh(state, seat, name)

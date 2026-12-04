@@ -1,0 +1,11 @@
+# Highroller starter card 301 (legacy card number: 190).
+id: HRL-S301
+number: 301
+type: influence
+cost: 0
+elements: [wind]
+class: highroller
+source: starter
+effects:
+  - do: gain_inf
+    amount: 1

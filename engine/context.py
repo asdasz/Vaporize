@@ -13,7 +13,8 @@ from engine.prompts import NeedChoice, Prompt
 
 # Keep in sync with engine/history.py: REVEALING_EVENTS.
 REVEALING_EVENT_KEYS = frozenset(
-    {"log.cards_drawn", "log.deck_reshuffled", "log.scouted", "log.market_revealed", "log.hand_looked_at", "log.random_discard"}
+    {"log.cards_drawn", "log.deck_reshuffled", "log.scouted", "log.market_revealed", "log.hand_looked_at", "log.random_discard",
+     "log.dice_rolled"}
 )
 from engine.state import GameState, PlayerState
 
@@ -28,6 +29,7 @@ class EffectContext:
     answers: list[Any] = field(default_factory=list)  # player's answers to prompts, in order
     answer_index: int = 0
     invoke_value: int | None = None  # a card invokes once; later uses reuse the value
+    invoke_result: int | None = None  # Highroller: the die face of this card's last invoke
     keywords: dict[str, dict[str, Any]] = field(default_factory=dict)  # granted while this card resolves
     invoke_extra: int = 0  # one-off bonus to this card's invoke (e.g. "next spell gets +1")
     exceed_limit: bool = False  # resource gains may go past the class limit (up to hard_max)

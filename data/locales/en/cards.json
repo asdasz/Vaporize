@@ -804,5 +804,117 @@
   "ROB-P245": {
     "name": "ROB 245 · Unit",
     "text": "This unit's attack is equal to your heat. Whenever you reach 7 heat, kill this unit and deal 7 damage **split** among the units on its tier. Gain 1 VP for each unit killed this way."
+  },
+  "HRL-S301": {
+    "name": "HRL 301 · Influence",
+    "text": "Gain 1 inf."
+  },
+  "HRL-S302": {
+    "name": "HRL 302 · Influence",
+    "text": "Gain 1 inf."
+  },
+  "HRL-S303": {
+    "name": "HRL 303 · Influence",
+    "text": "Gain 1 inf."
+  },
+  "HRL-S304": {
+    "name": "HRL 304 · Influence",
+    "text": "Gain 1 inf."
+  },
+  "HRL-S305": {
+    "name": "HRL 305 · Influence",
+    "text": "Gain 1 inf."
+  },
+  "HRL-S306": {
+    "name": "HRL 306 · Influence",
+    "text": "Gain 1 inf."
+  },
+  "HRL-S307": {
+    "name": "HRL 307 · Influence",
+    "text": "[**Invoke**], then depending on the result: 1–3: nothing; 4–6: gain 2 inf."
+  },
+  "HRL-S308": {
+    "name": "HRL 308 · Spell",
+    "text": "Deal [**invoke**] + 1 damage to target unit."
+  },
+  "HRL-S309": {
+    "name": "HRL 309 · Spell",
+    "text": "**Prepare**."
+  },
+  "HRL-S310": {
+    "name": "HRL 310 · Spell",
+    "text": "You may change your next invoke's result this turn by up to +2 / −2."
+  },
+  "HRL-S311": {
+    "name": "HRL 311 · Spell",
+    "text": "**Prepare**."
+  },
+  "HRL-S312": {
+    "name": "HRL 312 · Unit",
+    "text": "Whenever you would lose 1 VP because of an invoke, you may kill this unit instead."
+  },
+  "HRL-P331": {
+    "name": "HRL 331 · Influence",
+    "text": "Choose one: gain 3 inf; or gain 5 inf and lose 1 VP.",
+    "options": [
+      "Gain 3 inf",
+      "Gain 5 inf and lose 1 VP"
+    ]
+  },
+  "HRL-P332": {
+    "name": "HRL 332 · Influence",
+    "text": "Gain 2 inf, +1 for each element that appears on at least 2 other cards played this turn."
+  },
+  "HRL-P333": {
+    "name": "HRL 333 · Influence",
+    "text": "[**Invoke**] up to 3 times and gain inf equal to the values combined. If you roll a 1 at any point, gain only 1 inf instead."
+  },
+  "HRL-P334": {
+    "name": "HRL 334 · Influence",
+    "text": "Reveal 1 card from your hand and gain inf equal to half its cost (rounded up)."
+  },
+  "HRL-P335": {
+    "name": "HRL 335 · Spell",
+    "text": "**Prepare** ×2. If you played at least 5 other cards this turn, **prepare** ×4 instead."
+  },
+  "HRL-P336": {
+    "name": "HRL 336 · Unit",
+    "text": "This unit's attack is equal to your last invoke result − 1."
+  },
+  "HRL-P337": {
+    "name": "HRL 337 · Spell",
+    "text": "**Prepare** for each wind card played this turn (max. 3). Deal [**invoke**] damage to a chosen unit for each lightning card played this turn (max. 3)."
+  },
+  "HRL-P338": {
+    "name": "HRL 338 · Unit",
+    "text": "While this unit is on the board, you can't play more than 4 cards in a single turn."
+  },
+  "HRL-P339": {
+    "name": "HRL 339 · Spell",
+    "text": "[**Invoke**], then depending on the value: 0: nothing; 1: **prepare** ×3; 2: **shield** an ally unit and give it 2 HP; 3: **split** 6 damage among chosen units; 4: gain 6 inf; 5: gain 4 VP."
+  },
+  "HRL-P340": {
+    "name": "HRL 340 · Spell",
+    "text": "Look at your whole deck and draw 3 cards with any of your non-primary elements, then shuffle your deck."
+  },
+  "HRL-P341": {
+    "name": "HRL 341 · Influence",
+    "text": "[**Invoke**] twice and gain inf equal to the difference between the two values (max. 4)."
+  },
+  "HRL-P342": {
+    "name": "HRL 342 · Unit",
+    "text": "**End of turn**: if you have a card in hand with a printed cost of 8 or more, reveal it and gain 1 VP."
+  },
+  "HRL-P343": {
+    "name": "HRL 343 · Spell",
+    "text": "Deal [**invoke**] × 2 damage **split** among chosen units."
+  },
+  "HRL-P344": {
+    "name": "HRL 344 · Influence",
+    "text": "Gain 10 inf that can only be spent on buying cards."
+  },
+  "HRL-P345": {
+    "name": "HRL 345 · Unit",
+    "text": "The first time you lose VP each turn, this unit gains 2 HP."
   }
 }

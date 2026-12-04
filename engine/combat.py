@@ -84,6 +84,9 @@ def unit_attack(state: GameState, catalog: Catalog, unit: CardInstance) -> int:
         base = unit.current_hp or 0
     elif any(m.get("attack_equals_resource") for m in mods):  # 245: "attack equal to your current heat"
         base = state.players[unit.owner].resource
+    elif any(m.get("attack_equals_last_roll") for m in mods):  # 336: "your last invoke result - 1"
+        minus = next(int(m["attack_equals_last_roll"].get("minus", 0)) for m in mods if m.get("attack_equals_last_roll"))
+        base = max(0, (state.players[unit.owner].last_roll or 0) - minus)
     else:
         base = unit.fixed_attack or 0
     aura = sum(

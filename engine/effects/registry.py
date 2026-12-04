@@ -77,6 +77,18 @@ def validate_effects(nodes: Any, where: str) -> list[str]:
             errors += validate_effects(node.get("effects", []), f"{w}.effects")
             errors += [f"{w}: unknown key {k!r} in repeat" for k in sorted(node.keys() - {"repeat", "effects"})]
             continue
+        if "by_value" in node:
+            from engine.values import validate_value
+
+            errors += validate_value(node["by_value"], f"{w}.by_value")
+            errors += [f"{w}: unknown key {k!r} in by_value" for k in sorted(node.keys() - {"by_value", "cases"})]
+            cases = node.get("cases")
+            if not isinstance(cases, list) or not cases:
+                errors.append(f"{w}: by_value needs a list of effect lists in 'cases' (value 0, 1, …; the last one for more)")
+                continue
+            for j, case in enumerate(cases):
+                errors += validate_effects(case, f"{w}.cases[{j}]")
+            continue
         if "choose_one" in node:
             extra = node.keys() - {"choose_one", "label", "labels"}
             errors += [f"{w}: unknown key {k!r} in choose_one" for k in sorted(extra)]

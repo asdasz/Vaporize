@@ -1,0 +1,10 @@
+# Highroller starter card 310 (legacy card number: 199).
+id: HRL-S310
+number: 310
+type: spell
+cost: 0
+elements: [shadow]
+class: highroller
+source: starter
+effects:
+  - {do: adjust_next_roll, amount: 2}   # change your next invoke's result this turn by up to +2/-2

@@ -72,7 +72,6 @@
     "end_turn_hint": "End your turn. This can't be undone.",
     "play_zone": "Release to play",
     "play_zone_blocked": "This card can't be played now",
-    "drag_hint": "Drag a card up to play it",
     "develops": "{count} unit(s) can develop",
     "eot_vp": "End of turn: +{vp} VP",
     "remove_chip": "Remove a card: {cost} inf",
@@ -85,7 +84,9 @@
     "develop_inf": "+{amount} for developing",
     "develop_inf_hint": "This inf can only be spent on developing units this turn.",
     "tax": "End-of-turn tax: {amount} {resource_name}",
-    "any_tier": "One attack without tier restrictions"
+    "any_tier": "One attack without tier restrictions",
+    "buy_inf": "+{amount} for buying",
+    "buy_inf_hint": "This inf can only be spent on buying cards this turn."
   },
   "side": {
     "log": "Log",
@@ -118,7 +119,8 @@
   "resources": {
     "mana": "mana",
     "heat": "heat",
-    "gold": "gold"
+    "gold": "gold",
+    "rerolls": "rerolls"
   },
   "status": {
     "shield": "Shield",
@@ -168,7 +170,17 @@
     "developing": "Developing {card_name}",
     "stay": "Stay",
     "pay_times": "×{times} (pay {total} {resource_name})",
-    "value_free": "Value {value} (no {resource_name} spent)"
+    "value_free": "Value {value} (no {resource_name} spent)",
+    "dice_choice": [
+      "Keep",
+      "Reroll"
+    ],
+    "invoke_again": [
+      "Invoke again",
+      "Stop"
+    ],
+    "lose_vp": "Lose the VP",
+    "dice_result": "Result {result}"
   },
   "remove": {
     "title": "Remove a card from the game · {cost} inf",
@@ -309,6 +321,12 @@
     "wraps": "Above {n} → back to 0",
     "start_at": "Start the game at {n}",
     "strip_invoke": "invoke {n}",
-    "locked": "locked this turn"
+    "locked": "locked this turn",
+    "dice": "Dice",
+    "rerolls": "Rerolls",
+    "kept_between_rounds": "Kept between rounds",
+    "leave_last_roll": "Leave your last roll on its face",
+    "last_roll": "last roll",
+    "adjust_next": "next result ±{n}"
   }
 }

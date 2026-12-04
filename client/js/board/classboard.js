@@ -11,6 +11,7 @@ const THEMES = {
   mage: { bg: "#23264f", emblem: "sparkle" },
   monarch: { bg: "#561b27", emblem: "crown" },
   robot: { bg: "#25272e", emblem: "robot" },
+  highroller: { bg: "#173a2c", emblem: "dice" },
   default: { bg: "#2d2f36", emblem: "diamond" },
 };
 const ELEMENT_COLOURS = { fire: "#d9532c", water: "#2f6fb3", wind: "#3f9c7a", lightning: "#c99a12", shadow: "#5b4a8a" };
@@ -24,6 +25,14 @@ const rich = (text) =>
 
 const cell = (value, cls = "") => `<div class="cb-cell ${cls}">${value}</div>`;
 
+// A die face 1-6 drawn with pips (no font needed).
+const PIPS = { 1: [[2, 2]], 2: [[1, 1], [3, 3]], 3: [[1, 1], [2, 2], [3, 3]], 4: [[1, 1], [3, 1], [1, 3], [3, 3]],
+  5: [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]], 6: [[1, 1], [3, 1], [1, 2], [3, 2], [1, 3], [3, 3]] };
+export function dieFace(n, cls = "") {
+  const dots = (PIPS[n] || []).map(([x, y]) => `<circle cx="${x * 6}" cy="${y * 6}" r="1.9"/>`).join("");
+  return `<svg class="die ${cls}" viewBox="0 0 24 24" aria-label="${n}"><rect x="1" y="1" width="22" height="22" rx="4"/>${dots}</svg>`;
+}
+
 function resourcePanel(p) {
   const res = p.resource;
   const board = p.board;
@@ -32,7 +41,22 @@ function resourcePanel(p) {
   const mark = (v) => (v === res.value ? "here" : "");
   let body;
   let note;
-  if (board.invoke_chart) {
+  if (board.dice_chart) {
+    // Highroller: the six faces with their value, VP on 1 / 6, the die left on your last result; rerolls below.
+    const faces = board.dice_chart.map((v, i) => {
+      const face = i + 1;
+      const vp = board.dice_vp?.[String(face)];
+      const vpTag = vp ? `<span class="cb-band ${vp > 0 ? "cool" : "hot"}">${icon("star")}${vp > 0 ? `+${vp}` : `−${-vp}`} VP</span>` : "";
+      return `<div class="cb-heat-col">${dieFace(face, p.last_roll === face ? "here" : "")}<small class="cb-inv">${icon("diamond")}${v}</small>${vpTag}</div>`;
+    }).join("");
+    const rerolls = [];
+    for (let v = 0; v <= top; v += 1) rerolls.push(cell(v, mark(v)));
+    body = `
+      <div class="cb-heat cb-dice" style="--n:6">${faces}</div>
+      <div class="cb-panel-head cb-sub-head"><h4>${t("ui.board.rerolls")}</h4><span>${t("ui.board.kept_between_rounds")}</span></div>
+      <div class="cb-cells">${rerolls.join("")}</div>`;
+    note = t("ui.board.leave_last_roll");
+  } else if (board.invoke_chart) {
     // Robot: heat cells shading from cool to hot, the invoke value under each cell, price bands below, and the
     // "above 7 → back to 0" arrow.
     const cells = [];
@@ -78,7 +102,7 @@ function resourcePanel(p) {
   }
   return `
     <section class="cb-panel">
-      <div class="cb-panel-head"><h4>${icon(board.tax_per ? "coins" : board.invoke_chart ? "thermometer" : "cube")} ${name}</h4><span>${note}</span></div>
+      <div class="cb-panel-head"><h4>${icon(board.dice_chart ? "dice" : board.tax_per ? "coins" : board.invoke_chart ? "thermometer" : "cube")} ${board.dice_chart ? t("ui.board.dice") : name}</h4><span>${note}</span></div>
       ${body}
     </section>`;
 }
@@ -174,6 +198,14 @@ export function classBoardOverlay(view, store) {
     </div>`;
 }
 
+// Highroller strip note: the die on your last result (its value) and "next result ±N" (310).
+function diceNote(p, board) {
+  const parts = [];
+  if (p.last_roll) parts.push(`${t("ui.board.last_roll")} ${dieFace(p.last_roll, "mini")} (${icon("diamond")}${board.dice_chart[p.last_roll - 1]})`);
+  if (board.adjust_next_roll) parts.push(t("ui.board.adjust_next", { n: board.adjust_next_roll }));
+  return parts.length ? `· ${parts.join(" · ")}` : "";
+}
+
 // Robot strip note: the invoke value right now, the current price change and "heat locked" (238).
 function robotNote(p, board) {
   const heat = p.resource.value;
@@ -189,6 +221,9 @@ function robotNote(p, board) {
 // track, inf, the removal-cost track and the elements played this turn. Click the emblem / name for the full board.
 const ELEMENT_ORDER = ["fire", "water", "wind", "lightning", "shadow"];
 
+// The class colour behind your player mat (panel: board strip + actions + hand).
+export const classTheme = (classId) => THEMES[classId] || THEMES.default;
+
 export function boardStrip(view, p) {
   const theme = THEMES[p.class_id] || THEMES.default;
   const res = p.resource;
@@ -203,7 +238,7 @@ export function boardStrip(view, p) {
     const heat = board.invoke_chart ? `heat h${v}` : "";
     cells.push(cell(v, `mini ${over ? "over" : ""} ${v === res.value ? "here" : ""} ${band} ${heat}`));
   }
-  const resNote = board.invoke_chart ? robotNote(p, board) : board.tax_per
+  const resNote = board.dice_chart ? diceNote(p, board) : board.invoke_chart ? robotNote(p, board) : board.tax_per
     ? t("ui.board.strip_tax", { n: p.tax ?? 0, resource_name: name })
     : res.limit !== null && res.limit !== undefined ? t("ui.board.strip_limit", { n: res.limit }) : "";
   const { removal_costs: costs, removal_index: used } = board;
@@ -211,7 +246,8 @@ export function boardStrip(view, p) {
   const els = ELEMENT_ORDER.map(
     (e) => `<span class="cbs-el ${p.played_elements[e] ? "has" : ""}" title="${t(`ui.elements.${e}`)}">${icon(e)}${p.played_elements[e]}</span>`,
   ).join("");
-  const devInf = p.develop_inf ? `<small class="dev-inf" title="${t("ui.panel.develop_inf_hint")}">${t("ui.panel.develop_inf", { amount: p.develop_inf })}</small>` : "";
+  const devInf = (p.develop_inf ? `<small class="dev-inf" title="${t("ui.panel.develop_inf_hint")}">${t("ui.panel.develop_inf", { amount: p.develop_inf })}</small>` : "")
+    + (p.buy_inf ? `<small class="dev-inf" title="${t("ui.panel.buy_inf_hint")}">${t("ui.panel.buy_inf", { amount: p.buy_inf })}</small>` : "");
   const removed = p.removed_count
     ? `<button class="mini-link" data-action="view-pile" data-seat="${p.seat}" data-which="removed">${icon("trash")}${p.removed_count}</button>`
     : "";
@@ -223,7 +259,7 @@ export function boardStrip(view, p) {
           <span class="cbs-vp">${icon("star")}${p.vp} VP</span></span>
       </button>
       <div class="cb-panel cbs-box cbs-inf"><h6>${t("ui.panel.inf")}</h6><div class="cbs-big">${p.inf}</div>${devInf}</div>
-      <div class="cb-panel cbs-box cbs-res"><h6>${icon(board.tax_per ? "coins" : board.invoke_chart ? "thermometer" : "cube")} ${name} <span>${resNote}</span></h6>
+      <div class="cb-panel cbs-box cbs-res"><h6>${icon(board.dice_chart ? "dice" : board.tax_per ? "coins" : board.invoke_chart ? "thermometer" : "cube")} ${name} <span>${resNote}</span></h6>
         <div class="cb-cells row" style="--n:${cells.length}">${cells.join("")}</div></div>
       <div class="cb-panel cbs-box cbs-rem"><h6>${t("ui.board.removal")} <span>${t("ui.board.strip_removal", { n: p.removal_cost ?? "–" })}</span> ${removed}</h6>
         <div class="cb-cells row" style="--n:${costs.length}">${removal}</div></div>

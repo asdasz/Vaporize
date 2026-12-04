@@ -1,0 +1,11 @@
+# Highroller starter card 303 (legacy card number: 192).
+id: HRL-S303
+number: 303
+type: influence
+cost: 0
+elements: [lightning]
+class: highroller
+source: starter
+effects:
+  - do: gain_inf
+    amount: 1

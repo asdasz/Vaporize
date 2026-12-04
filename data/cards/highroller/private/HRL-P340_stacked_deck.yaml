@@ -1,0 +1,10 @@
+# Highroller market card 340 (legacy card number: 211).
+id: HRL-P340
+number: 340
+type: spell
+cost: 10
+elements: [water]
+class: highroller
+source: private
+effects:
+  - {do: search_deck, count: 3, filter: non_primary}   # whole deck, draw 3 with non-primary elements, shuffle

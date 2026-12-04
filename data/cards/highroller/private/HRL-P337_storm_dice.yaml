@@ -1,0 +1,13 @@
+# Highroller market card 337 (legacy card number: 208).
+id: HRL-P337
+number: 337
+type: spell
+cost: 9
+elements: [wind, lightning]
+class: highroller
+source: private
+effects:
+  - repeat: {min: [{count: {played: {element: wind}}}, 3]}        # prepare per wind card played this turn (max. 3)
+    effects: [{do: prepare}]
+  - repeat: {min: [{count: {played: {element: lightning}}}, 3]}   # invoke damage per lightning card (max. 3)
+    effects: [{do: deal_damage, amount: {invoke: 0}, target: {side: any}}]

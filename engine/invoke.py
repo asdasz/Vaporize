@@ -5,7 +5,7 @@ from __future__ import annotations
 from engine.context import EffectContext
 from engine.prompts import Prompt
 
-INVOKE_MODES = ("spend_resource_any", "resource_chart")
+INVOKE_MODES = ("spend_resource_any", "resource_chart", "dice")
 
 
 def invoke_bonus(ctx: EffectContext) -> int:
@@ -59,6 +59,12 @@ def invoke(ctx: EffectContext) -> int:
         spent = ctx.ask(Prompt(kind="number", key="prompt.invoke", params=params, min=0, max=max(0, min(caps))))
         if not free:
             ctx.player.resource -= spent
+    elif mode == "dice":
+        from engine.dice import dice_invoke  # local import: dice -> vp -> combat
+
+        _, value = dice_invoke(ctx, bonus)
+        ctx.invoke_value = value
+        return value
     elif mode == "resource_chart":
         # Robot: the value comes from a chart indexed by your current heat (no choice), then you gain heat.
         chart = cdef.invoke["chart"]

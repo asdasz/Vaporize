@@ -10,10 +10,15 @@ from engine.resource import LOCK, change_resource
 from engine.values import resolve_value
 
 
-@effect("gain_inf", required=("amount",), optional=("develop_only",))
+@effect("gain_inf", required=("amount",), optional=("develop_only", "buy_only"))
 def gain_inf(ctx: EffectContext, p: dict[str, Any]) -> None:
-    """With `develop_only` (132) the inf can only be spent on developing units this turn."""
+    """With `develop_only` the inf can only be spent on developing units this turn; with `buy_only` (344) only on
+    buying cards."""
     amount = resolve_value(ctx, p["amount"])
+    if p.get("buy_only"):
+        ctx.player.buy_inf += amount
+        ctx.emit("log.gain_buy_inf", seat=ctx.seat, amount=amount)
+        return
     if p.get("develop_only"):
         ctx.player.develop_inf += amount
         ctx.emit("log.gain_develop_inf", seat=ctx.seat, amount=amount)
@@ -75,12 +80,31 @@ def pay_inf(ctx: EffectContext, p: dict[str, Any]) -> None:
 @effect("others_lose_vp", required=("amount",))
 def others_lose_vp(ctx: EffectContext, p: dict[str, Any]) -> None:
     """Every other player loses VP (never below 0)."""
+    from engine.vp import lose_vp
+
     amount = resolve_value(ctx, p["amount"])
     for player in ctx.state.players:
         if player.seat != ctx.seat:
-            lost = min(player.vp, amount)
-            player.vp -= lost
-            ctx.emit("log.lose_vp", seat=player.seat, amount=lost)
+            child = ctx.as_seat(player.seat, None)
+            lose_vp(child, amount)
+            ctx.adopt(child)
+
+
+def _has_vp(state: Any, seat: int, p: dict[str, Any]) -> bool:
+    amount = p["amount"]
+    return not isinstance(amount, int) or state.players[seat].vp >= amount
+
+
+@effect("lose_vp", required=("amount",), can_apply=_has_vp)
+def lose_vp_effect(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """You lose VP as part of a card (331 "gain 5 inf and lose 1 VP"). With `required`, you need that many VP."""
+    from engine.errors import IllegalAction
+    from engine.vp import lose_vp
+
+    amount = resolve_value(ctx, p["amount"])
+    if p.get("_required") and ctx.player.vp < amount:
+        raise IllegalAction("error.not_enough_vp", vp=amount)
+    lose_vp(ctx, amount)
 
 
 @effect("influence_bonus", required=("amount",))

@@ -1,0 +1,13 @@
+# Highroller market card 343 (legacy card number: 214).
+id: HRL-P343
+number: 343
+type: spell
+cost: 5
+elements: [lightning]
+class: highroller
+source: private
+effects:
+  - do: deal_damage
+    amount: {mul: [{invoke: 0}, 2]}
+    target: {side: any}
+    split: true

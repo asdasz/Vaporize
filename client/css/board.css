@@ -58,6 +58,8 @@
 .seat.vertical { flex-direction: column; flex: none; }
 .plate { border: 2px solid var(--seat-color); border-radius: 10px; background: var(--surface); padding: 4px 9px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; flex-shrink: 0;
   width: 250px; box-sizing: border-box; justify-content: center; }
+/* The plate keeps its own height (it doesn't stretch to the card row next to it, which is as tall as a card) */
+.seat:not(.vertical) > .plate { align-self: flex-start; }
 /* Same plate size for every player and class; side seats (4 players) use the column width */
 .seat.vertical .plate { width: auto; }
 .plate-head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -71,8 +73,9 @@
 .plate .eot { color: var(--text-3); }
 .plate .eot.has { color: var(--gold); font-weight: 600; }
 .turn-badge { background: var(--seat-color); color: #fff; border-radius: 8px; padding: 0 6px; font-size: 10px; font-weight: 600; }
-.backs { display: inline-flex; gap: 1px; vertical-align: -1px; }
-.backs i { display: inline-block; width: 6px; height: 10px; border-radius: 1.5px; background: repeating-linear-gradient(45deg, #3c3489, #3c3489 2px, #534ab7 2px, #534ab7 4px); }
+.card-back { display: inline-block; width: 11px; height: 15px; margin-right: 4px; vertical-align: -3px; border-radius: 2px; border: 1px solid #2b2570;
+  background: repeating-linear-gradient(45deg, #3c3489, #3c3489 2px, #534ab7 2px, #534ab7 4px); }
+.plate-hand { display: inline-flex; align-items: center; font-weight: 600; }
 .mini-link { padding: 0 6px; height: 20px; font-size: 11px; display: inline-flex; align-items: center; gap: 3px; border-radius: 10px; }
 .seat-cards { display: flex; gap: 6px; align-items: stretch; flex: 1; min-width: 0; }
 .seat.vertical .seat-cards { flex-direction: column; align-items: stretch; }
@@ -83,7 +86,22 @@
 .spile.discard.empty { border-style: dashed; background: var(--surface-2); }
 .spile .pile-num { font-weight: 600; color: var(--text); }
 .seat.vertical .spile { width: auto; min-height: 40px; flex-direction: row; gap: 5px; }
-.played { flex: 1; min-width: 0; display: flex; gap: 4px; align-items: center; border: 1px dashed var(--border); border-radius: 8px; padding: 3px; overflow-x: auto; }
+.played { flex: 1; min-width: 0; display: flex; gap: 4px; align-items: center; border: 1px dashed var(--border); border-radius: 8px; padding: 3px; overflow: hidden; }
+/* Your own row keeps a card's height even when empty, so the page doesn't jump when you play your first card. */
+.played.md { min-height: 156px; }
+/* Opponents at the top: a fixed, compact row (as tall as their plate) with small played cards, so it never grows
+   when they play. Pointing at a card shows it whole (zoom). */
+.seat:not(.vertical) .played.sm { height: 72px; }
+.seat:not(.vertical) .pcard.sm { height: 64px; }
+.seat:not(.vertical) .pcard.sm .ptext { -webkit-line-clamp: 1; }
+.seat:not(.vertical) .pcard.sm .pstats { display: none; }
+/* Played rows: one column per card, up to a card's width; with many cards the columns (and the cards in them) get
+   narrower. Cards never overlap and there's no scrollbar. */
+.seat:not(.vertical) .played, .seat-cards.mine .played { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, var(--card-w));
+  justify-content: start; gap: 4px; position: relative; --card-w: 104px; }
+.seat-cards.mine .played { --card-w: 114px; }
+.seat:not(.vertical) .played .played-empty, .seat-cards.mine .played .played-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.seat:not(.vertical) .played > .pcard, .seat-cards.mine .played > .pcard { width: auto; min-width: 0; }
 .seat.vertical .played { flex-direction: column; align-items: stretch; overflow: visible; min-height: 40px; }
 .played-empty { font-size: 11px; margin: auto; text-align: center; }
 .pcard { flex-shrink: 0; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface); display: flex; flex-direction: column; gap: 1px; padding: 4px 5px; font-size: 11px; line-height: 1.2; overflow: hidden; }
@@ -101,7 +119,7 @@
 .seat.vertical .pcard.sm { width: auto; height: auto; max-height: 96px; }
 .seat.vertical .pcard.sm .ptext { -webkit-line-clamp: 3; }
 .pcard:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
-.seat-cards.mine { margin-bottom: 8px; }
+.seat-cards.mine { margin-bottom: 10px; }
 .seat-cards.mine .spile { width: 56px; min-height: 82px; }
 .els { display: inline-flex; gap: 1px; color: var(--text-2); }
 
@@ -441,8 +459,21 @@ button.class-name:hover { color: var(--accent); }
 .class-desc ul { margin: 0 0 4px; padding-left: 16px; }
 
 /* Your board strip in the bottom panel (classboard.js boardStrip) */
-.cbs { display: grid; grid-template-columns: 180px 80px minmax(0, 1fr) auto; grid-template-areas: "id inf res res" "id inf rem els"; gap: 8px; align-items: stretch; padding: 8px; border-radius: 12px; margin-bottom: 8px; color: #2a2622;
+.cbs { display: grid; grid-template-columns: 196px 80px minmax(0, 1fr) auto; grid-template-areas: "id inf res res" "id inf rem els"; gap: 8px; align-items: stretch; margin-bottom: 10px; color: #2a2622; }
+/* Player mat: the class colour (striped like the printed board) behind the strip, the actions and the hand */
+.mat { padding: 8px; border-radius: 12px;
   background: repeating-linear-gradient(135deg, var(--cb-bg), var(--cb-bg) 12px, color-mix(in srgb, var(--cb-bg) 88%, #fff) 12px, color-mix(in srgb, var(--cb-bg) 88%, #fff) 14px); }
+.mat .hand-row { align-items: stretch; }
+/* The hand has 8 equal columns, the same for every class (up to 8 cards, e.g. the Highroller). Each card fills its
+   column (at most its normal width), so 8 cards always fit side by side without overlapping, and playing a card
+   never resizes the others. */
+.mat .hand { display: grid; grid-template-columns: repeat(8, minmax(0, 124px)); align-items: end; gap: 8px; }
+.mat .hand > .hcard { width: auto; min-width: 0; }
+.mat .turn-buttons { justify-content: flex-end; }
+.mat .chips { flex-direction: column; flex-wrap: nowrap; align-items: stretch; width: 180px; flex-shrink: 0; margin: 0; gap: 5px; }
+.mat .chips .chip { justify-content: flex-start; }
+.mat .chip.done, .mat .chip.info { background: #f3ecdc; color: #5b5346; border-color: transparent; }
+.mat .chip.done { color: #9b9285; }
 .cbs .cb-panel { --cream: #f3ecdc; padding: 6px 10px; border-radius: 9px; }
 .cbs-id { display: flex; align-items: center; gap: 10px; background: none; border: none; color: #f3ecdc; text-align: left; padding: 2px 6px; }
 .cbs-id:hover { background: rgba(255, 255, 255, 0.08); }
@@ -499,3 +530,14 @@ button.class-name:hover { color: var(--accent); }
 .cb-heat-col:nth-child(6) .cb-cell, .cb-cell.mini.h5 { background: #f3d6bf; }
 .cb-heat-col:nth-child(7) .cb-cell, .cb-cell.mini.h6 { background: #f1c7aa; }
 .cb-heat-col:nth-child(8) .cb-cell, .cb-cell.mini.h7 { background: #eab493; }
+
+/* Highroller dice (character board, strip, seat plates) */
+.die { width: 38px; height: 38px; }
+.die rect { fill: #fbf7ee; stroke: #2a2622; stroke-width: 1.4; }
+.die circle { fill: #2a2622; }
+.die.here rect { fill: #f6e3a8; stroke: #c9951c; stroke-width: 2.2; }
+.die.mini { width: 16px; height: 16px; vertical-align: -3px; }
+.cb-dice .cb-heat-col { gap: 4px; }
+.cb-dice .cb-band { padding: 1px 5px; display: inline-flex; align-items: center; gap: 2px; }
+.cb-dice .cb-band .ic { width: 10px; height: 10px; }
+.cb-sub-head { margin-top: 10px; }

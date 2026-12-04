@@ -1,0 +1,13 @@
+# Highroller starter card 312 (legacy card number: 201).
+id: HRL-S312
+number: 312
+type: unit
+cost: 0
+elements: [water]
+class: highroller
+source: starter
+attack: 0
+health: {invoke: 0}   # invoke ...
+min_health: 1          # ... min. 1
+modifiers:
+  - absorb_invoke_vp_loss: true   # when you would lose 1 VP to an invoke, you may kill this unit instead

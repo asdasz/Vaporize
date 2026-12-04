@@ -1,0 +1,10 @@
+# Highroller market card 344 (legacy card number: 215).
+id: HRL-P344
+number: 344
+type: influence
+cost: 11
+elements: []
+class: highroller
+source: private
+effects:
+  - {do: gain_inf, amount: 10, buy_only: true}   # only for buying cards

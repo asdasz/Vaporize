@@ -1,0 +1,10 @@
+# Highroller market card 341 (legacy card number: 212).
+id: HRL-P341
+number: 341
+type: influence
+cost: 3
+elements: [wind]
+class: highroller
+source: private
+effects:
+  - {do: invoke_series, times: 2, mode: diff, max: 4}   # inf = difference between the two values (max. 4)

@@ -56,6 +56,7 @@ def start_turn(state: GameState, catalog: Catalog, events: list[Event], answers:
     player = state.current_player
     for other in state.players:
         other.units_lost_this_turn = 0  # "killed this turn" counts the current turn only
+        other.turn_flags = []  # "once per turn" abilities count every player's turn (e.g. 345 on an opponent's turn)
     player.inf = 0
     player.played_this_turn = []
     player.turn_modifiers = []
@@ -77,6 +78,7 @@ def start_turn(state: GameState, catalog: Catalog, events: list[Event], answers:
     player.free_refresh_used = False
     player.element_swap_used = False
     player.develop_inf = 0
+    player.buy_inf = 0
     cdef = catalog.cls(player.class_id)
     player.any_tier_attacks = sum(1 for p in cdef.passives if p.get("modifier") == "any_tier_attack_once_per_turn")
     events.append(Event("log.turn_started", {"seat": player.seat, "round": state.round}))
@@ -134,6 +136,7 @@ def end_turn(
     player.discard.cards.extend(player.in_play.take_all())
     player.inf = 0
     player.develop_inf = 0
+    player.buy_inf = 0
     player.any_tier_attacks = 0
     player.played_this_turn = []
     player.turn_modifiers = []
@@ -145,9 +148,19 @@ def end_turn(
     player.locked_cards = []
     player.removals_this_turn = 0
     # 4. Draw back up to 7.
-    draw_up_to(state, seat, HAND_SIZE, events)
+    draw_up_to(state, seat, hand_size(state, catalog, seat), events)
     events.append(Event("log.turn_ended", {"seat": seat}))
     _advance(state, catalog, events, shared)
+
+
+def hand_size(state: GameState, catalog: Catalog, seat: int) -> int:
+    """7, or more with `hand_size_bonus` (Highroller: keep at least 3 cards at your end of turn -> draw up to 8)."""
+    player = state.players[seat]
+    size = HAND_SIZE
+    for p in catalog.cls(player.class_id).passives:
+        if p.get("modifier") == "hand_size_bonus" and len(player.hand) >= int(p.get("min_kept", 0)):
+            size = max(size, int(p["size"]))
+    return size
 
 
 def _grow_banks(state: GameState, catalog: Catalog, seat: int, events: list[Event]) -> None:

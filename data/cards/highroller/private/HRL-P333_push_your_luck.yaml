@@ -1,0 +1,10 @@
+# Highroller market card 333 (legacy card number: 204).
+id: HRL-P333
+number: 333
+type: influence
+cost: 8
+elements: [lightning]
+class: highroller
+source: private
+effects:
+  - {do: invoke_series, times: 3, may_stop: true, mode: sum, bust_on: 1, bust_amount: 1}   # a 1 at any point: only 1 inf

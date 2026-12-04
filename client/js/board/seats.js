@@ -4,6 +4,7 @@ import { raw, t } from "../i18n.js";
 import { icon } from "../icons.js";
 import { elementIcons, fullTooltip, playedCard } from "./card.js";
 import { relativeSeat } from "./table.js";
+import { dieFace } from "./classboard.js";
 import { esc, seatColor } from "./util.js";
 
 // Hover text for a class name: passives, prepare and invoke (plain text).
@@ -26,7 +27,7 @@ export function seatSide(view, seat) {
   return SIDES[view.players.length][relativeSeat(view, seat)];
 }
 
-const backs = (count) => `<span class="backs">${"<i></i>".repeat(Math.min(count, 10))}</span>`;
+const cardBack = () => `<i class="card-back"></i>`;  // one small card back + the number of cards in hand
 
 export function deckPile(p) {
   return `<div class="spile deck" data-pile="seat${p.seat}-deck" title="${t("ui.seat.deck", { count: p.deck_count })}">
@@ -61,11 +62,12 @@ function plate(view, p) {
       <div class="plate-stats top">
         <span class="vp" title="VP">${icon("star")}${p.vp}</span>
         <span class="eot ${p.eot_vp ? "has" : ""}">${t("ui.tiers.eot_vp", { vp: p.eot_vp })}</span>
-        <span class="plate-hand" title="${t("ui.seat.hand", { count: p.hand_count })}">${backs(p.hand_count)} ${p.hand_count}</span>
+        <span class="plate-hand" title="${t("ui.seat.hand", { count: p.hand_count })}">${cardBack()}${p.hand_count}</span>
       </div>
       <div class="plate-stats">
         <span class="muted">${res.value}/${res.limit ?? "–"} ${t(`ui.resources.${res.key}`)}</span>
         ${p.tax ? `<span class="muted">${t("ui.seat.tax", { amount: p.tax })}</span>` : ""}
+        ${p.last_roll ? `<span class="muted" title="${t("ui.board.last_roll")}">${dieFace(p.last_roll, "mini")}</span>` : ""}
         ${current ? `<span>${t("ui.seat.inf", { inf: p.inf })}</span>` : ""}
         ${removed}
       </div>

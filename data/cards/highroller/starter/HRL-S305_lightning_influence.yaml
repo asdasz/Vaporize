@@ -1,0 +1,11 @@
+# Highroller starter card 305 (legacy card number: 194).
+id: HRL-S305
+number: 305
+type: influence
+cost: 0
+elements: [lightning]
+class: highroller
+source: starter
+effects:
+  - do: gain_inf
+    amount: 1

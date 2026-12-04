@@ -1,0 +1,12 @@
+# Highroller market card 331 (legacy card number: 202).
+id: HRL-P331
+number: 331
+type: influence
+cost: 4
+elements: [fire]
+class: highroller
+source: private
+effects:
+  - choose_one:
+      - [{do: gain_inf, amount: 3}]
+      - [{do: gain_inf, amount: 5}, {do: lose_vp, amount: 1, required: true}]

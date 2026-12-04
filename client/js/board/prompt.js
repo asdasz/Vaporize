@@ -15,6 +15,7 @@ function unitButton(view, uid, extra = "", action = "target") {
 // Label next to the slider: invoke ("Spend 3 gold → value 3"), free invoke (134) or "pay N times" (142).
 export function numberLabel(prompt, value) {
   const resource_name = resourceName(prompt.params.resource);
+  if (prompt.key === "prompt.dice_adjust") return t("ui.prompt.dice_result", { result: value });  // 310
   if (prompt.key === "prompt.pay_resource_times") {
     return t("ui.prompt.pay_times", { times: value, total: value * prompt.params.cost, resource_name });
   }

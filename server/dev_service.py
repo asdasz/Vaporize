@@ -41,7 +41,8 @@ from server.stats import MarketRecorder
 
 LOG_LIMIT = 60
 # Bump when engine state classes change, so old save files are ignored instead of half-loading.
-SAVE_VERSION = 13
+SAVE_VERSION = 14
+CLASS_ORDER = ("mage", "monarch", "robot", "highroller")
 
 logger = logging.getLogger(__name__)
 
@@ -143,7 +144,9 @@ class DevGames:
             return self._create(players, seed, classes)
 
     def class_ids(self) -> list[str]:
-        return sorted(self.catalog.classes)
+        """Classes in the order they were added to the game (pickers list them like this); unknown ones last."""
+        order = {c: i for i, c in enumerate(CLASS_ORDER)}
+        return sorted(self.catalog.classes, key=lambda c: (order.get(c, len(order)), c))
 
     def taken_codes(self) -> set[str]:
         return set(self.games) | set(self.rooms)

@@ -65,6 +65,7 @@ mypy
 - [x] Mage element swap passive (free, once per turn)
 - [x] Monarch class (cards 101–112, 131–145)
 - [x] Robot class (cards 201–212, 231–245)
+- [x] Highroller class (cards 301–312, 331–345)
 - [x] Market statistics database (SQLite locally, Turso on the server)
 - [x] Online lobby: host / join with a link or 6-character code, 2–4 players, host starts
 - [ ] WebSockets instead of polling

@@ -1,0 +1,12 @@
+# Highroller market card 338 (legacy card number: 209).
+id: HRL-P338
+number: 338
+type: unit
+cost: 3
+elements: []
+class: highroller
+source: private
+attack: 2
+health: 6
+modifiers:
+  - max_plays_per_turn: 4   # you can't play more than 4 cards in a single turn

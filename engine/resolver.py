@@ -32,6 +32,12 @@ def resolve_effects(ctx: EffectContext, nodes: tuple[dict[str, Any], ...] | list
             for _ in range(resolve_value(ctx, node["repeat"])):
                 resolve_effects(ctx, node.get("effects", []))
             continue
+        if "by_value" in node:  # 339: "[invoke], then depending on the value: 0 - …, 1 - …"
+            from engine.values import resolve_value  # local import: values -> invoke -> context
+
+            cases = node["cases"]
+            resolve_effects(ctx, cases[max(0, min(resolve_value(ctx, node["by_value"]), len(cases) - 1))])
+            continue
         if "choose_one" in node:
             options = node["choose_one"]
             card_id = ctx.source.def_id if ctx.source else None

@@ -1,0 +1,17 @@
+# Highroller market card 339 (legacy card number: 210).
+id: HRL-P339
+number: 339
+type: spell
+cost: 6
+elements: [all]
+class: highroller
+source: private
+effects:
+  - by_value: {invoke: 0}   # then an action depending on the value
+    cases:
+      - []                                                 # 0: nothing
+      - [{do: prepare, times: 3}]                          # 1
+      - [{do: shield, target: {side: ally}, heal: 2}]      # 2: shield an ally unit and give it +2 HP
+      - [{do: deal_damage, amount: 6, target: {side: any}, split: true}]   # 3
+      - [{do: gain_inf, amount: 6}]                        # 4
+      - [{do: gain_vp, amount: 4}]                         # 5 (or more)

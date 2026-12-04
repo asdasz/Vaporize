@@ -32,5 +32,15 @@
       "Gain 1 heat",
       "Lose 1 heat"
     ]
+  },
+  "highroller": {
+    "name": "Highroller",
+    "passives": [
+      "Whenever your invoke's final result equals 1, gain 1 VP. Whenever your invoke's final result equals 6, lose 1 VP.",
+      "If you keep at least 3 cards in hand at the end of the round, draw up to 8 cards instead of 7.",
+      "When any invoke's final result matches your previous invoke's final result, add +1 to this invoke's value."
+    ],
+    "prepare": "Gain 1 reroll. Rerolls stack and are kept between rounds. When a die is rerolled, its previous result does not trigger any effects.",
+    "invoke": "Roll a die and gain value by the result: 1 → 0 · 2–3 → 1 · 4 → 2 · 5 → 3 · 6 → 4. Then put the die on the dice chart face that matches your final result."
   }
 }

@@ -62,11 +62,15 @@ vaporize/
 │   │   ├── robot/
 │   │   │   ├── starter/         # ROB-S201 … ROB-S212
 │   │   │   └── private/         # ROB-P231 … ROB-P245
+│   │   ├── highroller/
+│   │   │   ├── starter/         # HRL-S301 … HRL-S312
+│   │   │   └── private/         # HRL-P331 … HRL-P345
 │   │   └── …
 │   ├── classes/
 │   │   ├── mage.yaml            # character board: tiers, resource, passives, prepare, invoke
 │   │   ├── monarch.yaml
-│   │   └── robot.yaml
+│   │   ├── robot.yaml
+│   │   └── highroller.yaml
 │   └── locales/
 │       └── en/
 │           ├── ui.json          # UI strings
@@ -93,6 +97,8 @@ vaporize/
 │   ├── market.py                # buy / refresh, price modifiers, market reveal + reshuffle
 │   ├── removal.py               # removing cards from the game (cost track)
 │   ├── resource.py              # change_resource: every class-resource gain/loss/set (Robot heat reset, lock, triggers)
+│   ├── dice.py                  # Highroller dice invoke: roll, rerolls, ±N change, VP on 1/6, repeat bonus, last roll
+│   ├── vp.py                    # lose_vp: every VP loss (absorbing units, on_vp_lost triggers)
 │   ├── bank.py                  # keeping class resource on a unit (`resource_bank`; no card uses it now)
 │   ├── development.py           # develop (tier up) rules, legal develops, end-of-turn VP preview
 │   ├── errors.py                # IllegalAction (translation key + params)
@@ -276,7 +282,7 @@ Some effects need a decision: how much to invoke, which unit to hit, which scout
 ### IDs and file names
 
 - Format: `<CLASS>-<SOURCE><NNN>` where NNN is the **printed card number**, which is unique across the whole game ("New card #"). Examples: `MAG-S001` (Mage starter, card 1), `MAG-P031` (Mage private market, card 31), `SHR-112` (shared market).
-- Class codes: `MAG`, `ROB`, … (add as classes arrive). Shared cards use `SHR`.
+- Class codes: `MAG`, `MON`, `ROB`, `HRL` (Highroller), … (add as classes arrive). Shared cards use `SHR`.
 - File name: `<ID>_<snake_case_name>.yaml`, e.g. `MAG-S03_scorch.yaml`.
 - Every printed card has its own number and its own file, even identical ones (e.g. Mage starter 001–004 are four copies of the same fire influence). `number:` in the file repeats the printed number; `copies` stays 1 for numbered cards.
 - IDs never change once assigned.
@@ -319,6 +325,7 @@ triggers:                # units: ongoing abilities
   on_ally_death: []      # whenever another of its owner's units dies; `ctx.trigger` = {tier, slot, owner} of the freed spot (241)
   on_resource_reset: []  # its owner's resource went above the top and reset to 0 (244)
   on_resource_max: []    # its owner's resource reached the top (245)
+  on_vp_lost: []         # its owner lost VP (any cause, also buying with VP; 345 with once_per_turn)
 
 pre_effects: []          # units: resolved before invoke-based stats are set (e.g. 779)
 
@@ -329,7 +336,8 @@ modifiers:               # units: static, while on the board
                                  # cheat_death {element, min}, shuffle_on_death,
                                  # vp_per_tax (144), resource_bank, develop_with_resource,
                                  # ally_attack_bonus (043: other units +N attack), attack_equals_hp (143),
-                                 # attack_equals_resource (245), damage_reduction_at_resource {max, amount} (239)
+                                 # attack_equals_resource (245), damage_reduction_at_resource {max, amount} (239),
+                                 # attack_equals_last_roll {minus} (336), absorb_invoke_vp_loss (312), max_plays_per_turn (338)
 
 alt_cost: {lose_vp: 3}   # optional: the card may also be bought by losing VP (Buy with pay: vp)
 hand_eot: {discard_for_vp: 1}   # optional: at your end of turn, may discard it from hand for VP
@@ -368,12 +376,19 @@ Initial primitive list (extend as cards require):
 
 | Name | Params |
 |---|---|
-| `gain_inf` | `amount`, optional `develop_only` (132: only for developing units, this turn) |
+| `gain_inf` | `amount`, optional `develop_only` (only for developing units, this turn) or `buy_only` (344: only for buying cards; `player.buy_inf`, spent first on buys) |
 | `gain_resource` / `lose_resource` | `amount` (class resource: mana, heat, …); all go through `engine/resource.py: change_resource` |
 | `set_resource` | `amount` (231 "set your heat to 4", 0 = lose all) |
 | `lock_resource` | — : ignore any change to your class resource until the end of the turn (238) |
 | `price_as_resource` | `value`: this turn your card prices change as if your resource were `value` (232) |
 | `gain_vp` | `amount` |
+| `lose_vp` | `amount` (with `required`: you need that many VP; 331). All VP losses go through `engine/vp.py: lose_vp` |
+| `invoke` | — : invoke now (307 "[invoke], then depending on the result") |
+| `invoke_series` | `times`, optional `mode: sum \| diff`, `may_stop`, `bust_on` + `bust_amount`, `max`: several new invokes, gain inf (333, 341) |
+| `adjust_next_roll` | `amount`: your next dice invoke's result may be changed by up to ±amount (310) |
+| `reveal_card_for_inf` | — : reveal a hand card, gain half its cost rounded up (334) |
+| `reveal_for_vp` | `min_cost`, `vp`: reveal a hand card costing min_cost+ for VP (342) |
+| `search_deck` | `count`, optional `filter`: look at the whole deck, draw up to count matching cards, shuffle (340) |
 | `prepare` | optional `times`, `exceed_limit` (resource may go past the class limit, up to `hard_max`) |
 | `deal_damage` | `amount`, `target`, optional `split: true` (or from `grant_keyword: split`), `if_killed: [effects]`, `different: true` (not a unit this card already hit) |
 | `deal_damage_tier` | `amount`, optional `tiers` (or `source` = this unit's tier, no choice), `status` (token on each first), `spare_allies`, `exclude_self` |
@@ -430,11 +445,11 @@ Invoke isn't an effect: it's a value. `{invoke: N}` asks the class's invoke once
 
 Card input in the format Jan uses (one row per printed card): `New card #`, `Current card #` (legacy, kept as a comment), `Element`, `Cost`, `Type`, `Affiliation`, `Card text`, `Attack`, `Health`.
 
-Control structures, handled by the resolver rather than registered as effects: `if` / `then` / `else`, `repeat: <value>` + `effects` (e.g. "deal 2 dmg [invoke] times") and `choose_one: [[effects…], [effects…]]` (a `choose_option` prompt; an option may be `[]` for "don't"; optional `label: name` picks the option texts `cards.<id>.<name>` when a card has several choices).
+Control structures, handled by the resolver rather than registered as effects: `if` / `then` / `else`, `by_value: <value>` + `cases: [[…], …]` (index = value, the last case for anything higher; 339), `repeat: <value>` + `effects` (e.g. "deal 2 dmg [invoke] times") and `choose_one: [[effects…], [effects…]]` (a `choose_option` prompt; an option may be `[]` for "don't"; optional `label: name` picks the option texts `cards.<id>.<name>` when a card has several choices).
 
 Turn modifiers (`player.turn_modifiers`) hold "this turn" effects such as "your next spell…". They're consumed by the next spell (`engine/playing.py`) or cleared at the end of the turn. Temporary attack bonuses live on the unit (`temp_attack`) and reset at its owner's end of turn.
 
-**Values** (`values.py`): an int, `{invoke: N}`, `{count: {played: {element, other}}}`, `{count: {unique_played_elements: {other}}}`, `{count: {ally_units: {min_tier}}}`, `{count: {ally_tiers: {}}}`, `{count: {prepares_this_turn: {}}}`, `{count: {enemy_kills_this_turn: {}}}`, `{count: {opponents: {}}}` (players − 1), `{count: {discard_cards: {}}}`, `{count: {discard_element: {element}}}`, `{count: {vp: {}}}`, `{count: {elements_at_least_twice: {other}}}`, `{count: {resource: {}}}` (your class resource on the track), `{count: {kills_this_turn: {}}}` (units your cards and units destroyed this turn, any owner), `{count: {enemy_units_died_this_turn: {}}}` (other players' units that died this turn, whoever killed them), `{count: {card_kills: {}}}` (units this card destroyed so far), `{count: {ally_units: {same_tier: true}}}` (your units on this unit's tier), `{count: {units_on_source_tier: {}}}` (every player's units on this unit's tier), `{sum: […]}`, `{mul: […]}`, `{max: […]}`, `{div_ceil: [a, b]}`, `{div_floor: [a, b]}` or `{min: [values…]}` ("max. 4" = `{min: [value, 4]}`). Unit `attack`/`health` may be values too (resolved once when the unit enters).
+**Values** (`values.py`): an int, `{invoke: N}`, `{count: {played: {element, other}}}`, `{count: {unique_played_elements: {other}}}`, `{count: {ally_units: {min_tier}}}`, `{count: {ally_tiers: {}}}`, `{count: {prepares_this_turn: {}}}`, `{count: {enemy_kills_this_turn: {}}}`, `{count: {opponents: {}}}` (players − 1), `{count: {discard_cards: {}}}`, `{count: {discard_element: {element}}}`, `{count: {vp: {}}}`, `{count: {elements_at_least_twice: {other}}}`, `{count: {resource: {}}}` (your class resource on the track), `{count: {kills_this_turn: {}}}` (units your cards and units destroyed this turn, any owner), `{count: {enemy_units_died_this_turn: {}}}` (other players' units that died this turn, whoever killed them), `{count: {card_kills: {}}}` (units this card destroyed so far), `{count: {last_roll: {}}}` (Highroller: your last final die result), `{count: {played: {other}}}` (without `element`: every card played this turn), `{count: {ally_units: {same_tier: true}}}` (your units on this unit's tier), `{count: {units_on_source_tier: {}}}` (every player's units on this unit's tier), `{sum: […]}`, `{mul: […]}`, `{max: […]}`, `{div_ceil: [a, b]}`, `{div_floor: [a, b]}` or `{min: [values…]}` ("max. 4" = `{min: [value, 4]}`). Unit `attack`/`health` may be values too (resolved once when the unit enters).
 
 **Targets** (`targeting.py`): `{side: any | ally | enemy, tiers: [1, 2, 3, 4] | with_ally_units | with_ally_units_or_above}`. Tokens count as tier 1. Allies and enemies alike unless `side` says otherwise.
 
@@ -470,11 +485,13 @@ prepare: [{do: gain_resource, amount: 1, up_to_limit: true}]
 invoke: {mode: spend_resource_any}       # value = amount spent
 ```
 
-Class modifiers: `spell_invoke_bonus`, `element_swap_once_per_turn` (Mage), `unit_health_bonus {amount}` (units enter with +N HP), `any_tier_attack_once_per_turn` (Monarch), `first_develop_discount {amount}` and `resource_price_modifier {bands: [{min, max, amount}]}` (Robot). `invoke` may carry `max` (Monarch: spend up to 10 gold at once). Invoke modes: `spend_resource_any` (choose how much to spend) and `resource_chart` (`chart`: value per resource amount, no question; then `then_gain`). `resource.overflow: reset` sends the resource back to 0 when it would go above `hard_max`. Class EOT passives run after unit EOT triggers. A class prepare may be a `choose_one` with `labels: classes.<id>.prepare_options` (option texts not tied to a card).
+Class modifiers: `spell_invoke_bonus`, `element_swap_once_per_turn` (Mage), `unit_health_bonus {amount}` (units enter with +N HP), `any_tier_attack_once_per_turn` (Monarch), `first_develop_discount {amount}` and `resource_price_modifier {bands: [{min, max, amount}]}` (Robot), `hand_size_bonus {min_kept, size}` (Highroller). `invoke` may carry `max` (Monarch: spend up to 10 gold at once). Invoke modes: `spend_resource_any` (choose how much to spend) `resource_chart` (`chart`: value per resource amount, no question; then `then_gain`) and `dice` (`chart`: value per face 1–6, `vp: {face: ±N}`, `repeat_bonus`; see `engine/dice.py`). `resource.overflow: reset` sends the resource back to 0 when it would go above `hard_max`. Class EOT passives run after unit EOT triggers. A class prepare may be a `choose_one` with `labels: classes.<id>.prepare_options` (option texts not tied to a card).
 
 The **Monarch** (`monarch.yaml`): primary water + wind; gold 0–20 (`limit`/`hard_max` 20), kept between turns; EOT `pay_tax` (1 per 4 gold); units +1 HP; one any-tier attack per turn; prepare = gain 2 gold; invoke = spend up to 10 gold. Tiers 2 / 2 / 3 spots, develop 3 / 4 / 5.
 
 The **Robot** (`robot.yaml`): primary lightning + fire; heat 0–7, start 0, above 7 → 0 (`overflow: reset`); first development each turn 1 inf cheaper; card prices −1 at 0–1 heat, +1 at 6–7; prepare = choose gain or lose 1 heat; invoke = chart 0,1,1,2,2,2,3,4 by heat, then +1 heat. Tiers 3 / 3 / 2 spots, develop 3 / 4 / 5.
+
+The **Highroller** (`highroller.yaml`): primary wind + lightning; rerolls 0–5 (the class resource), kept between rounds; prepare = +1 reroll; invoke = roll a d6 (reroll while you have rerolls; the earlier result doesn't count), value 0,1,1,2,3,4 by face, +1 when it repeats your previous final result, a final 1 = +1 VP and a final 6 = −1 VP, the die stays on the chart (`player.last_roll`); keep 3+ cards at your end of turn → draw up to 8. Tiers 2 / 2 / 2, develop 3 / 4 / 5. A roll is revealing (`log.dice_rolled`): checkpoint, no cancel after it.
 
 Class-specific rules that don't fit the generic primitives go in `engine/classes/<class>.py` as small hook functions referenced from the YAML.
 
@@ -485,6 +502,7 @@ Class-specific rules that don't fit the generic primitives go in `engine/classes
 - Client uses `t(key, params)` from `client/js/i18n.js`, with `{param}` interpolation and fallback to `en` when a key is missing.
 - The server never sends display strings. Events and errors carry a key + params, e.g. `{"key": "log.attack", "params": {"attacker": "MAG-S005", "target": "ROB-S02", "damage": 2}}`.
 - A test checks that every card ID, class and keyword has an `en` entry.
+- `client/index.html` has `translate="no"` and `<meta name="google" content="notranslate">`, so browsers don't auto-translate the page (e.g. Chrome turning it into Polish); languages come only from `data/locales`.
 
 ## Online play
 
@@ -494,7 +512,7 @@ Class-specific rules that don't fit the generic primitives go in `engine/classes
 - **Lobby:** everyone sees the players (2–4 seats, empty ones dashed) and can change their own class. The host's *Start game* button is enabled from 2 players; the host may also wait for a 3rd and 4th. Non-hosts can leave; the host leaving closes the room.
 - **Playing:** `GET /api/rooms/{code}/game` and `POST /api/rooms/{code}/actions` with the token in the `X-Player-Token` header. The server takes the seat from the token, so you only ever see your own hand and act for your own seat. Online games are hidden from the dev endpoints (`/api/dev/games/...`). The client keeps the token in `sessionStorage` (per tab: two tabs can be two players; reloading keeps your seat).
 - **Updates:** for now every client polls `GET /api/rooms/{code}/version` once a second (lobby and game) and reloads when it changed, like the dev games. WebSockets can replace polling later without changing the engine.
-- Classes may repeat in a room for now (three classes exist). Once there are 4+ classes, enforce one of each.
+- Classes may repeat in a room for now (four classes exist; Jan hasn't asked for one of each yet). Pickers list classes in `CLASS_ORDER` (`server/dev_service.py`): Mage, Monarch, Robot, Highroller; the default is the Mage.
 - Rooms are saved with the dev games (`.devgames.pkl`), so a local server restart keeps them; a redeploy on Northflank doesn't.
 - The dev hot-seat mode stays: `GET /api/dev/classes`, `POST /api/dev/games {players, classes}`, any seat via "Viewing as". Dev games carry a `version` that each window polls (`GET /api/dev/games/{id}/version`), not while its own action is in flight, a card is being dragged or the tab is hidden.
 
@@ -513,8 +531,8 @@ The approved layout is the **seated table** ("table v2" sketch). Keep it unless 
 
 **Seats.** Every player sits around the table, relative to the viewer: you at the bottom, the others clockwise (`client/js/board/seats.js`). 2 players: opponent on top. 3 players: both opponents on top (left and right). 4 players: left, top, right. Each seat has:
 
-- a **plate outside the table** (fixed width, the same for every player and class; two stat lines: VP · EOT · hand, then resource · tax · inf · removed): colour, name, class, VP, "EOT +N VP" preview, hand size as card backs + count, class resource, removed-card count (click to view). The current player's plate is highlighted with a "Turn" badge.
-- a **card row**: face-down **deck** on the left, the cards **played this turn** laid out left → right in play order as whole cards (name, type, rules text, stats; public, so everyone sees them), the face-up **discard pile** on the right (top card + count; click to see the whole pile). At end of turn all played cards fly to the discard pile together. Side seats (4 players) show the row vertically.
+- a **plate outside the table** (fixed width, the same for every player and class; two stat lines: VP · EOT · hand, then resource · tax · inf · removed): colour, name, class, VP, "EOT +N VP" preview, hand size as one card-back icon + count, class resource, removed-card count (click to view). The current player's plate is highlighted with a "Turn" badge.
+- a **card row**: face-down **deck** on the left, the cards **played this turn** laid out left → right in play order as whole cards (name, type, rules text, stats; public, so everyone sees them), the face-up **discard pile** on the right (top card + count; click to see the whole pile). At end of turn all played cards fly to the discard pile together. Side seats (4 players) show the row vertically. Opponents at the top have a fixed, compact row (as tall as their plate) with small played cards (name, type, one line of text; zoom for the whole card), so it never grows; your own row is always a card tall, so nothing jumps when you play.
 
 **Animations** (`client/js/board/animate.js`, compares the board before and after every render; off with *prefers-reduced-motion*):
 
@@ -551,9 +569,10 @@ Elements are shown as **icons**, never as colours, so they don't clash with play
 
 **Player panel** (bottom):
 
-- Your card row (deck | played this turn | discard), then **your board strip** (`boardStrip` in `classboard.js`, styled like the character board in the class colour): emblem + class + name + VP (click for the full board), **inf** (large; develop-only inf under it), the resource track with the current value marked (Monarch: tax groups as alternating shades, equal spacing, plus the end-of-turn tax; Mage: limit and hatched cells above it), the removal-cost track (used / next cost, removed-cards counter) and the elements played this turn. The strip uses the same two-row grid for every class (resource track across the top; removal track and played elements below), so it has the same size whatever the class.
-- Available-actions chips with a green outline (e.g. free refresh, Mage element swap, "N units can attack", affordable develops). Used ones turn grey and get a strikethrough.
-- Hand as cards. The 2-card minimum is shown as a reminder slot.
+- Layout (Jan picked variant B): your card row (deck | played this turn | discard) on its own at the top; below it the **player mat** (`.mat`, the class colour striped like the printed board) holding the board strip, any prompt panels, and a row with the available-actions chips as a vertical column on the left, the hand in the middle and the turn buttons on the right.
+- Your card row, then **your board strip** (`boardStrip` in `classboard.js`, styled like the character board in the class colour): emblem + class + name + VP (click for the full board), **inf** (large; develop-only inf under it), the resource track with the current value marked (Monarch: tax groups as alternating shades, equal spacing, plus the end-of-turn tax; Mage: limit and hatched cells above it), the removal-cost track (used / next cost, removed-cards counter) and the elements played this turn. The strip uses the same two-row grid for every class (resource track across the top; removal track and played elements below), so it has the same size whatever the class.
+- Available-actions chips (vertical column left of the hand) with a green outline (e.g. free refresh, Mage element swap, "N units can attack", affordable develops). Used ones turn grey and get a strikethrough.
+- Hand as cards, always on one row, pure CSS (no JS): `.mat .hand` is a grid of 8 equal columns (at most a card's normal width), the same for every class (up to 8 cards, e.g. the Highroller). Each card fills its column, so cards never overlap and playing one never resizes the others (the cards to its right just close the gap). Played rows: one column per card (at most a card's width), narrowing when full; no overlap, no scrollbar. The 2-card minimum is shown as a reminder slot.
 - Turn buttons next to the hand: **Undo** (take back the last card played), **Cancel** (take back the whole turn so far) and **End turn** (commits the turn; can't be undone).
 
 **Interactions.**
@@ -562,7 +581,7 @@ Elements are shown as **icons**, never as colours, so they don't clash with play
 - Dragging a hand card **up** and releasing it anywhere on the screen above the hand plays the card. While dragging, a translucent drop zone covers the whole viewport above the hand (green if the card can be played, grey/red if not). A single click doesn't play it.
 - Dragging a hand card left or right moves it to the drop position and the other cards shift to make room (live, animated; e.g. dragging card 1 between 3 and 4 gives 2, 3, 1, 4, …). Hand order is cosmetic and client-side only (kept per game and seat in `sessionStorage`).
 - **Pointing at** any card with the mouse (hand, market, played row, table, piles, prompt choices) for ~0.35 s shows it big in the middle of the screen with its whole text; moving to another card switches at once, moving off or clicking closes it (`client/js/board/zoom.js`). On touch screens a long press (~0.45 s) does the same and the click after it is swallowed. Card texts that don't fit their box end with a "…" marker. Hovering the class name shows passives, prepare and invoke.
-- **Character board** (`client/js/board/classboard.js`): clicking a class name (any player's plate, or your own in the panel) opens that class's board, styled like the printed "Character boards design" sheets (class colour and emblem, cream panels): primary elements, passives (with START/END OF TURN pills), prepare, invoke, the resource track (current value marked; Mage limit with hatched "card effects only" cells, Monarch tax groups; Robot heat cells cool → hot with the invoke value under each, price bands and the "above 7 → back to 0" arrow), the units table (spots, develop costs, VP per tier), the VP track (tens + ones, current value marked) and the removal-cost track (used and next cost). Class colour and emblem live in `THEMES` there. Texts come from `classes.json`, numbers from `player.board` and `tier_rules` in the view. The lobby and the host/join forms show the chosen class's passives, prepare and invoke under the class picker.
+- **Character board** (`client/js/board/classboard.js`): clicking a class name (any player's plate, or your own in the panel) opens that class's board, styled like the printed "Character boards design" sheets (class colour and emblem, cream panels): primary elements, passives (with START/END OF TURN pills), prepare, invoke, the resource track (current value marked; Mage limit with hatched "card effects only" cells, Monarch tax groups; Robot heat cells cool → hot with the invoke value under each, price bands and the "above 7 → back to 0" arrow; Highroller dice faces with values, ±1 VP on 1 / 6, the die on the last result, rerolls track), the units table (spots, develop costs, VP per tier), the VP track (tens + ones, current value marked) and the removal-cost track (used and next cost). Class colour and emblem live in `THEMES` there. Texts come from `classes.json`, numbers from `player.board` and `tier_rules` in the view. The lobby and the host/join forms show the chosen class's passives, prepare and invoke under the class picker.
 - **Double-clicking** a playable hand card plays it (same as dragging it up).
 - **Hand order:** by default influence cards, then spells, then units (by card number). After you drag cards around your order is kept, and newly drawn cards are added on the right in the default order.
 - Prompts (targets, order of simultaneous effects, split damage) appear as an inline panel above the hand, not a blocking modal.

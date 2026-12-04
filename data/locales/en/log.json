@@ -82,5 +82,15 @@
   "resource_unchanged": "{player}'s {resource_name} doesn't change (locked this turn).",
   "invoke_chart": "{player} invokes for {value} (at {heat} {resource_name}).",
   "price_as_resource": "This turn {player}'s card prices count as if they had {value} {resource_name}.",
-  "unit_attack_gained": "{card_name} ({owner_name}) gains +{amount} attack."
+  "unit_attack_gained": "{card_name} ({owner_name}) gains +{amount} attack.",
+  "dice_rolled": "{player} rolls a {result}.",
+  "dice_rerolled": "{player} rerolls the {result}.",
+  "dice_adjusted": "{player} changes the {before} into a {result}.",
+  "dice_repeat": "{player} rolled {result} again: +{bonus} to the value.",
+  "invoke_dice": "{player} invokes with a {result}: value {value}.",
+  "vp_loss_absorbed": "{card_name} dies so {player} doesn't lose {amount} VP.",
+  "gain_buy_inf": "{player} gains {amount} inf for buying cards.",
+  "next_roll_adjustable": "{player} may change their next invoke's result by up to {amount}.",
+  "card_shown": "{player} reveals {card_name}.",
+  "deck_shuffled": "{player} shuffles their deck."
 }

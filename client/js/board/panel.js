@@ -1,4 +1,6 @@
-// Bottom panel for the player we're viewing as: stats, available actions, hand, end turn.
+// Bottom panel for the player we're viewing as: their card row (deck | played | discard) on top, then the player
+// mat in the class colour: board strip, prompts, and below it the available actions (left), the hand and the
+// turn buttons (right).
 import { t } from "../i18n.js";
 import { icon } from "../icons.js";
 import { handCard, hiddenCard } from "./card.js";
@@ -6,7 +8,7 @@ import { promptPanel } from "./prompt.js";
 import { mySeatCards } from "./seats.js";
 import { swapPanel } from "./swap.js";
 import { bankPanel } from "./bank.js";
-import { boardStrip } from "./classboard.js";
+import { boardStrip, classTheme } from "./classboard.js";
 import { cardName, findUnit, playerName, resourceName, seatColor, winnerNames } from "./util.js";
 
 
@@ -25,7 +27,6 @@ function chips(view, store) {
         ? `<span class="chip">${icon("cards")}${t("ui.panel.plays_left", { count: left })}</span>`
         : `<span class="chip done">${t("ui.panel.no_plays_left", { min: view.rules.min_hand })}</span>`,
     );
-    if (left > 0) out.push(`<span class="chip info">${icon("arrowUp")}${t("ui.panel.drag_hint")}</span>`);
     const swap = view.legal.element_swap || {};
     if (swap.has) {
       out.push(
@@ -95,15 +96,17 @@ export function playerPanel(view, store) {
   return `
     <div class="panel" style="--seat-color:${seatColor(me.seat)}">
       ${mySeatCards(view)}
-      ${boardStrip(view, me)}
-      ${chips(view, store)}
-      ${promptPanel(view, store)}
-      ${swapPanel(view, store)}
-      ${bankPanel(view, store)}
-      ${eotPanel(view, store)}
-      <div class="hand-row">
-        <div class="hand">${hand}${filler}</div>
-        ${turnButtons(view, myTurn)}
+      <div class="mat" style="--cb-bg:${classTheme(me.class_id).bg}">
+        ${boardStrip(view, me)}
+        ${promptPanel(view, store)}
+        ${swapPanel(view, store)}
+        ${bankPanel(view, store)}
+        ${eotPanel(view, store)}
+        <div class="hand-row">
+          ${chips(view, store)}
+          <div class="hand">${hand}${filler}</div>
+          ${turnButtons(view, myTurn)}
+        </div>
       </div>
     </div>`;
 }

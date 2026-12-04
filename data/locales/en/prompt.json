@@ -37,5 +37,11 @@
   "paid_damage": "Pay {cost} {resource_name} to deal {amount} damage to an enemy unit, or stop.",
   "pay_resource_times": "{card_name}: how many times do you pay {cost} {resource_name}?",
   "self_destruct_split": "{card_name} explodes: split {amount} damage among the units on Tier {tier}.",
-  "move_to_freed_spot": "Move {card_name} up to the free spot on Tier {tier}?"
+  "move_to_freed_spot": "Move {card_name} up to the free spot on Tier {tier}?",
+  "dice_roll": "You rolled {result} (value {value}). Keep it or reroll? {rerolls} reroll(s) left.",
+  "dice_adjust": "You rolled {result}. Change the result by up to 2?",
+  "absorb_vp_loss": "You would lose {amount} VP. Kill one of these units instead?",
+  "invoke_again": "Total so far: {total} ({done} of {times} invokes). Invoke again?",
+  "reveal_for_inf": "Reveal a card from your hand: gain half its cost (rounded up) as inf.",
+  "search_deck": "Your whole deck: draw up to {count} card(s) with any of your non-primary elements."
 }

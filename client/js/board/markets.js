@@ -26,7 +26,7 @@ export function sharedMarket(view) {
   const cards = m.row
     .map((entry, slot) =>
       marketCard(entry, {
-        affordable: myTurn && entry ? entry.price <= me.inf : null,
+        affordable: myTurn && entry ? entry.price <= me.inf + (me.buy_inf || 0) : null,  // + buy-only inf (344)
         showModifier: true,
         slot,
         buy: buyable.has(slot) ? { market: "shared", slot } : null,
@@ -79,7 +79,7 @@ export function privateMarkets(view, store) {
     : row
         .map((entry, slot) =>
           marketCard(entry, {
-            affordable: myTurn && entry ? entry.price <= p.inf : null,
+            affordable: myTurn && entry ? entry.price <= p.inf + (p.buy_inf || 0) : null,
             ownerSeat: p.seat,
             slot,
             buy: mine && (view.legal.market?.private_buy || []).includes(slot) ? { market: "private", slot } : null,

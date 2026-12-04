@@ -1,0 +1,12 @@
+# Highroller starter card 308 (legacy card number: 197).
+id: HRL-S308
+number: 308
+type: spell
+cost: 0
+elements: [fire]
+class: highroller
+source: starter
+effects:
+  - do: deal_damage
+    amount: {invoke: 1}
+    target: {side: any}

@@ -1,0 +1,10 @@
+# Highroller starter card 311 (legacy card number: 200).
+id: HRL-S311
+number: 311
+type: spell
+cost: 0
+elements: [wind]
+class: highroller
+source: starter
+effects:
+  - do: prepare

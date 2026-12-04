@@ -168,6 +168,19 @@ Cards were synced with "Vaporize - cards list" (edits up to 2 Dec). These replac
 149. **242**: HP 8 − heat when played; it loses nothing at 0 heat (Jan). Heat is at most 7, so it always keeps at least 1 HP. **243** (Jan): a second choice when you control at least 2 units with a non-primary element (243 itself counts, being all elements); the same option may be picked twice. "Move it to tier 2" does nothing if tier 2 is full.
 150. **245**: attack = your current heat (its fixed attack is ignored; this turn's bonuses add). On reaching 7: it dies first, then you split 7 damage among every unit on the tier it stood on (any player's, yours too); +1 VP per unit that damage kills (not counting 245).
 
+### Highroller (board from "Character boards design", cards 301–312, 331–345)
+
+151. **Invoke** rolls a d6 from the game's RNG. After each roll you may spend a reroll (while you have any) and roll again; only the final result counts (VP, repeat bonus, "depending on the result"). A roll is like drawing a card (Jan): it can't be undone and the card can't be cancelled after it.
+152. **Value** by face: 1 → 0, 2–3 → 1, 4 → 2, 5 → 3, 6 → 4, +1 if the final result equals your previous final result (any of your invokes, also from an earlier turn), plus the usual invoke bonuses. A final 1 gains 1 VP, a final 6 loses 1 VP (never below 0). The die then stays on that face (`last_roll`), visible to everyone.
+153. **Hand of 8** (Jan): at your end of turn, if you still have 3+ cards in hand when you draw back up, you draw up to 8.
+154. **Rerolls** are the class resource: 0–5, prepare gains 1, kept between rounds.
+155. **307 / 339** read the die result (307: 4–6) or the value (339: 0–5; a value above 5, e.g. 4 + repeat bonus + 1, counts as 5). **310**: before your next invoke's value is set (after rerolls), choose a result up to 2 away (1–6).
+156. **312**: when an invoke would make you lose VP (a final 6), you're asked whether to kill a 312 instead. 312 can protect itself while its own HP is being invoked.
+157. **331**: "lose 1 VP" is the price of the second option: you can't pick it with 0 VP. **332**: +1 per element that appears on at least 2 other cards played this turn. **333** (Jan): roll, then choose to roll again or stop, at most 3; a 1 at any point ends it with exactly 1 inf. **341**: always two invokes, inf = |value 1 − value 2|, max. 4.
+158. **334** reveals the card (it can still be played). **335** counts every other card played this turn. **336**: attack = last final result − 1 (0 before any roll). **337**: the counts include 337 itself (wind and lightning); one invoke for all the damage.
+159. **338**: while it's on your board you can't play a 5th card in a turn (cards played earlier that turn count). **340** (Jan): you see the whole deck, draw up to 3 cards that have any of your non-primary elements, then the deck is shuffled.
+160. **342** checks your hand at your end of turn (before drawing). **344**: 10 inf that only buys cards this turn, spent before normal inf; it's lost at the end of the turn. **345**: the first VP loss in any turn (yours or an opponent's, also from buying with VP or 810) gives it 2 HP.
+
 ## Technical
 
 1. **Engine models are stdlib dataclasses, not Pydantic.** This keeps `engine/` dependency-free and pure. Validation happens in `engine/loader.py`. Pydantic is used for HTTP/WebSocket schemas in `server/`.

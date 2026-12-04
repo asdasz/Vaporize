@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
-from engine.actions import legal_plays
+from engine.actions import legal_plays, play_limit
 from engine.cardview import card_view
 from engine.catalog import Catalog
 from engine.development import eot_vp, legal_develops
@@ -61,6 +61,8 @@ def _player(state: GameState, catalog: Catalog, player: PlayerState, viewer: int
         },
         "removal_cost": cdef.removal_cost(player.removal_index),
         "develop_inf": player.develop_inf,
+        "buy_inf": player.buy_inf,  # only for buying cards (344)
+        "last_roll": player.last_roll,  # Highroller: the die on the chart
         "any_tier_attacks": player.any_tier_attacks,
         "tax": _tax(state, catalog, player),
         "hand_count": len(player.hand),
@@ -103,7 +105,18 @@ def _board(catalog: Catalog, player: PlayerState) -> dict[str, Any]:
         ],
         "price_as": next((m["value"] for m in player.turn_modifiers if m["kind"] == "price_as_resource"), None),
         "resource_locked": any(m["kind"] == "resource_locked" for m in player.turn_modifiers),
+        # Highroller: value per die face, VP per face, the bonus for repeating your last result
+        "dice_chart": list(cdef.invoke["chart"]) if cdef.invoke.get("mode") == "dice" else None,
+        "dice_vp": {str(k): v for k, v in (cdef.invoke.get("vp") or {}).items()},
+        "repeat_bonus": cdef.invoke.get("repeat_bonus"),
+        "adjust_next_roll": next((m["amount"] for m in player.turn_modifiers if m["kind"] == "adjust_next_roll"), None),
     }
+
+
+def _plays_left(state: GameState, catalog: Catalog, player: PlayerState) -> int:
+    left = max(0, len(player.hand) - MIN_HAND)
+    limit = play_limit(state, catalog, player.seat)  # 338
+    return left if limit is None else max(0, min(left, limit - len(player.played_this_turn)))
 
 
 def _tax(state: GameState, catalog: Catalog, player: PlayerState) -> int | None:
@@ -163,7 +176,7 @@ def build_view(state: GameState, catalog: Catalog, viewer: int) -> dict[str, Any
         "pending": _pending(state, catalog, viewer),
         "legal": {
             "playable": legal_plays(state, catalog, viewer) if free else [],
-            "plays_left": max(0, len(me.hand) - MIN_HAND) if my_turn else 0,
+            "plays_left": _plays_left(state, catalog, me) if my_turn else 0,
             "can_end_turn": free,
             "removable": removable_cards(state, catalog, viewer) if free else [],
             "element_swap": {

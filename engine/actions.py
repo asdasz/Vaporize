@@ -150,12 +150,21 @@ def check_play(state: GameState, catalog: Catalog, seat: int, card_uid: str) -> 
         raise IllegalAction("error.min_hand", min=MIN_HAND)
     if card_uid in player.locked_cards:
         raise IllegalAction("error.card_locked")
+    limit = play_limit(state, catalog, seat)
+    if limit is not None and len(player.played_this_turn) >= limit:
+        raise IllegalAction("error.play_limit", max=limit)  # 338
     cdef = catalog.card(card.def_id)
     if cdef.is_unit and not player.tiers[1].has_free():
         raise IllegalAction("error.tier_full", tier=1)
     if _has_required(cdef.effects) and not _requirements_ok(state, catalog, seat, card):
         raise IllegalAction("error.requirement_not_met")  # a mandatory (negative) part can't happen
     return card
+
+
+def play_limit(state: GameState, catalog: Catalog, seat: int) -> int | None:
+    """338: "while this unit is on the board, you cannot play more than 4 cards in a single turn"."""
+    caps = [int(m["max_plays_per_turn"]) for _, u in state.units_of(seat) for m in catalog.card(u.def_id).modifiers if "max_plays_per_turn" in m]
+    return min(caps) if caps else None
 
 
 def _has_required(nodes: Any) -> bool:

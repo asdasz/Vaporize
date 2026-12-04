@@ -1,0 +1,15 @@
+# Highroller market card 345 (legacy card number: 216).
+id: HRL-P345
+number: 345
+type: unit
+cost: 9
+elements: [water]
+class: highroller
+source: private
+attack: 3
+health: 7
+triggers:
+  on_vp_lost:
+    - if: {value_at_least: {value: 1, min: 1}}   # the first time you lose VP each turn
+      once_per_turn: true
+      then: [{do: heal_self, amount: 2}]

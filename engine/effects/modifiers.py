@@ -122,3 +122,59 @@ def next_develop_discount(ctx: EffectContext, p: dict[str, Any]) -> None:
     """Your next development this turn costs 1 less for each prepare you triggered this turn."""
     ctx.player.turn_modifiers.append({"kind": "next_develop_discount_per_prepare"})
     ctx.emit("log.next_develop_discount", seat=ctx.seat)
+
+
+@effect("adjust_next_roll", required=("amount",))
+def adjust_next_roll(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """310: "you can change your next invoke's result this turn by up to +2/-2" (dice classes)."""
+    ctx.player.turn_modifiers.append({"kind": "adjust_next_roll", "amount": resolve_value(ctx, p["amount"])})
+    ctx.emit("log.next_roll_adjustable", seat=ctx.seat, amount=resolve_value(ctx, p["amount"]))
+
+
+@effect("invoke")
+def invoke_effect(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """Invoke now (e.g. 307 "[invoke], then depending on the result …"); later `{invoke: N}` on the card reuse it."""
+    from engine.invoke import invoke
+
+    invoke(ctx)
+
+
+@effect("invoke_series", required=("times",), optional=("mode", "may_stop", "bust_on", "bust_amount", "max"))
+def invoke_series(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """Invoke several times and gain inf: `mode: sum` (values combined) or `diff` (difference of the first two).
+    `may_stop`: after each invoke you may stop (333). `bust_on`: a die result that ends it and gives `bust_amount` inf
+    instead. `max` caps the inf."""
+    from engine.invoke import invoke
+    from engine.prompts import Prompt
+
+    times = resolve_value(ctx, p["times"])
+    values: list[int] = []
+    bust = False
+    for n in range(times):
+        if n and p.get("may_stop"):
+            more = ctx.ask(
+                Prompt(
+                    kind="choose_option",
+                    key="prompt.invoke_again",
+                    params={"total": sum(values), "done": n, "times": times, "labels": "ui.prompt.invoke_again"},
+                    options=(0, 1),
+                    cancellable=False,
+                )
+            )
+            if more != 0:
+                break
+        ctx.invoke_value = None  # every invoke here is a new one
+        values.append(invoke(ctx))
+        if p.get("bust_on") is not None and ctx.invoke_result == p["bust_on"]:
+            bust = True
+            break
+    if bust:
+        amount = int(p.get("bust_amount", 0))
+    elif p.get("mode", "sum") == "diff":
+        amount = abs(values[0] - values[1]) if len(values) >= 2 else 0
+    else:
+        amount = sum(values)
+    if p.get("max") is not None:
+        amount = min(amount, int(p["max"]))
+    ctx.player.inf += amount
+    ctx.emit("log.gain_inf", seat=ctx.seat, amount=amount)

@@ -1,0 +1,12 @@
+# Highroller market card 335 (legacy card number: 206).
+id: HRL-P335
+number: 335
+type: spell
+cost: 5
+elements: [wind]
+class: highroller
+source: private
+effects:
+  - if: {value_at_least: {value: {count: {played: {other: true}}}, min: 5}}
+    then: [{do: prepare, times: 4}]
+    else: [{do: prepare, times: 2}]

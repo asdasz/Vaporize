@@ -36,12 +36,16 @@ UNIT_MODIFIERS = {
     "ally_attack_bonus",  # 043: your other units get +N attack while this unit is on the board
     "attack_equals_hp",  # 143: its attack is its current HP
     "attack_equals_resource",  # 245: its attack is its owner's class resource (heat)
+    "attack_equals_last_roll",  # 336: {minus}: attack = your last invoke result - minus
+    "absorb_invoke_vp_loss",  # 312: may die instead of you losing VP to an invoke
+    "max_plays_per_turn",  # 338: its owner can't play more than N cards in a turn
     "damage_reduction_at_resource",  # 239: {max, amount}: takes less damage while its owner's resource is in range
 }
 CLASS_MODIFIERS = {
     "spell_invoke_bonus", "element_swap_once_per_turn",
     "unit_health_bonus",  # Monarch: your units enter play with +N HP
     "any_tier_attack_once_per_turn",  # Monarch: once per turn a unit may attack without tier restrictions
+    "hand_size_bonus",  # Highroller: {min_kept, size}: keep min_kept+ cards at your end of turn -> draw up to size
     "first_develop_discount",  # Robot: your first development each turn costs `amount` less
     "resource_price_modifier",  # Robot: card prices change with your heat (`bands`: [{min, max, amount}])
 }
@@ -223,6 +227,10 @@ def parse_class(raw: Any, where: str) -> tuple[ClassDef | None, list[str]]:
     invoke_mode = (raw.get("invoke") or {}).get("mode")
     if invoke_mode not in INVOKE_MODES:
         errors.append(f"{where}: invoke.mode must be one of {INVOKE_MODES}")
+    if invoke_mode == "dice":
+        chart = (raw.get("invoke") or {}).get("chart")
+        if not isinstance(chart, list) or len(chart) != 6 or any(not isinstance(v, int) for v in chart):
+            errors.append(f"{where}: invoke.chart must list the value of each die face 1-6")
     if invoke_mode == "resource_chart":
         chart = (raw.get("invoke") or {}).get("chart")
         if not isinstance(chart, list) or not chart or any(not isinstance(v, int) for v in chart):

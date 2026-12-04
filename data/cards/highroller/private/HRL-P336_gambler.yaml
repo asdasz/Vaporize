@@ -1,0 +1,13 @@
+# Highroller market card 336 (legacy card number: 207).
+id: HRL-P336
+number: 336
+type: unit
+cost: 7
+elements: [lightning]
+class: highroller
+source: private
+attack: 0                  # printed "X": your last invoke result - 1
+health: {mul: [{invoke: 0}, 2]}
+min_health: 1
+modifiers:
+  - attack_equals_last_roll: {minus: 1}

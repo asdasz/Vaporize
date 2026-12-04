@@ -1,0 +1,12 @@
+# Highroller starter card 307 (legacy card number: 196).
+id: HRL-S307
+number: 307
+type: influence
+cost: 0
+elements: [lightning]
+class: highroller
+source: starter
+effects:
+  - {do: invoke}
+  - if: {value_at_least: {value: {count: {last_roll: {}}}, min: 4}}   # result 4-6: gain 2 inf
+    then: [{do: gain_inf, amount: 2}]

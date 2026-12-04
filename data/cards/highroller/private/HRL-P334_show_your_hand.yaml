@@ -1,0 +1,10 @@
+# Highroller market card 334 (legacy card number: 205).
+id: HRL-P334
+number: 334
+type: influence
+cost: 5
+elements: [shadow]
+class: highroller
+source: private
+effects:
+  - {do: reveal_card_for_inf}   # half its printed cost, rounded up

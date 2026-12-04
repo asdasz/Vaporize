@@ -1,0 +1,10 @@
+# Highroller market card 332 (legacy card number: 203).
+id: HRL-P332
+number: 332
+type: influence
+cost: 6
+elements: [all]
+class: highroller
+source: private
+effects:
+  - {do: gain_inf, amount: {sum: [2, {count: {elements_at_least_twice: {other: true}}}]}}   # +1 per element on 2+ other cards played

@@ -49,6 +49,14 @@ export function renderBoard(root, view, store, handlers) {
   };
   animateBoard(root, before, view);
 
+  // Split damage: right-click a unit on the board to take 1 damage back from it.
+  root.oncontextmenu = (event) => {
+    const el = event.target.closest('[data-action="target"]');
+    if (!el || store.view?.pending?.prompt?.kind !== "split_damage") return;
+    event.preventDefault();
+    handlers.splitAdjust(el.dataset.uid, -1);
+  };
+
   root.onclick = (event) => {
     const el = event.target.closest("[data-action]");
     if (!el && store.attacker) handlers.selectAttacker(null);  // click elsewhere: drop the attacker selection
@@ -102,9 +110,9 @@ export function renderBoard(root, view, store, handlers) {
     else if (action === "refresh") handlers.refresh(el.dataset.market);
     else if (action === "select-attacker") handlers.selectAttacker(el.dataset.uid);
     else if (action === "attack-target") handlers.attack(el.dataset.uid);
-    else if (action === "split") handlers.splitAdjust(el.dataset.uid, Number(el.dataset.delta));
     else if (action === "confirm-number") handlers.confirmNumber();
     else if (action === "confirm-split") handlers.confirmSplit();
+    else if (action === "reset-split") handlers.resetSplit();
     else if (action === "choose-card") handlers.respond(el.dataset.uid);
     else if (action === "skip-choice") handlers.respond(null);
     else if (action === "cancel-choice") handlers.cancelChoice();

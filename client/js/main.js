@@ -461,6 +461,7 @@ const handlers = {
     if (!prompt) return;
     if (prompt.kind === "choose_unit") handlers.respond(uid);
     else if (prompt.kind === "split_damage") handlers.splitAdjust(uid, 1);
+    else if (prompt.kind === "choose_cards") handlers.toggleCard(uid); // "N units" choices: click to pick / unpick
   },
   draftNumber: (value, root) => {
     if (!store.draft) return;
@@ -480,6 +481,11 @@ const handlers = {
     if (delta > 0 && assigned >= prompt.total) return;
     split[uid] = Math.max(0, (split[uid] || 0) + delta);
     if (!split[uid]) delete split[uid];
+    draw();
+  },
+  resetSplit: () => {
+    if (!store.draft) return;
+    store.draft.split = {};
     draw();
   },
   confirmSplit: () => store.draft && handlers.respond({ ...store.draft.split }),

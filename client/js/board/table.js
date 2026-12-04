@@ -18,14 +18,19 @@ export const relativeSeat = (view, seat) => (seat - view.you + view.players.leng
 // Units that the pending prompt lets us pick, and split damage assigned so far.
 function targetInfo(view, store) {
   const prompt = myPrompt(view);
-  const targets = new Set(prompt && ["choose_unit", "split_damage"].includes(prompt.kind) ? prompt.options : []);
+  // Units are always picked on the board: single targets, split damage and "N units" choices (e.g. stun 2 units).
+  const unitChoice = prompt && prompt.kind === "choose_cards" && prompt.options.some((o) => o.unit);
+  const targets = new Set(
+    prompt && ["choose_unit", "split_damage"].includes(prompt.kind) ? prompt.options : unitChoice ? prompt.options.map((o) => o.uid) : [],
+  );
+  const picked = new Set(unitChoice && store.draft ? store.draft.cards || [] : []);
   const split = (prompt && prompt.kind === "split_damage" && store.draft && store.draft.split) || {};
   const attacks = prompt ? {} : view.legal.attacks || {};
   const attacker = store.attacker && attacks[store.attacker] ? store.attacker : null;
   const resource = view.players[view.you].resource.key;
   const withResource = (obj) => Object.fromEntries(Object.entries(obj || {}).map(([uid, v]) => [uid, { ...v, resource }]));
   return {
-    targets, split, develop: view.legal.develop || {}, attacks, attacker, attackTargets: new Set(attacker ? attacks[attacker] : []),
+    targets, picked, split, develop: view.legal.develop || {}, attacks, attacker, attackTargets: new Set(attacker ? attacks[attacker] : []),
     developResource: withResource(view.legal.develop_resource), bank: withResource(view.legal.bank),
   };
 }
@@ -38,7 +43,7 @@ function unitHtml(card, info) {
     developResource: info.developResource[card.uid] || null,
     bank: info.bank[card.uid] || null,
     canAttack: Boolean(info.attacks[card.uid]),
-    selected: info.attacker === card.uid,
+    selected: info.attacker === card.uid || info.picked.has(card.uid),
     attackTarget: info.attackTargets.has(card.uid),
   });
 }

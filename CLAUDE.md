@@ -585,6 +585,7 @@ Elements are shown as **icons**, never as colours, so they don't clash with play
 - **Double-clicking** a playable hand card plays it (same as dragging it up).
 - **Hand order:** by default influence cards, then spells, then units (by card number). After you drag cards around your order is kept, and newly drawn cards are added on the right in the default order.
 - Prompts (targets, order of simultaneous effects, split damage) appear as an inline panel above the hand, not a blocking modal.
+- Units are always picked **on the board**, never from a list: valid targets are red-tinted (`targetInfo` in `table.js`). `choose_unit`: click one. `split_damage`: click adds 1 damage, right-click takes 1 back ("−N" badges on the units), then Confirm (Reset clears). `choose_cards` with unit options (e.g. stun N units, swap 2 units): click to pick / unpick (picked = selected outline), then Confirm.
 
 ## Conventions
 

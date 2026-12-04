@@ -2,15 +2,7 @@
 import { t } from "../i18n.js";
 import { icon } from "../icons.js";
 import { handCard } from "./card.js";
-import { cardName, esc, findUnit, playerName, resourceName, seatColor } from "./util.js";
-
-function unitButton(view, uid, extra = "", action = "target") {
-  const found = findUnit(view, uid);
-  if (!found) return "";
-  const { unit, tier } = found;
-  return `<button class="unit-pick" style="border-color:${seatColor(unit.owner)}" data-action="${action}" data-uid="${uid}">
-      ${esc(cardName(unit.id))} · T${tier} · ${esc(playerName(view, unit.owner))} · ${icon("health")}${unit.hp}${extra}</button>`;
-}
+import { cardName, esc, playerName, resourceName } from "./util.js";
 
 // Label next to the slider: invoke ("Spend 3 gold → value 3"), free invoke (134) or "pay N times" (142).
 export function numberLabel(prompt, value) {
@@ -55,32 +47,22 @@ function numberBody(view, prompt, draft) {
     <div class="prompt-row"><button class="primary" data-action="confirm-number">${icon("check")}${t("ui.prompt.confirm")}</button></div>`;
 }
 
-function chooseUnitBody(view, prompt) {
-  return `
-    <div class="muted">${t("ui.prompt.click_unit")}</div>
-    <div class="prompt-row wrap">${prompt.options.map((uid) => unitButton(view, uid)).join("")}</div>`;
+// Units are picked on the board (red-tinted targets), not from a list.
+function chooseUnitBody() {
+  return `<div class="muted">${t("ui.prompt.click_unit")}</div>`;
 }
 
 function splitBody(view, prompt, draft) {
+  // Click a unit on the board to give it 1 more damage, right-click to take 1 back; the board shows "−N" badges.
   const split = draft.split || {};
   const assigned = Object.values(split).reduce((a, b) => a + b, 0);
-  const rows = prompt.options
-    .map((uid) => {
-      const n = split[uid] || 0;
-      return `<div class="split-row">
-          <button data-action="split" data-uid="${uid}" data-delta="-1" ${n ? "" : "disabled"}>−</button>
-          <b>${n}</b>
-          <button data-action="split" data-uid="${uid}" data-delta="1" ${assigned < prompt.total ? "" : "disabled"}>+</button>
-          ${unitButton(view, uid)}
-        </div>`;
-    })
-    .join("");
   const ready = assigned === prompt.total;
   return `
+    <div class="muted">${t("ui.prompt.click_split")}</div>
     <div class="prompt-row"><b>${t("ui.prompt.assigned", { assigned, total: prompt.total })}</b>
-      ${prompt.same_tier ? `<span class="chip info">${t("ui.prompt.same_tier")}</span>` : ""}</div>
-    <div class="split-list">${rows}</div>
-    <div class="prompt-row"><button class="primary" data-action="confirm-split" ${ready ? "" : "disabled"}>${icon("check")}${t("ui.prompt.confirm")}</button></div>`;
+      ${prompt.same_tier ? `<span class="chip info">${t("ui.prompt.same_tier")}</span>` : ""}
+      <button data-action="reset-split" ${assigned ? "" : "disabled"}>${t("ui.prompt.reset_order")}</button>
+      <button class="primary" data-action="confirm-split" ${ready ? "" : "disabled"}>${icon("check")}${t("ui.prompt.confirm")}</button></div>`;
 }
 
 function chooseCardBody(prompt) {
@@ -89,16 +71,15 @@ function chooseCardBody(prompt) {
 
 function chooseCardsBody(view, prompt, draft) {
   const picked = new Set(draft.cards || []);
-  const tiles = prompt.options
-    .map((card) =>
-      card.unit // a unit on the board (e.g. "stun N units", "swap 2 units")
-        ? `<span class="pick-unit ${picked.has(card.uid) ? "picked" : ""}">${unitButton(view, card.uid, "", "toggle-card")}</span>`
-        : `<div class="pick-tile ${picked.has(card.uid) ? "picked" : ""}" data-action="toggle-card" data-uid="${card.uid}">${handCard(card, { still: true })}</div>`,
-    )
-    .join("");
   const ok = picked.size >= prompt.min && picked.size <= prompt.max;
+  const units = prompt.options.some((card) => card.unit); // e.g. "stun N units", "swap 2 units": picked on the board
+  const tiles = units
+    ? `<div class="muted">${t("ui.prompt.click_units", { max: prompt.max })}</div>`
+    : `<div class="prompt-row wrap">${prompt.options
+        .map((card) => `<div class="pick-tile ${picked.has(card.uid) ? "picked" : ""}" data-action="toggle-card" data-uid="${card.uid}">${handCard(card, { still: true })}</div>`)
+        .join("")}</div>`;
   return `
-    <div class="prompt-row wrap">${tiles}</div>
+    ${tiles}
     <div class="prompt-row"><span class="label">${t("ui.prompt.selected", { count: picked.size })}</span>
       <button class="primary" data-action="confirm-cards" ${ok ? "" : "disabled"}>${icon("check")}${t("ui.prompt.confirm")}</button></div>`;
 }

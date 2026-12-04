@@ -140,7 +140,7 @@
     "bonus": "(+{bonus} spell bonus)",
     "assigned": "Assigned {assigned} / {total}",
     "same_tier": "All on one tier",
-    "click_unit": "Click a highlighted unit on the board, or pick one here:",
+    "click_unit": "Click a highlighted unit on the board.",
     "max_hp": "max {max_hp} HP",
     "skip_damage": "Deal no damage",
     "skip_heal": "Give no HP",
@@ -180,7 +180,9 @@
       "Stop"
     ],
     "lose_vp": "Lose the VP",
-    "dice_result": "Result {result}"
+    "dice_result": "Result {result}",
+    "click_split": "Click a highlighted unit on the board to give it 1 damage; right-click to take 1 back.",
+    "click_units": "Click up to {max} highlighted unit(s) on the board, then confirm."
   },
   "remove": {
     "title": "Remove a card from the game · {cost} inf",

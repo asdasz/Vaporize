@@ -12,6 +12,7 @@ import { privateMarkets, sharedMarket } from "./markets.js";
 import { seatsOn } from "./seats.js";
 import { layoutTable, tableHtml } from "./table.js";
 import { topbar } from "./topbar.js";
+import { toggleTheme } from "../theme.js";
 import { vpTrack } from "./vptrack.js";
 
 let lastGame = null;
@@ -119,6 +120,7 @@ export function renderBoard(root, view, store, handlers) {
     else if (action === "cancel-turn") handlers.cancelTurn();
     else if (action === "market") handlers.showMarket(Number(el.dataset.seat) === view.you ? "self" : Number(el.dataset.seat));
     else if (action === "new-game") handlers.newGame();
+    else if (action === "toggle-theme") toggleTheme();
   };
   bindHandDrag(root, handlers);
   root.ondblclick = (event) => {

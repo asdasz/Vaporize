@@ -549,6 +549,8 @@ The approved layout is the **seated table** ("table v2" sketch). Keep it unless 
 - Units the viewer can develop right now get a green outline and a green "↑ T{n} · {cost}" button. Clicking it develops the unit.
 - Tapped units are slightly rotated and dimmed.
 
+**Light / dark mode** (`client/js/theme.js`). In a game the switch is a button in the top bar ("Dark mode" / "Light mode", next to New game); on the start screen and in the lobby it's a round button bottom right (`#theme-toggle` in `index.html`, hidden once the board is shown). It switches `data-theme` on `<html>`; the choice is kept in `localStorage` (`vaporize.theme`), default = the system setting. Colours come from the CSS variables in `base.css` (`:root` and `:root[data-theme="dark"]`); never hard-code a light colour in `board.css`, add a variable instead. The printed-board parts (class board, strip, mat) keep their own cream-on-class-colour palette in both modes.
+
 **Colour semantics** (keep these exclusive):
 
 | Meaning | Colour |

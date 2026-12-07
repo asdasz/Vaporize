@@ -1,6 +1,8 @@
 {
   "app": {
-    "title": "Vaporize"
+    "title": "Vaporize",
+    "dark_mode": "Dark mode",
+    "light_mode": "Light mode"
   },
   "setup": {
     "heading": "Start a local test game",

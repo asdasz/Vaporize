@@ -22,10 +22,53 @@
   --seat-2: #7f77dd;
   --seat-3: #1d9e75;
 
+  /* board surfaces that used to be fixed colours */
+  --ring-1: #e6ebe2;
+  --ring-2: #edf0ea;
+  --ring-3: #f3f4f0;
+  --slot-bg: rgba(255, 255, 255, 0.35);
+  --prompt-bg: #f2f7fd;
+  --accent-bg: #e6f0fb;
+  color-scheme: light;
+
   --radius: 8px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
+
+/* Dark mode (toggle bottom right; default follows the system). The printed-board parts (class board, strip, mat)
+   keep their own cream-on-colour palette. */
+:root[data-theme="dark"] {
+  --bg: #17181b;
+  --surface: #23252a;
+  --surface-2: #2d3036;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.26);
+  --text: #ecebe6;
+  --text-2: #b6b4ad;
+  --text-3: #85837d;
+  --success: #9fd36a;
+  --success-fill: #6aa82c;
+  --success-bg: #24331a;
+  --danger: #f08a8a;
+  --danger-bg: #3a2222;
+  --accent: #5da2e6;
+  --gold: #e7b35a;
+  --gold-bg: #3a2f1c;
+  --ring-1: #1f2622;
+  --ring-2: #232a26;
+  --ring-3: #282e2a;
+  --slot-bg: rgba(255, 255, 255, 0.04);
+  --prompt-bg: #1d2a38;
+  --accent-bg: #1d2a38;
+  color-scheme: dark;
+}
+
+/* Start screen / lobby: a round switch bottom right. In a game the switch sits in the top bar instead. */
+.theme-toggle { position: fixed; right: 14px; bottom: 14px; z-index: 60; display: inline-flex; align-items: center; gap: 6px;
+  border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+#app:has(.layout) ~ .theme-toggle { display: none; }
+.theme-btn { display: inline-flex; align-items: center; gap: 6px; }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 var(--font); }

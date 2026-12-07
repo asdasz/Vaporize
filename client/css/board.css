@@ -29,9 +29,9 @@
 .table-row { display: flex; gap: 8px; align-items: stretch; }
 .table { position: relative; flex: 1; min-width: 560px; height: clamp(480px, 66vh, 660px); }
 .ring { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; border: 1.5px dashed var(--border-strong); }
-.ring.t1 { background: #e6ebe2; border-style: solid; }
-.ring.t2 { background: #edf0ea; }
-.ring.t3 { background: #f3f4f0; }
+.ring.t1 { background: var(--ring-1); border-style: solid; }
+.ring.t2 { background: var(--ring-2); }
+.ring.t3 { background: var(--ring-3); }
 .ring.t4 { background: var(--gold-bg); border: 1.5px solid rgba(133, 79, 11, 0.35); }
 .ring-label { position: absolute; transform: translate(-50%, -50%); font-size: 11px; color: var(--text-3); white-space: nowrap; pointer-events: none; }
 .ring-label[data-label="4"] { color: var(--gold); font-weight: 600; }
@@ -48,7 +48,7 @@
 .unit .statuses { position: absolute; top: -8px; right: -6px; display: flex; gap: 2px; }
 .unit .statuses span { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; padding: 0 4px; font-size: 10px; display: inline-flex; align-items: center; gap: 1px; }
 .unit.tapped { transform: rotate(-7deg); opacity: 0.7; }
-.slot { width: 100%; height: 100%; border: 1px dashed var(--border-strong); border-radius: 7px; background: rgba(255, 255, 255, 0.35); }
+.slot { width: 100%; height: 100%; border: 1px dashed var(--border-strong); border-radius: 7px; background: var(--slot-bg); }
 
 /* Seats: plate outside the table + deck | played this turn | discard */
 .seats-top { display: flex; gap: 10px; justify-content: center; }
@@ -167,11 +167,11 @@
 
 /* Drop zone shown above the hand while dragging a card: release there to play it. */
 .panel { position: relative; }
-.play-zone { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 50; border: 3px dashed var(--success-fill); border-radius: 0 0 14px 14px; background: rgba(234, 243, 222, 0.55); color: var(--success); font-weight: 600; font-size: 22px; align-items: center; justify-content: center; pointer-events: none; }
+.play-zone { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 50; border: 3px dashed var(--success-fill); border-radius: 0 0 14px 14px; background: color-mix(in srgb, var(--success-bg) 55%, transparent); color: var(--success); font-weight: 600; font-size: 22px; align-items: center; justify-content: center; pointer-events: none; }
 .play-zone.visible { display: flex; }
 .play-zone.armed { background: rgba(99, 153, 34, 0.35); color: var(--success); }
-.play-zone.blocked { border-color: var(--border-strong); background: rgba(235, 233, 227, 0.55); color: var(--text-3); }
-.play-zone.blocked.armed { background: rgba(252, 235, 235, 0.7); color: var(--danger); border-color: var(--danger); }
+.play-zone.blocked { border-color: var(--border-strong); background: color-mix(in srgb, var(--surface-2) 55%, transparent); color: var(--text-3); }
+.play-zone.blocked.armed { background: color-mix(in srgb, var(--danger-bg) 70%, transparent); color: var(--danger); border-color: var(--danger); }
 
 /* Hand card */
 .hcard { width: 124px; height: 172px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface); padding: 6px 7px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; position: relative; }
@@ -207,7 +207,7 @@
 .seat-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 
 /* Pending-choice panel and targets */
-.prompt { border: 2px solid var(--accent); border-radius: 10px; background: #f2f7fd; padding: 8px 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+.prompt { border: 2px solid var(--accent); border-radius: 10px; background: var(--prompt-bg); padding: 8px 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
 .prompt.waiting { border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); }
 .prompt-head { display: flex; justify-content: space-between; align-items: center; }
 .prompt-actions { display: flex; gap: 6px; }
@@ -299,7 +299,7 @@ button.danger { border: 2px solid var(--danger); background: var(--danger); colo
 
 /* Board-unit picks, card ordering, EOT panel, locked cards */
 .pick-tile { position: relative; }
-.pick-tile.ordered .hcard { outline-color: var(--accent); background: #f2f7fd; }
+.pick-tile.ordered .hcard { outline-color: var(--accent); background: var(--prompt-bg); }
 .order-badge { position: absolute; top: -8px; left: -8px; z-index: 2; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 12px; }
 .prompt.eot { border-color: var(--gold); background: var(--gold-bg); }
 .eot-row { display: flex; align-items: center; gap: 8px; font-weight: 600; }
@@ -343,7 +343,7 @@ button.stored-badge:hover { background: var(--gold); color: #fff; }
 .seat-row.empty { border-style: dashed; color: var(--text-3); background: transparent; }
 .seat-row.you { border: 2px solid var(--accent); }
 .seat-row .badge { font-size: 11px; padding: 0 6px; border-radius: 8px; background: var(--gold-bg); color: var(--gold); font-weight: 600; }
-.seat-row .badge.you { background: #e6f0fb; color: var(--accent); }
+.seat-row .badge.you { background: var(--accent-bg); color: var(--accent); }
 .seat-class { margin-left: auto; }
 .lobby-footer { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 10px; text-align: center; }
 .lobby-room > button.link { display: block; margin: 0 auto; }
@@ -351,7 +351,7 @@ button.stored-badge:hover { background: var(--gold); color: #fff; }
 /* Animations (animate.js) */
 .spotlight { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; pointer-events: none; background: rgba(20, 20, 18, 0.18); }
 .spotlight .hcard { box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35); transform-origin: center; }
-.float-num { position: absolute; left: 50%; top: -4px; z-index: 5; font-weight: 800; font-size: 20px; pointer-events: none; text-shadow: 0 1px 0 #fff, 0 0 6px #fff; }
+.float-num { position: absolute; left: 50%; top: -4px; z-index: 5; font-weight: 800; font-size: 20px; pointer-events: none; text-shadow: 0 1px 0 var(--surface), 0 0 6px var(--surface); }
 .float-num.damage { color: var(--danger); }
 .float-num.heal { color: var(--success); }
 .place.hit .unit { background: var(--danger-bg); box-shadow: 0 0 0 3px var(--danger); transition: background 0.3s; }
@@ -378,7 +378,7 @@ button.stored-badge:hover { background: var(--gold); color: #fff; }
 .hcard.zoomed .ic { width: 20px; height: 20px; }
 [data-card], [data-mcard], [data-played], .place[data-uid] { -webkit-touch-callout: none; user-select: none; }
 .hcard .text, .mcard .mtext { position: relative; }
-.clipped::after { content: "…"; position: absolute; right: 0; bottom: 0; padding-left: 18px; font-weight: 800; color: var(--text); background: linear-gradient(to right, rgba(255, 255, 255, 0), var(--surface) 55%); }
+.clipped::after { content: "…"; position: absolute; right: 0; bottom: 0; padding-left: 18px; font-weight: 800; color: var(--text); background: linear-gradient(to right, transparent, var(--surface) 55%); }
 button.pile.removed { cursor: pointer; font: inherit; font-size: 10px; padding: 0; width: 100%; }
 button.pile.removed:hover { background: var(--surface); }
 

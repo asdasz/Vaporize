@@ -164,7 +164,7 @@ def _can_move_self(state: GameState, seat: int, p: dict[str, Any]) -> bool:
 
 @effect("move_self_to_tier", required=("tier",), optional=("if_free",), can_apply=_can_move_self)
 def move_self_to_tier(ctx: EffectContext, p: dict[str, Any]) -> None:
-    """Move the unit with this ability straight to `tier` (needs a free spot), e.g. 799."""
+    """Move the unit with this ability straight to `tier` (needs a free spot), e.g. 806."""
     from engine.development import unit_tier
 
     unit = ctx.source

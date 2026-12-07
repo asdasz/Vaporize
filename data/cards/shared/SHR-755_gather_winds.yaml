@@ -1,0 +1,11 @@
+# Shared market card 755 (legacy card number: 105).
+id: SHR-755
+number: 755
+type: spell
+cost: 4
+elements: [wind]
+class: shared
+source: shared
+effects:
+  - {do: prepare, times: 2}
+  - {do: reveal_for, element: wind, count: 2, then: [{do: prepare}]}

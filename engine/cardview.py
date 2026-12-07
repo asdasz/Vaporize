@@ -33,7 +33,7 @@ def card_view(card: CardInstance, catalog: Catalog, state: GameState | None = No
         view.update(
             attack=(unit_attack(state, catalog, card) if state is not None else card.attack_value)
             if card.fixed_attack is not None
-            else ("X" if any(m.get(k) for m in cdef.modifiers for k in ("attack_equals_hp", "attack_equals_resource", "attack_equals_last_roll")) else cdef.attack),
+            else ("X" if any(m.get(k) for m in cdef.modifiers for k in ("attack_equals_hp", "attack_equals_resource", "attack_equals_invoke", "attack_equals_last_roll")) else cdef.attack),
             health=card.fixed_health if card.fixed_health is not None else cdef.health,
             hp=card.current_hp if card.current_hp is not None else cdef.health,
             status=dict(card.status),

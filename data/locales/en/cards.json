@@ -53,7 +53,7 @@
   },
   "MAG-P032": {
     "name": "MAG 032 · Influence",
-    "text": "Gain [**invoke**] inf. The next spell you play this turn gets +1 invoke value, or +2 instead if it's a fire spell (element changes don't count)."
+    "text": "Gain [**invoke**] inf. The next spell you play this turn gets +1 invoke value, or +3 instead if it's a fire spell (element changes don't count)."
   },
   "MAG-P033": {
     "name": "MAG 033 · Influence",
@@ -90,11 +90,11 @@
   },
   "MAG-P039": {
     "name": "MAG 039 · Spell",
-    "text": "Gain 1 VP, draw 1 card and deal 1 damage."
+    "text": "Gain 1 VP, 1 inf, draw 1 card and deal 1 damage."
   },
   "MAG-P040": {
     "name": "MAG 040 · Spell",
-    "text": "Deal [**invoke**] damage, +1 for each other fire card played this turn, to all units on a chosen tier."
+    "text": "Deal [**invoke**] damage, +1 for each other card with a non-primary element played this turn, to all units on a chosen tier."
   },
   "MAG-P041": {
     "name": "MAG 041 · Spell",
@@ -102,11 +102,11 @@
   },
   "MAG-P042": {
     "name": "MAG 042 · Spell",
-    "text": "Each of your units gains [**invoke**] − 1 attack this turn. Gain 1 VP for each enemy unit killed by your units until the end of this turn."
+    "text": "Each of your units gains [**invoke**] attack this turn. Gain 1 VP for each enemy unit killed by your units until the end of this turn."
   },
   "MAG-P043": {
     "name": "MAG 043 · Unit",
-    "text": "Your other units gain +2 attack."
+    "text": "**When played**: your other units with any of your primary elements gain +2 attack this turn."
   },
   "MAG-P044": {
     "name": "MAG 044 · Unit",
@@ -115,474 +115,6 @@
   "MAG-P045": {
     "name": "MAG 045 · Unit",
     "text": "Add +1 to your spells' invoke values."
-  },
-  "SHR-701": {
-    "name": "SHR 701 · Influence",
-    "text": "Gain 2 inf."
-  },
-  "SHR-702": {
-    "name": "SHR 702 · Influence",
-    "text": "Gain 2 inf."
-  },
-  "SHR-703": {
-    "name": "SHR 703 · Influence",
-    "text": "Gain 2 inf."
-  },
-  "SHR-704": {
-    "name": "SHR 704 · Influence",
-    "text": "Gain 2 inf."
-  },
-  "SHR-705": {
-    "name": "SHR 705 · Influence",
-    "text": "Gain 2 inf."
-  },
-  "SHR-706": {
-    "name": "SHR 706 · Influence",
-    "text": "Gain 2 inf."
-  },
-  "SHR-707": {
-    "name": "SHR 707 · Influence",
-    "text": "Gain 2 inf."
-  },
-  "SHR-708": {
-    "name": "SHR 708 · Influence",
-    "text": "Gain 2 inf."
-  },
-  "SHR-709": {
-    "name": "SHR 709 · Influence",
-    "text": "Gain 2 inf."
-  },
-  "SHR-710": {
-    "name": "SHR 710 · Influence",
-    "text": "Gain 2 inf."
-  },
-  "SHR-711": {
-    "name": "SHR 711 · Influence",
-    "text": "Gain 2 inf."
-  },
-  "SHR-712": {
-    "name": "SHR 712 · Influence",
-    "text": "Gain 2 inf."
-  },
-  "SHR-713": {
-    "name": "SHR 713 · Influence",
-    "text": "Gain 2 inf. If you played at least 4 cards with your primary elements this turn, gain 3 instead."
-  },
-  "SHR-714": {
-    "name": "SHR 714 · Influence",
-    "text": "Gain 2 inf and give any unit 1 HP."
-  },
-  "SHR-715": {
-    "name": "SHR 715 · Influence",
-    "text": "Gain 2 inf. If you played at least 2 other lightning cards this turn, you may put one of them on the bottom of your deck."
-  },
-  "SHR-716": {
-    "name": "SHR 716 · Influence",
-    "text": "Deal 1 damage to your unit to gain 3 inf."
-  },
-  "SHR-717": {
-    "name": "SHR 717 · Influence",
-    "text": "**Prepare**, then gain [**invoke**] inf (max. 4)."
-  },
-  "SHR-718": {
-    "name": "SHR 718 · Influence",
-    "text": "Gain 1 inf, +1 for each of your units on tiers 2 or higher (max. 4)."
-  },
-  "SHR-719": {
-    "name": "SHR 719 · Influence",
-    "text": "**Prepare**, then gain 1 inf for each prepare triggered this turn (max. 5)."
-  },
-  "SHR-720": {
-    "name": "SHR 720 · Influence",
-    "text": "Gain [**invoke**] inf (max. 4). You may discard 1 card from your hand to gain 2 more inf."
-  },
-  "SHR-721": {
-    "name": "SHR 721 · Influence",
-    "text": "Gain 2 inf and **shield** one of your units."
-  },
-  "SHR-722": {
-    "name": "SHR 722 · Influence",
-    "text": "Gain 1 inf and **prepare** once for each tier where you have a unit (max. 3)."
-  },
-  "SHR-723": {
-    "name": "SHR 723 · Influence",
-    "text": "Deal 3 damage to your unit and gain 5 inf. If there are at least 4 lightning cards in your discard pile, don't deal the damage."
-  },
-  "SHR-724": {
-    "name": "SHR 724 · Influence",
-    "text": "Gain 2 inf. You may **degrade** one of your units to gain the inf used for its development."
-  },
-  "SHR-725": {
-    "name": "SHR 725 · Influence",
-    "text": "Gain 3 inf. Then deal 1 damage to a chosen unit. If this kills it, gain 1 more inf."
-  },
-  "SHR-726": {
-    "name": "SHR 726 · Influence",
-    "text": "Gain 4 inf. You can buy this card by losing 3 VP instead of paying its normal cost."
-  },
-  "SHR-727": {
-    "name": "SHR 727 · Influence",
-    "text": "Gain 3 inf, +1 for each enemy unit killed this turn (max. 5 total)."
-  },
-  "SHR-728": {
-    "name": "SHR 728 · Influence",
-    "text": "Gain 3 inf. **Scout** 4 and discard any number of them."
-  },
-  "SHR-729": {
-    "name": "SHR 729 · Influence",
-    "text": "Gain 1 inf and **develop** a unit for free."
-  },
-  "SHR-730": {
-    "name": "SHR 730 · Influence",
-    "text": "Gain 3 inf and **prepare**. If you played at least 4 other fire or water cards this turn, gain 4 inf and **prepare** ×2 instead."
-  },
-  "SHR-731": {
-    "name": "SHR 731 · Influence",
-    "text": "Gain 5 inf. **End of turn**: if this card is in your hand, you may discard it to gain 1 VP, even if it's one of the 2 cards you must keep."
-  },
-  "SHR-732": {
-    "name": "SHR 732 · Influence",
-    "text": "Gain 2 inf. If you played 2 other lightning cards this turn, draw a card."
-  },
-  "SHR-733": {
-    "name": "SHR 733 · Influence",
-    "text": "Gain 3 inf and **prepare** once."
-  },
-  "SHR-734": {
-    "name": "SHR 734 · Influence",
-    "text": "Gain 3 inf, and discard 1 chosen card from the shared market."
-  },
-  "SHR-735": {
-    "name": "SHR 735 · Influence",
-    "text": "Gain 3 inf. Give 1 HP to all your units and **shield** 1 of them."
-  },
-  "SHR-736": {
-    "name": "SHR 736 · Influence",
-    "text": "Gain 1 inf and discard 1 chosen influence card from every other player's hand. If you played 2 other shadow cards this turn, discard 1 more."
-  },
-  "SHR-737": {
-    "name": "SHR 737 · Influence",
-    "text": "Gain 3 inf. **Refresh** up to 3 cards in your market."
-  },
-  "SHR-738": {
-    "name": "SHR 738 · Influence",
-    "text": "Gain 3 inf. **Freeze** a single chosen unit."
-  },
-  "SHR-739": {
-    "name": "SHR 739 · Influence",
-    "text": "Gain 2 inf, and draw [**invoke**] cards (max. 2)."
-  },
-  "SHR-740": {
-    "name": "SHR 740 · Influence",
-    "text": "Gain 1 inf and draw a card. If you have at least 4 other wind cards in your discard pile, gain 3 inf and draw a card instead."
-  },
-  "SHR-741": {
-    "name": "SHR 741 · Influence",
-    "text": "Play another influence card from your discard pile, or gain 2 inf.",
-    "options": [
-      "Play an influence card from your discard pile",
-      "Gain 2 inf"
-    ]
-  },
-  "SHR-742": {
-    "name": "SHR 742 · Influence",
-    "text": "Gain 3 inf. If you played 2 other lightning cards, you may **stun** all your units to gain 1 more. If you played 2 other shadow cards, you may **refresh** 1 card in every market.",
-    "stun": [
-      "Stun all your units for +1 inf",
-      "Don't"
-    ],
-    "refresh": [
-      "Refresh 1 card in every market",
-      "Don't"
-    ]
-  },
-  "SHR-743": {
-    "name": "SHR 743 · Influence",
-    "text": "**Develop** 2 times for free."
-  },
-  "SHR-744": {
-    "name": "SHR 744 · Spell",
-    "text": "Deal [**invoke**] damage to a single unit of each other player on tiers 1–3. If you played 2 other fire cards this turn, deal 2 more damage."
-  },
-  "SHR-745": {
-    "name": "SHR 745 · Spell",
-    "text": "**Prepare**, then **scout** 3: put any number of those cards on your discard pile."
-  },
-  "SHR-746": {
-    "name": "SHR 746 · Spell",
-    "text": "Swap 2 units on your board and give them 1 HP. If you played 2 other shadow cards this turn, do it for the other players as well, dealing 1 damage instead."
-  },
-  "SHR-747": {
-    "name": "SHR 747 · Spell",
-    "text": "**Shield** an ally unit. If you played at least 3 other water cards this turn, also give it 2 HP."
-  },
-  "SHR-748": {
-    "name": "SHR 748 · Spell",
-    "text": "**Prepare** ×2. You may reveal 2 wind cards from your hand (they can't be played this turn) to **prepare** again."
-  },
-  "SHR-749": {
-    "name": "SHR 749 · Spell",
-    "text": "**Scout** 5: draw 1 of them, then discard the rest or put them back in any order."
-  },
-  "SHR-750": {
-    "name": "SHR 750 · Spell",
-    "text": "**Prepare** ×2 and deal 2 damage."
-  },
-  "SHR-751": {
-    "name": "SHR 751 · Spell",
-    "text": "Target ally unit gets +1 attack and can attack an extra time this turn."
-  },
-  "SHR-752": {
-    "name": "SHR 752 · Spell",
-    "text": "**Stun** all enemy units on a chosen tier and deal 1 damage to them (your units aren't affected)."
-  },
-  "SHR-753": {
-    "name": "SHR 753 · Spell",
-    "text": "Shuffle [**invoke**] other cards from your discard pile into your deck (max. 4)."
-  },
-  "SHR-754": {
-    "name": "SHR 754 · Spell",
-    "text": "All your units gain an extra attack this turn."
-  },
-  "SHR-755": {
-    "name": "SHR 755 · Spell",
-    "text": "**Prepare**, then deal [**invoke**] + 1 damage and [**invoke**] − 1 damage to 2 different units on tiers where you have a unit (one invoke for both)."
-  },
-  "SHR-756": {
-    "name": "SHR 756 · Spell",
-    "text": "Gain 1 VP and **stun** [**invoke**] enemy units."
-  },
-  "SHR-757": {
-    "name": "SHR 757 · Spell",
-    "text": "**Prepare** ×2. Your next development this turn costs 1 less for each prepare this turn."
-  },
-  "SHR-758": {
-    "name": "SHR 758 · Spell",
-    "text": "Draw 1 card. While this card is in your discard pile, gain 1 VP whenever you kill a unit."
-  },
-  "SHR-759": {
-    "name": "SHR 759 · Spell",
-    "text": "Deal [**invoke**] damage to all units on a chosen tier. If you played at least 2 wind cards this turn, don't damage your own units."
-  },
-  "SHR-760": {
-    "name": "SHR 760 · Spell",
-    "text": "**Degrade** a unit once for each enemy (players − 1 times). Draw a card."
-  },
-  "SHR-761": {
-    "name": "SHR 761 · Spell",
-    "text": "Any unit gains [**invoke**] + 1 attack this turn. If its attack kills a unit, gain 1 VP."
-  },
-  "SHR-762": {
-    "name": "SHR 762 · Spell",
-    "text": "Return target enemy unit to its owner's hand and discard a different random card from their hand."
-  },
-  "SHR-763": {
-    "name": "SHR 763 · Spell",
-    "text": "Kill a single unit of each other player with a cost of 5 or less (7 or less if you played at least 2 other shadow cards this turn)."
-  },
-  "SHR-764": {
-    "name": "SHR 764 · Spell",
-    "text": "Draw 3 cards. All other players draw 1 card."
-  },
-  "SHR-765": {
-    "name": "SHR 765 · Spell",
-    "text": "**Shield** [**invoke**] units (max. 2). Also gain 1 VP if you played 3 other water cards this turn."
-  },
-  "SHR-766": {
-    "name": "SHR 766 · Spell",
-    "text": "Gain 1 VP for each tier your units occupy. If there are at least 4 water cards in your discard pile, gain 1 inf as well."
-  },
-  "SHR-767": {
-    "name": "SHR 767 · Spell",
-    "text": "Deal 2 damage [**invoke**] times (max. 5)."
-  },
-  "SHR-768": {
-    "name": "SHR 768 · Spell",
-    "text": "Gain [**invoke**] VP (max. 3)."
-  },
-  "SHR-769": {
-    "name": "SHR 769 · Spell",
-    "text": "Resolve the effect of any influence or spell card in the shared market with cost less than 9, then discard that card from the market."
-  },
-  "SHR-770": {
-    "name": "SHR 770 · Spell",
-    "text": "Deal [**invoke**] damage to all units in the game. You may pay 3 inf so your units aren't harmed.",
-    "spare": [
-      "Pay 3 inf: your units aren't harmed",
-      "Harm all units"
-    ]
-  },
-  "SHR-771": {
-    "name": "SHR 771 · Spell",
-    "text": "Deal [**invoke**] × 2 damage **split** among all units. With 2 other fire cards played: gain 1 VP if this spell killed at least 1 unit. With 2 other lightning cards played: **stun** all units harmed this way."
-  },
-  "SHR-772": {
-    "name": "SHR 772 · Spell",
-    "text": "Kill all units on a chosen tier."
-  },
-  "SHR-773": {
-    "name": "SHR 773 · Unit",
-    "text": "**When played**: you may kill another of your units and give its HP to this unit. If you do, gain VP equal to the killed unit's tier − 1."
-  },
-  "SHR-774": {
-    "name": "SHR 774 · Unit",
-    "text": "**When played**: if there are at least 10 cards in your discard pile, **degrade** any unit."
-  },
-  "SHR-775": {
-    "name": "SHR 775 · Unit",
-    "text": "**Start of turn**: **Prepare**."
-  },
-  "SHR-776": {
-    "name": "SHR 776 · Unit",
-    "text": ""
-  },
-  "SHR-777": {
-    "name": "SHR 777 · Unit",
-    "text": "**When played**: **Prepare**."
-  },
-  "SHR-778": {
-    "name": "SHR 778 · Unit",
-    "text": "Deal 2 damage to every unit that attacks this unit."
-  },
-  "SHR-779": {
-    "name": "SHR 779 · Unit",
-    "text": "**When played**: **prepare** ×2 before setting its HP."
-  },
-  "SHR-780": {
-    "name": "SHR 780 · Unit",
-    "text": ""
-  },
-  "SHR-781": {
-    "name": "SHR 781 · Unit",
-    "text": "**When played**: if you played at least 2 other wind cards this turn, it gains +2 attack and may attack any tier this turn."
-  },
-  "SHR-782": {
-    "name": "SHR 782 · Unit",
-    "text": "**End of turn**: if you played at least 2 other fire cards this turn, deal [**invoke**] damage to any unit."
-  },
-  "SHR-783": {
-    "name": "SHR 783 · Unit",
-    "text": ""
-  },
-  "SHR-784": {
-    "name": "SHR 784 · Unit",
-    "text": "Can attack an extra time each turn."
-  },
-  "SHR-785": {
-    "name": "SHR 785 · Unit",
-    "text": "**Start of turn**: gain 1 inf."
-  },
-  "SHR-786": {
-    "name": "SHR 786 · Unit",
-    "text": "This unit takes at most 2 damage from a single source."
-  },
-  "SHR-787": {
-    "name": "SHR 787 · Unit",
-    "text": "**When developed**: deal 2 damage to all other units on the tier it enters (4 if you have at least 4 other fire cards in your discard pile)."
-  },
-  "SHR-788": {
-    "name": "SHR 788 · Unit",
-    "text": "Targets attacked by this unit are **stunned**. Attacks twice."
-  },
-  "SHR-789": {
-    "name": "SHR 789 · Unit",
-    "text": "Each time you use **invoke**, **prepare** first."
-  },
-  "SHR-790": {
-    "name": "SHR 790 · Unit",
-    "text": ""
-  },
-  "SHR-791": {
-    "name": "SHR 791 · Unit",
-    "text": "Whenever this unit takes damage and survives, gain 1 VP."
-  },
-  "SHR-792": {
-    "name": "SHR 792 · Unit",
-    "text": "**End of turn**: gain 1 VP, or 2 if this unit is on tier 4."
-  },
-  "SHR-793": {
-    "name": "SHR 793 · Unit",
-    "text": "When it would die, if you have at least 2 shadow cards in your discard pile, it survives with 1 HP and you shuffle 1 of those cards into your deck."
-  },
-  "SHR-794": {
-    "name": "SHR 794 · Unit",
-    "text": "**When played**: gains 1 HP for each 5 VP you have."
-  },
-  "SHR-795": {
-    "name": "SHR 795 · Unit",
-    "text": "Whenever this unit dies, it's shuffled back into your deck instead of going to your discard pile."
-  },
-  "SHR-796": {
-    "name": "SHR 796 · Unit",
-    "text": "Your development costs are decreased by 1."
-  },
-  "SHR-797": {
-    "name": "SHR 797 · Unit",
-    "text": "While this unit is in play, all your units take 1 less damage from every source."
-  },
-  "SHR-798": {
-    "name": "SHR 798 · Unit",
-    "text": "While this unit is in play, enemy units take 1 damage when they attack your units."
-  },
-  "SHR-799": {
-    "name": "SHR 799 · Unit",
-    "text": "**When played**: you may pay 3 inf to put it on tier 3. You don't pay if your discard pile contains at least 3 wind and 3 lightning cards.",
-    "tier3": [
-      "Put it on tier 3 (free)",
-      "Leave it on tier 1"
-    ],
-    "tier3_paid": [
-      "Pay 3 inf: put it on tier 3",
-      "Leave it on tier 1"
-    ]
-  },
-  "SHR-801": {
-    "name": "SHR 801 · Unit",
-    "text": "Enemy units can't target any of your other units if they can target this one instead."
-  },
-  "SHR-802": {
-    "name": "SHR 802 · Unit",
-    "text": "**When played**: gains 2 HP for each element that appears at least twice on your other cards played this turn."
-  },
-  "SHR-803": {
-    "name": "SHR 803 · Unit",
-    "text": "**On attack**: deal damage to all other units on that tier, yours included. If you have at least 4 water cards in your discard pile, **freeze** them."
-  },
-  "SHR-804": {
-    "name": "SHR 804 · Influence",
-    "text": "Each other influence card you play this turn gives you 1 extra inf."
-  },
-  "SHR-805": {
-    "name": "SHR 805 · Spell",
-    "text": "Gain 2 VP and deal 2 damage to any unit."
-  },
-  "SHR-806": {
-    "name": "SHR 806 · Unit",
-    "text": "**When developed**: **Prepare**."
-  },
-  "SHR-807": {
-    "name": "SHR 807 · Spell",
-    "text": "Deal 1 damage to any enemy unit for each fire card in your discard pile. Give 1 HP to any ally unit for each 2 wind cards in your discard pile."
-  },
-  "SHR-808": {
-    "name": "SHR 808 · Influence",
-    "text": "Gain 3 inf, or 4 if you removed a card from your deck this turn."
-  },
-  "SHR-809": {
-    "name": "SHR 809 · Unit",
-    "text": "**Freeze** the units this unit attacks."
-  },
-  "SHR-810": {
-    "name": "SHR 810 · Spell",
-    "text": "All other players lose 2 VP."
-  },
-  "SHR-811": {
-    "name": "SHR 811 · Spell",
-    "text": "Choose one: gain 3 inf; or gain 1 VP.",
-    "options": [
-      "Gain 3 inf",
-      "Gain 1 VP"
-    ]
   },
   "MON-S101": {
     "name": "MON 101 · Influence",
@@ -654,7 +186,7 @@
   },
   "MON-P136": {
     "name": "MON 136 · Influence",
-    "text": "Gain 4 inf. If you played 2 other wind cards, gain 2 more. If you played 2 other water cards, **prepare** ×2."
+    "text": "Gain 4 inf. If you played 2 other wind cards, gain 3 more. If you played 2 other water cards, **prepare** ×2."
   },
   "MON-P137": {
     "name": "MON 137 · Unit",
@@ -686,7 +218,7 @@
   },
   "MON-P144": {
     "name": "MON 144 · Unit",
-    "text": "Whenever you pay tax, gain 1 VP for each tax paid."
+    "text": "Whenever you pay tax, gain 1 VP for every 2 gold paid as tax."
   },
   "MON-P145": {
     "name": "MON 145 · Unit",
@@ -762,11 +294,11 @@
   },
   "ROB-P236": {
     "name": "ROB 236 · Spell",
-    "text": "Give all your units 2 HP and +2 attack this turn."
+    "text": "Give all your units 1 HP and +1 attack this turn. Repeat it for your units with any of your primary elements."
   },
   "ROB-P237": {
     "name": "ROB 237 · Spell",
-    "text": "Deal 1 damage to all units on a single tier, then lose 1 heat. You may repeat this up to 3 more times while your heat is above 0."
+    "text": "Deal 2 damage to all units on a single tier, then lose 1 heat. You may repeat this up to 3 more times while your heat is above 0."
   },
   "ROB-P238": {
     "name": "ROB 238 · Spell",
@@ -786,15 +318,15 @@
   },
   "ROB-P242": {
     "name": "ROB 242 · Unit",
-    "text": "**When played**: loses 1 HP for each heat you have."
+    "text": "Whenever you buy a card with any of your non-primary elements, this unit gains 1 HP."
   },
   "ROB-P243": {
     "name": "ROB 243 · Unit",
-    "text": "**When played**, choose one: gain 4 HP; gain 3 attack; or move it to tier 2. If you control at least 2 units with your non-primary elements, choose once more.",
+    "text": "**When played**, choose one: gain 3 HP; gain 3 attack this turn; or gain 3 heat. If you control another unit with any of your non-primary elements, choose 2 different options instead.",
     "options": [
-      "Gain 4 HP",
-      "Gain 3 attack",
-      "Move it to tier 2"
+      "Gain 3 HP",
+      "Gain 3 attack this turn",
+      "Gain 3 heat"
     ]
   },
   "ROB-P244": {
@@ -803,7 +335,7 @@
   },
   "ROB-P245": {
     "name": "ROB 245 · Unit",
-    "text": "This unit's attack is equal to your heat. Whenever you reach 7 heat, kill this unit and deal 7 damage **split** among the units on its tier. Gain 1 VP for each unit killed this way."
+    "text": "This unit's attack is equal to your current invoke value. Whenever you reach 7 heat, kill this unit and deal 7 damage **split** among the units on its tier. Gain 1 VP for each unit killed this way."
   },
   "HRL-S301": {
     "name": "HRL 301 · Influence",
@@ -883,7 +415,7 @@
   },
   "HRL-P337": {
     "name": "HRL 337 · Spell",
-    "text": "**Prepare** for each wind card played this turn (max. 3). Deal [**invoke**] damage to a chosen unit for each lightning card played this turn (max. 3)."
+    "text": "**Prepare** for each wind card played this turn (max. 3). Deal [**invoke**] + 1 damage to a chosen unit for each lightning card played this turn (max. 3)."
   },
   "HRL-P338": {
     "name": "HRL 338 · Unit",
@@ -895,7 +427,7 @@
   },
   "HRL-P340": {
     "name": "HRL 340 · Spell",
-    "text": "Look at your whole deck and draw 3 cards with any of your non-primary elements, then shuffle your deck."
+    "text": "Draw up to 3 cards with any of your non-primary elements from your discard pile (not cards played this turn)."
   },
   "HRL-P341": {
     "name": "HRL 341 · Influence",
@@ -903,7 +435,7 @@
   },
   "HRL-P342": {
     "name": "HRL 342 · Unit",
-    "text": "**End of turn**: if you have a card in hand with a printed cost of 8 or more, reveal it and gain 1 VP."
+    "text": "**End of turn**: if you have a card in hand with a printed cost of 8 or more, you may reveal it to gain 1 VP."
   },
   "HRL-P343": {
     "name": "HRL 343 · Spell",
@@ -916,5 +448,505 @@
   "HRL-P345": {
     "name": "HRL 345 · Unit",
     "text": "The first time you lose VP each turn, this unit gains 2 HP."
+  },
+  "SHR-700": {
+    "name": "SHR 700 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-701": {
+    "name": "SHR 701 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-702": {
+    "name": "SHR 702 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-703": {
+    "name": "SHR 703 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-704": {
+    "name": "SHR 704 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-705": {
+    "name": "SHR 705 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-706": {
+    "name": "SHR 706 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-707": {
+    "name": "SHR 707 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-708": {
+    "name": "SHR 708 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-709": {
+    "name": "SHR 709 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-710": {
+    "name": "SHR 710 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-711": {
+    "name": "SHR 711 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-712": {
+    "name": "SHR 712 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-713": {
+    "name": "SHR 713 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-714": {
+    "name": "SHR 714 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-715": {
+    "name": "SHR 715 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-716": {
+    "name": "SHR 716 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-717": {
+    "name": "SHR 717 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-718": {
+    "name": "SHR 718 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-719": {
+    "name": "SHR 719 · Influence",
+    "text": "Gain 2 inf."
+  },
+  "SHR-720": {
+    "name": "SHR 720 · Influence",
+    "text": "Gain 2 inf. If you played at least 4 cards with your primary elements this turn, gain 3 instead."
+  },
+  "SHR-721": {
+    "name": "SHR 721 · Influence",
+    "text": "Gain 2 inf and give any unit 1 HP."
+  },
+  "SHR-722": {
+    "name": "SHR 722 · Influence",
+    "text": "Gain 2 inf. If you played at least 2 other lightning cards this turn, you may put one of them on the bottom of your deck."
+  },
+  "SHR-723": {
+    "name": "SHR 723 · Influence",
+    "text": "Deal 1 damage to your unit to gain 3 inf."
+  },
+  "SHR-724": {
+    "name": "SHR 724 · Influence",
+    "text": "**Prepare**, then gain [**invoke**] inf (max. 4)."
+  },
+  "SHR-725": {
+    "name": "SHR 725 · Influence",
+    "text": "Gain 1 inf, +1 for each of your units on tiers 2 or higher (max. 4)."
+  },
+  "SHR-726": {
+    "name": "SHR 726 · Influence",
+    "text": "**Prepare**, then gain 1 inf for each prepare triggered this turn (max. 5)."
+  },
+  "SHR-727": {
+    "name": "SHR 727 · Influence",
+    "text": "Gain [**invoke**] inf (max. 4). You may discard 1 card from your hand to gain 2 more inf."
+  },
+  "SHR-728": {
+    "name": "SHR 728 · Influence",
+    "text": "Gain 2 inf and **shield** one of your units."
+  },
+  "SHR-729": {
+    "name": "SHR 729 · Influence",
+    "text": "Gain 1 inf and **prepare** once for each tier where you have a unit (max. 3)."
+  },
+  "SHR-730": {
+    "name": "SHR 730 · Influence",
+    "text": "Deal 3 damage to your unit and gain 5 inf. If there are at least 4 lightning cards in your discard pile, don't deal the damage."
+  },
+  "SHR-731": {
+    "name": "SHR 731 · Influence",
+    "text": "Gain 2 inf. You may **degrade** one of your units to gain the inf used for its development."
+  },
+  "SHR-732": {
+    "name": "SHR 732 · Influence",
+    "text": "Gain 3 inf. Then deal 1 damage to a chosen unit. If this kills it, gain 1 more inf."
+  },
+  "SHR-733": {
+    "name": "SHR 733 · Influence",
+    "text": "Gain 4 inf. You can buy this card by losing 3 VP instead of paying its normal cost."
+  },
+  "SHR-734": {
+    "name": "SHR 734 · Influence",
+    "text": "Gain 3 inf, +1 for each enemy unit killed this turn (max. 5 total)."
+  },
+  "SHR-735": {
+    "name": "SHR 735 · Influence",
+    "text": "Gain 3 inf. **Scout** 4 and discard any number of them."
+  },
+  "SHR-736": {
+    "name": "SHR 736 · Influence",
+    "text": "Gain 1 inf and **develop** a unit for free."
+  },
+  "SHR-737": {
+    "name": "SHR 737 · Influence",
+    "text": "Gain 3 inf and **prepare**. If you played at least 4 other fire or water cards this turn, gain 4 inf and **prepare** ×2 instead."
+  },
+  "SHR-738": {
+    "name": "SHR 738 · Influence",
+    "text": "Gain 5 inf. **End of turn**: if this card is in your hand, you may discard it to gain 1 VP, even if it's one of the 2 cards you must keep."
+  },
+  "SHR-739": {
+    "name": "SHR 739 · Influence",
+    "text": "Gain 2 inf. If you played 2 other lightning cards this turn, draw a card."
+  },
+  "SHR-740": {
+    "name": "SHR 740 · Influence",
+    "text": "Gain 3 inf and **prepare** once."
+  },
+  "SHR-741": {
+    "name": "SHR 741 · Influence",
+    "text": "Gain 3 inf, and discard 1 chosen card from the shared market."
+  },
+  "SHR-742": {
+    "name": "SHR 742 · Influence",
+    "text": "Gain 3 inf. Give 1 HP to all your units and **shield** 1 of them."
+  },
+  "SHR-743": {
+    "name": "SHR 743 · Influence",
+    "text": "Gain 1 inf and discard 1 chosen influence card from every other player's hand. If you played 2 other shadow cards this turn, discard 1 more."
+  },
+  "SHR-744": {
+    "name": "SHR 744 · Influence",
+    "text": "Gain 3 inf. **Refresh** up to 3 cards in your market."
+  },
+  "SHR-745": {
+    "name": "SHR 745 · Influence",
+    "text": "Gain 3 inf. **Freeze** a single chosen unit."
+  },
+  "SHR-746": {
+    "name": "SHR 746 · Influence",
+    "text": "Gain 2 inf, and draw [**invoke**] cards (max. 2)."
+  },
+  "SHR-747": {
+    "name": "SHR 747 · Influence",
+    "text": "Gain 1 inf and draw a card. If you have at least 4 other wind cards in your discard pile, gain 3 inf and draw a card instead."
+  },
+  "SHR-748": {
+    "name": "SHR 748 · Influence",
+    "text": "Play another influence card from your discard pile, or gain 2 inf.",
+    "options": [
+      "Play an influence card from your discard pile",
+      "Gain 2 inf"
+    ]
+  },
+  "SHR-749": {
+    "name": "SHR 749 · Influence",
+    "text": "Gain 3 inf. If you played 2 other lightning cards, you may **stun** all your units to gain 1 more. If you played 2 other shadow cards, you may **refresh** 1 card in every market.",
+    "stun": [
+      "Stun all your units for +1 inf",
+      "Don't"
+    ],
+    "refresh": [
+      "Refresh 1 card in every market",
+      "Don't"
+    ]
+  },
+  "SHR-750": {
+    "name": "SHR 750 · Influence",
+    "text": "**Develop** 2 times for free."
+  },
+  "SHR-751": {
+    "name": "SHR 751 · Spell",
+    "text": "Deal [**invoke**] damage to a single unit of each other player on tiers 1–3. If you played 2 other fire cards this turn, deal 2 more damage."
+  },
+  "SHR-752": {
+    "name": "SHR 752 · Spell",
+    "text": "**Prepare**, then **scout** 3: put any number of those cards on your discard pile."
+  },
+  "SHR-753": {
+    "name": "SHR 753 · Spell",
+    "text": "Swap 2 units on your board and give them 1 HP. If you played 2 other shadow cards this turn, do it for the other players as well, dealing 1 damage instead."
+  },
+  "SHR-754": {
+    "name": "SHR 754 · Spell",
+    "text": "**Shield** an ally unit. If you played at least 3 other water cards this turn, also give it 2 HP."
+  },
+  "SHR-755": {
+    "name": "SHR 755 · Spell",
+    "text": "**Prepare** ×2. You may reveal 2 wind cards from your hand (they can't be played this turn) to **prepare** again."
+  },
+  "SHR-756": {
+    "name": "SHR 756 · Spell",
+    "text": "**Scout** 4: draw 1 of them, then discard the rest or leave them in your deck."
+  },
+  "SHR-757": {
+    "name": "SHR 757 · Spell",
+    "text": "**Prepare** ×2 and deal 2 damage."
+  },
+  "SHR-758": {
+    "name": "SHR 758 · Spell",
+    "text": "Target ally unit gets +1 attack and can attack an extra time this turn."
+  },
+  "SHR-759": {
+    "name": "SHR 759 · Spell",
+    "text": "**Stun** all enemy units on a chosen tier and deal 1 damage to them (your units aren't affected)."
+  },
+  "SHR-760": {
+    "name": "SHR 760 · Spell",
+    "text": "Shuffle [**invoke**] other cards from your discard pile into your deck (max. 4)."
+  },
+  "SHR-761": {
+    "name": "SHR 761 · Spell",
+    "text": "All your units gain an extra attack this turn."
+  },
+  "SHR-762": {
+    "name": "SHR 762 · Spell",
+    "text": "**Prepare**, then deal [**invoke**] + 1 damage and [**invoke**] − 1 damage to 2 different units on tiers where you have a unit (one invoke for both)."
+  },
+  "SHR-763": {
+    "name": "SHR 763 · Spell",
+    "text": "Gain 1 VP and **stun** [**invoke**] enemy units."
+  },
+  "SHR-764": {
+    "name": "SHR 764 · Spell",
+    "text": "**Prepare** ×2. Your next development this turn costs 1 less for each prepare this turn."
+  },
+  "SHR-765": {
+    "name": "SHR 765 · Spell",
+    "text": "Draw 1 card. While this card is in your discard pile, gain 1 VP whenever you kill a unit."
+  },
+  "SHR-766": {
+    "name": "SHR 766 · Spell",
+    "text": "Deal [**invoke**] damage to all units on a chosen tier. If you played at least 2 wind cards this turn, don't damage your own units."
+  },
+  "SHR-767": {
+    "name": "SHR 767 · Spell",
+    "text": "**Degrade** a unit once for each enemy (players − 1 times). Draw a card."
+  },
+  "SHR-768": {
+    "name": "SHR 768 · Spell",
+    "text": "Any unit gains [**invoke**] + 1 attack this turn. If its attack kills a unit, gain 1 VP."
+  },
+  "SHR-769": {
+    "name": "SHR 769 · Spell",
+    "text": "Return target enemy unit to its owner's hand and discard a different random card from their hand."
+  },
+  "SHR-770": {
+    "name": "SHR 770 · Spell",
+    "text": "Kill a single unit of each other player with a cost of 5 or less (8 or less if you played at least 2 other shadow cards this turn)."
+  },
+  "SHR-771": {
+    "name": "SHR 771 · Spell",
+    "text": "Draw 3 cards. All other players draw 1 card."
+  },
+  "SHR-772": {
+    "name": "SHR 772 · Spell",
+    "text": "**Shield** [**invoke**] units (max. 2). Also gain 1 VP if you played 3 other water cards this turn."
+  },
+  "SHR-773": {
+    "name": "SHR 773 · Spell",
+    "text": "Gain 1 VP for each tier your units occupy. If there are at least 4 water cards in your discard pile, gain 1 inf as well."
+  },
+  "SHR-774": {
+    "name": "SHR 774 · Spell",
+    "text": "Deal 2 damage [**invoke**] times (max. 5)."
+  },
+  "SHR-775": {
+    "name": "SHR 775 · Spell",
+    "text": "Gain [**invoke**] VP (max. 3)."
+  },
+  "SHR-776": {
+    "name": "SHR 776 · Spell",
+    "text": "Resolve the effect of any influence or spell card in the shared market with cost less than 9, then discard that card from the market."
+  },
+  "SHR-777": {
+    "name": "SHR 777 · Spell",
+    "text": "Deal [**invoke**] damage to all units in the game. You may pay 3 inf so your units aren't harmed.",
+    "spare": [
+      "Pay 3 inf: your units aren't harmed",
+      "Harm all units"
+    ]
+  },
+  "SHR-778": {
+    "name": "SHR 778 · Spell",
+    "text": "Deal [**invoke**] × 2 damage **split** among all units. With 2 other fire cards played: gain 1 VP if this spell killed at least 1 unit. With 2 other lightning cards played: **stun** all units harmed this way."
+  },
+  "SHR-779": {
+    "name": "SHR 779 · Spell",
+    "text": "Kill all units on a chosen tier."
+  },
+  "SHR-780": {
+    "name": "SHR 780 · Unit",
+    "text": "**When played**: you may kill another of your units and give its HP to this unit. If you do, gain VP equal to the killed unit's tier − 1."
+  },
+  "SHR-781": {
+    "name": "SHR 781 · Unit",
+    "text": "**When played**: if there are at least 10 cards in your discard pile, **degrade** any unit."
+  },
+  "SHR-782": {
+    "name": "SHR 782 · Unit",
+    "text": "**Start of turn**: **Prepare**."
+  },
+  "SHR-783": {
+    "name": "SHR 783 · Unit",
+    "text": "**When played**: give another fire unit of yours 1 HP."
+  },
+  "SHR-784": {
+    "name": "SHR 784 · Unit",
+    "text": "**When played**: **Prepare**."
+  },
+  "SHR-785": {
+    "name": "SHR 785 · Unit",
+    "text": "Deal 2 damage to every unit that attacks this unit."
+  },
+  "SHR-786": {
+    "name": "SHR 786 · Unit",
+    "text": "**When played**: **prepare** ×2 before setting its HP."
+  },
+  "SHR-787": {
+    "name": "SHR 787 · Unit",
+    "text": ""
+  },
+  "SHR-788": {
+    "name": "SHR 788 · Unit",
+    "text": "**When played**: if you played at least 2 other wind cards this turn, it gains +2 attack and may attack any tier this turn."
+  },
+  "SHR-789": {
+    "name": "SHR 789 · Unit",
+    "text": "**End of turn**: if you played at least 2 other fire cards this turn, deal [**invoke**] damage to any unit."
+  },
+  "SHR-790": {
+    "name": "SHR 790 · Unit",
+    "text": "This unit deals double damage to water and wind units."
+  },
+  "SHR-791": {
+    "name": "SHR 791 · Unit",
+    "text": "Can attack an extra time each turn."
+  },
+  "SHR-792": {
+    "name": "SHR 792 · Unit",
+    "text": "**Start of turn**: gain 1 inf."
+  },
+  "SHR-793": {
+    "name": "SHR 793 · Unit",
+    "text": "This unit takes at most 2 damage from a single source."
+  },
+  "SHR-794": {
+    "name": "SHR 794 · Unit",
+    "text": "**When developed**: deal 2 damage to all other units on the tier it enters (4 if you have at least 4 other fire cards in your discard pile)."
+  },
+  "SHR-795": {
+    "name": "SHR 795 · Unit",
+    "text": "Targets attacked by this unit are **stunned**. Attacks twice."
+  },
+  "SHR-796": {
+    "name": "SHR 796 · Unit",
+    "text": "Each time you use **invoke**, **prepare** first."
+  },
+  "SHR-797": {
+    "name": "SHR 797 · Unit",
+    "text": "When you develop any unit, it gains 1 HP."
+  },
+  "SHR-798": {
+    "name": "SHR 798 · Unit",
+    "text": "Whenever this unit takes damage and survives, gain 1 VP."
+  },
+  "SHR-799": {
+    "name": "SHR 799 · Unit",
+    "text": "**End of turn**: gain 1 VP, or 2 if this unit is on tier 4."
+  },
+  "SHR-800": {
+    "name": "SHR 800 · Unit",
+    "text": "When it would die, if you have at least 2 shadow cards in your discard pile, it survives with 1 HP and you shuffle 1 of those cards into your deck."
+  },
+  "SHR-801": {
+    "name": "SHR 801 · Unit",
+    "text": "**When played**: gains 1 HP for each 5 VP you have."
+  },
+  "SHR-802": {
+    "name": "SHR 802 · Unit",
+    "text": "Whenever this unit dies, it's shuffled back into your deck instead of going to your discard pile."
+  },
+  "SHR-803": {
+    "name": "SHR 803 · Unit",
+    "text": "Your development costs are decreased by 1."
+  },
+  "SHR-804": {
+    "name": "SHR 804 · Unit",
+    "text": "While this unit is in play, all your units take 1 less damage from every source."
+  },
+  "SHR-805": {
+    "name": "SHR 805 · Unit",
+    "text": "While this unit is in play, enemy units take 1 damage when they attack your units."
+  },
+  "SHR-806": {
+    "name": "SHR 806 · Unit",
+    "text": "**When played**: you may pay 3 inf to put it on tier 3. You don't pay if your discard pile contains at least 3 wind and 3 lightning cards.",
+    "tier3": [
+      "Put it on tier 3 (free)",
+      "Leave it on tier 1"
+    ],
+    "tier3_paid": [
+      "Pay 3 inf: put it on tier 3",
+      "Leave it on tier 1"
+    ]
+  },
+  "SHR-807": {
+    "name": "SHR 807 · Unit",
+    "text": "Enemy units can't target any of your other units if they can target this one instead."
+  },
+  "SHR-808": {
+    "name": "SHR 808 · Unit",
+    "text": "**When played**: gains 2 HP for each element that appears at least twice on your other cards played this turn."
+  },
+  "SHR-809": {
+    "name": "SHR 809 · Unit",
+    "text": "**On attack**: deal damage to all other units on that tier, yours included. If you have at least 4 water cards in your discard pile, **freeze** them."
+  },
+  "SHR-810": {
+    "name": "SHR 810 · Influence",
+    "text": "Each other influence card you play this turn gives you 1 extra inf."
+  },
+  "SHR-811": {
+    "name": "SHR 811 · Spell",
+    "text": "Gain 2 VP and deal 2 damage to any unit."
+  },
+  "SHR-812": {
+    "name": "SHR 812 · Unit",
+    "text": "**When developed**: **Prepare**."
+  },
+  "SHR-813": {
+    "name": "SHR 813 · Spell",
+    "text": "Deal 1 damage to any enemy unit for each fire card in your discard pile. Give 1 HP to any ally unit for each 2 wind cards in your discard pile."
+  },
+  "SHR-814": {
+    "name": "SHR 814 · Influence",
+    "text": "Gain 3 inf, or 4 if you removed a card from your deck this turn."
+  },
+  "SHR-815": {
+    "name": "SHR 815 · Unit",
+    "text": "**Freeze** the units this unit attacks."
+  },
+  "SHR-816": {
+    "name": "SHR 816 · Spell",
+    "text": "All other players lose 2 VP."
+  },
+  "SHR-817": {
+    "name": "SHR 817 · Spell",
+    "text": "Choose one: gain 3 inf; or gain 1 VP.",
+    "options": [
+      "Gain 3 inf",
+      "Gain 1 VP"
+    ]
   }
 }

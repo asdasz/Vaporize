@@ -1,0 +1,11 @@
+# Shared market card 738 (legacy card number: 89).
+id: SHR-738
+number: 738
+type: influence
+cost: 9
+elements: [lightning]
+class: shared
+source: shared
+hand_eot: {discard_for_vp: 1}   # optional, chosen when ending the turn (ignores the 2-card minimum)
+effects:
+  - {do: gain_inf, amount: 5}

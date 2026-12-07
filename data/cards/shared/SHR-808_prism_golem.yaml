@@ -1,0 +1,12 @@
+# Shared market card 808 (legacy card number: 159).
+id: SHR-808
+number: 808
+type: unit
+cost: 7
+elements: [all]
+class: shared
+source: shared
+attack: 3
+health: 3
+effects:
+  - {do: heal_self, amount: {mul: [{count: {elements_at_least_twice: {other: true}}}, 2]}}

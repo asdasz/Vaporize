@@ -1,0 +1,11 @@
+# Basic supply card 714 (no legacy number).
+id: SHR-714
+number: 714
+type: influence
+cost: 3
+elements: [lightning]
+class: shared
+source: basic
+effects:
+  - do: gain_inf
+    amount: 2

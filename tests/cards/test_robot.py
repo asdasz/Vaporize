@@ -94,7 +94,7 @@ def test_card_prices_follow_heat(heat: int, change: int) -> None:
     printed = cat.card(state.shared_market.row.slots[2].def_id).cost
     assert price(state, cat, 0, "shared", 2) == max(0, printed + change)
     assert price(state, cat, 0, "shared", 0) == max(0, printed_at(state, 0) + 1 + change)
-    basic = cat.card(state.basic_supply.top().def_id).cost
+    basic = 3  # every basic supply card costs 3
     assert price(state, cat, 0, "basic", 0) == max(0, basic + change)
     private = state.players[0].private_market.row.slots[0]
     assert price(state, cat, 0, "private", 0) == max(0, cat.card(private.def_id).cost + change)
@@ -193,9 +193,10 @@ def test_235_damage_at_4_heat_otherwise_prepare_and_draw() -> None:
 
 def test_236_hp_and_attack_for_all_your_units() -> None:
     state, seat, uids = _setup(["ROB-P236"])
-    a, b = place_unit(state, 0, 1, hp=2), place_unit(state, 0, 2, hp=3)
+    a = place_unit(state, 0, 1, hp=2)  # MAG-S012: water, not a Robot primary element
+    b = place_unit(state, 0, 2, "SHR-795", hp=3)  # lightning: primary -> twice
     state = _play(state, seat, uids[0])
-    assert [(_unit(state, u.uid).current_hp, _unit(state, u.uid).temp_attack) for u in (a, b)] == [(4, 2), (5, 2)]
+    assert [(_unit(state, u.uid).current_hp, _unit(state, u.uid).temp_attack) for u in (a, b)] == [(3, 1), (5, 2)]
 
 
 def test_237_repeat_while_heat_lasts() -> None:
@@ -206,7 +207,7 @@ def test_237_repeat_while_heat_lasts() -> None:
     state, _ = apply_action(state, catalog(), Respond(0, 1))  # tier 1; then lose 1 heat -> 1
     assert state.pending.prompt.kind == "number" and state.pending.prompt.max == 1  # only 1 heat left
     state = _do(state, Respond(0, 1), 2)
-    assert (_unit(state, a.uid).current_hp, _unit(state, b.uid).current_hp, state.players[0].resource) == (8, 8, 0)
+    assert (_unit(state, a.uid).current_hp, _unit(state, b.uid).current_hp, state.players[0].resource) == (7, 7, 0)
 
 
 def test_238_heat_7_draw_2_and_locked() -> None:
@@ -299,7 +300,7 @@ def test_241_question_while_developing() -> None:
     """Developing 787 kills your unit on the tier it enters: the Develop action waits for 241's question."""
     state, _, _ = _setup([])
     spare = place_unit(state, 0, 1, "ROB-P241", hp=5)
-    titan = place_unit(state, 0, 1, "SHR-787", hp=4)
+    titan = place_unit(state, 0, 1, "SHR-794", hp=4)
     ally = place_unit(state, 0, 2, hp=1)
     state.players[0].inf = 2
     state, _ = apply_action(state, catalog(), Develop(0, titan.uid))
@@ -310,34 +311,35 @@ def test_241_question_while_developing() -> None:
     assert state.players[0].inf == 0
 
 
-def test_242_loses_hp_per_heat() -> None:
-    state, seat, uids = _setup(["ROB-P242", "ROB-P242", "ROB-P242"], heat=5)
-    state = _play(state, seat, uids[0])
-    state.players[0].resource = 7
-    state = _play(state, seat, uids[1])
-    state.players[0].resource = 0
-    state = _play(state, seat, uids[2])  # 0 heat: loses nothing
-    assert sorted(u.current_hp for _, u in state.units_of(0)) == [1, 3, 8]
+def test_242_gains_hp_when_you_buy_a_card_with_a_non_primary_element() -> None:
+    state, seat, _ = _setup([])
+    mine = place_unit(state, 0, 1, "ROB-P242", hp=4)
+    theirs = place_unit(state, 1, 1, "ROB-P242", hp=4)  # only its owner's buys count
+    state.players[0].inf = 10
+    state = _do(state, Buy(seat, "basic", 0))  # fire: a Robot primary element
+    assert _unit(state, mine.uid).current_hp == 4
+    state = _do(state, Buy(seat, "basic", 2))  # wind
+    assert (_unit(state, mine.uid).current_hp, _unit(state, theirs.uid).current_hp) == (5, 4)
 
 
-def test_243_choose_once_or_twice() -> None:
+def test_243_choose_one() -> None:
     state, seat, uids = _setup(["ROB-P243"])
-    state = _play(state, seat, uids[0], 1)  # +3 attack; only itself has non-primary elements
+    state = _play(state, seat, uids[0], 1)  # +3 attack this turn; it doesn't count itself
     unit = state.players[0].tiers[1].cards()[0]
-    assert (unit.fixed_attack, unit.current_hp) == (4, 2)
-    state, seat, uids = _setup(["ROB-P243"])
-    place_unit(state, 0, 1, "SHR-775")  # wind unit: non-primary for the Robot
-    state = _play(state, seat, uids[0], 2, 0)  # tier 2, then +4 HP
-    chassis = next(u for t, u in state.units_of(0) if u.def_id == "ROB-P243")
-    assert {u.uid: t for t, u in state.units_of(0)}[chassis.uid] == 2 and chassis.current_hp == 6
+    assert (unit_attack(state, catalog(), unit), unit.current_hp, state.players[0].resource) == (5, 3, 0)
 
 
-def test_243_same_option_twice() -> None:
+def test_243_two_different_options_with_another_non_primary_unit() -> None:
     state, seat, uids = _setup(["ROB-P243"])
-    place_unit(state, 0, 1, "SHR-775")
-    state = _play(state, seat, uids[0], 0, 0)
+    place_unit(state, 0, 1, "SHR-782")  # wind unit: non-primary for the Robot
+    state, _ = apply_action(state, catalog(), PlayCard(seat, uids[0]))
+    state, _ = apply_action(state, catalog(), Respond(0, 2))  # gain 3 heat
+    assert state.pending.prompt.options == (0, 1)  # the same option can't be chosen twice
+    with pytest.raises(IllegalAction):
+        apply_action(state, catalog(), Respond(0, 2))
+    state = _do(state, Respond(0, 0))  # +3 HP
     chassis = next(u for _, u in state.units_of(0) if u.def_id == "ROB-P243")
-    assert chassis.current_hp == 2 + 8
+    assert (chassis.current_hp, state.players[0].resource) == (3 + 3, 3)
 
 
 def test_244_vp_when_heat_resets() -> None:
@@ -347,11 +349,11 @@ def test_244_vp_when_heat_resets() -> None:
     assert (state.players[0].resource, state.players[0].vp) == (0, 1)
 
 
-def test_245_attack_is_heat_and_explodes_at_7() -> None:
+def test_245_attack_is_the_invoke_value_and_explodes_at_7() -> None:
     state, seat, uids = _setup(["ROB-S207"], heat=6)
     bomb = place_unit(state, 0, 2, "ROB-P245", hp=6)
-    assert unit_attack(state, catalog(), bomb) == 6
-    assert build_view(state, catalog(), 0)["players"][0]["tiers"]["2"][0]["attack"] == 6
+    assert unit_attack(state, catalog(), bomb) == 3  # invoke chart at 6 heat
+    assert build_view(state, catalog(), 0)["players"][0]["tiers"]["2"][0]["attack"] == 3
     a, b = place_unit(state, 1, 2, hp=3), place_unit(state, 1, 2, hp=5)
     mine = place_unit(state, 0, 2, hp=9)
     state, _ = apply_action(state, catalog(), PlayCard(seat, uids[0]))
@@ -374,11 +376,11 @@ def test_245_shows_x_off_the_board() -> None:
 
 
 def test_start_of_turn_prepare_asks_the_robot() -> None:
-    """The Mage ends their turn; the Robot's SHR-775 (start of turn: prepare) asks gain or lose before it begins."""
+    """The Mage ends their turn; the Robot's SHR-782 (start of turn: prepare) asks gain or lose before it begins."""
     state = make_game(classes=["mage", "robot"])
     if state.current != 0:
         state = make_game(classes=["mage", "robot"], seed=2)
-    place_unit(state, 1, 1, "SHR-775", hp=3)
+    place_unit(state, 1, 1, "SHR-782", hp=3)
     state.players[1].resource = 4
     state, _ = apply_action(state, catalog(), EndTurn(0))
     pending = state.pending

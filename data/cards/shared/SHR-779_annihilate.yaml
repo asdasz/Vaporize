@@ -1,0 +1,10 @@
+# Shared market card 779 (legacy card number: 130).
+id: SHR-779
+number: 779
+type: spell
+cost: 11
+elements: [shadow]
+class: shared
+source: shared
+effects:
+  - {do: destroy_tier}

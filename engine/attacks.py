@@ -7,7 +7,7 @@ from typing import Any
 from engine.cards import CardInstance
 from engine.cardview import attacks_allowed
 from engine.catalog import Catalog
-from engine.combat import damage_unit, find_unit, unit_attack
+from engine.combat import attack_damage, damage_unit, find_unit, unit_attack
 from engine.context import EffectContext
 from engine.errors import IllegalAction
 from engine.events import Event
@@ -110,11 +110,11 @@ def attack(
     target_mods = catalog.card(target.def_id).modifiers
     hit = [target]
     cleave = next((m["cleave"] for m in mods if "cleave" in m), None)
-    if cleave is not None:  # e.g. 803 "on attack: deal dmg to all units in a row": every unit there, yours too, except itself
+    if cleave is not None:  # e.g. 809 "on attack: deal dmg to all units in a row": every unit there, yours too, except itself
         tier = _tier_of(state, target_uid)[1]
         hit = [u for p in state.players for t, u in state.units_of(p.seat) if t == tier and u.uid != attacker.uid]
     for unit in hit:
-        damage_unit(ctx, unit.uid, unit_attack(state, catalog, attacker))
+        damage_unit(ctx, unit.uid, attack_damage(state, catalog, attacker, unit))
     statuses = [s_ for s_, key in (("stun", "stun_on_attack"), ("freeze", "freeze_on_attack")) if any(m.get(key) for m in mods)]
     if isinstance(cleave, dict) and "freeze_if" in cleave:
         cond = cleave["freeze_if"]
@@ -133,7 +133,7 @@ def attack(
         damage_unit(child, attacker_uid, thorns)
         ctx.adopt(child)
     if ctx.kills:
-        for marked_seat, vp in attacker.temp_kill_vp:  # e.g. 761: "if this attack kills any unit, gain 1 VP"
+        for marked_seat, vp in attacker.temp_kill_vp:  # e.g. 768: "if this attack kills any unit, gain 1 VP"
             state.players[marked_seat].vp += vp
             events.append(Event("log.gain_vp", {"seat": marked_seat, "amount": vp}))
         player = state.players[seat]

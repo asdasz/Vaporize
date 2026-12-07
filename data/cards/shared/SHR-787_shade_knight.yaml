@@ -1,0 +1,10 @@
+# Shared market card 787 (legacy card number: 138).
+id: SHR-787
+number: 787
+type: unit
+cost: 5
+elements: [shadow]
+class: shared
+source: shared
+attack: 3
+health: 4

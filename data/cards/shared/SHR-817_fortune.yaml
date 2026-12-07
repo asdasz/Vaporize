@@ -1,0 +1,12 @@
+# Shared market card 817 (legacy card number: 250).
+id: SHR-817
+number: 817
+type: spell
+cost: 4
+elements: [water]
+class: shared
+source: shared
+effects:
+  - choose_one:
+      - [{do: gain_inf, amount: 3}]
+      - [{do: gain_vp, amount: 1}]

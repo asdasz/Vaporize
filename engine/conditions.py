@@ -104,10 +104,20 @@ def _source_row_full(ctx: EffectContext, p: dict[str, Any]) -> bool:
 
 
 def _ally_units_with_elements(ctx: EffectContext, p: dict[str, Any]) -> bool:
-    """You control at least `min` units with a matching element (e.g. `non_primary`, 243; the unit itself counts)."""
+    """You control at least `min` units with a matching element (e.g. `non_primary`, 243). The unit with this
+    ability counts too, unless `other: true`."""
     primary = ctx.class_def.primary_elements
-    units = [u for _, u in ctx.state.units_of(ctx.seat)]
+    skip = ctx.source.uid if p.get("other") and ctx.source is not None else None
+    units = [u for _, u in ctx.state.units_of(ctx.seat) if u.uid != skip]
     return sum(1 for u in units if _matches(elements_of(u, ctx.catalog), p["filter"], primary)) >= p["min"]
+
+
+def _trigger_card_matching(ctx: EffectContext, p: dict[str, Any]) -> bool:
+    """The card that fired the trigger (e.g. the bought card for `on_buy`, 242) has a matching printed element."""
+    card_id = ctx.trigger.get("card")
+    if card_id is None:
+        return False
+    return _matches(ctx.catalog.card(card_id).elements, p["filter"], ctx.class_def.primary_elements)
 
 
 def _removed_this_turn(ctx: EffectContext, p: dict[str, Any]) -> bool:
@@ -129,7 +139,8 @@ _CONDITIONS: dict[str, tuple[ConditionFn, frozenset[str], frozenset[str]]] = {
     "ally_unit_hp_at_least": (_ally_unit_hp_at_least, frozenset({"min"}), frozenset()),
     "source_hp_at_least": (_source_hp_at_least, frozenset({"min"}), frozenset()),
     "source_row_full": (_source_row_full, frozenset(), frozenset()),
-    "ally_units_with_elements": (_ally_units_with_elements, frozenset({"filter", "min"}), frozenset()),
+    "ally_units_with_elements": (_ally_units_with_elements, frozenset({"filter", "min"}), frozenset({"other"})),
+    "trigger_card_matching": (_trigger_card_matching, frozenset({"filter"}), frozenset()),
 }
 
 

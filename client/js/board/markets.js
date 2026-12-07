@@ -42,20 +42,25 @@ export function sharedMarket(view) {
     </div>`;
 }
 
-// The basic supply: a separate pile you can always buy from, at its printed price.
+// The basic supply: 5 piles, one per element ("Gain 2 inf", printed price), always buyable. Click a pile to buy its
+// next card; pointing at it shows the card.
 function basicSupply(view, legal) {
   const b = view.basic_supply;
   if (!b) return "";
-  const card = b.card
-    ? marketCard(
-        { card: b.card, price: b.price, modifier: b.price - b.card.cost },  // non-zero e.g. for Robot heat
-        { affordable: legal.basic_buy ?? null, buy: legal.basic_buy ? { market: "basic", slot: 0 } : null, altBuy: altFor(legal, "basic", 0) },
-      )
-    : `<div class="mcard empty">${t("ui.market.basic_empty")}</div>`;
+  const buyable = new Set(legal.basic_buy || []);
+  const piles = b.piles
+    .map((p, i) => {
+      const can = buyable.has(i);
+      const attrs = can ? `data-action="buy" data-market="basic" data-slot="${i}"` : "";
+      return `<button class="basic-pile ${can ? "buyable" : ""} ${p.count ? "" : "empty"}" ${attrs} ${p.card ? `data-card="${p.card.uid}"` : ""}
+          title="${t(`ui.elements.${p.element}`)}" ${p.count ? "" : "disabled"}>
+          ${icon(p.element)}<b>${p.count}</b><span class="price ${can ? "ok" : ""}">${p.price ?? "–"}</span></button>`;
+    })
+    .join("");
   return `
     <div class="basic-supply">
       <h3>${t("ui.market.basic")} <span class="muted">· ${t("ui.market.basic_left", { count: b.count })}</span></h3>
-      <div class="basic-stack ${b.count > 1 ? "stacked" : ""}">${card}</div>
+      <div class="basic-piles">${piles}</div>
     </div>`;
 }
 

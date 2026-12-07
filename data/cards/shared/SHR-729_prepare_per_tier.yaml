@@ -1,0 +1,13 @@
+# Shared market card 729 (legacy card number: 80).
+id: SHR-729
+number: 729
+type: influence
+cost: 4
+elements: [wind]
+class: shared
+source: shared
+effects:
+  - do: gain_inf
+    amount: 1
+  - do: prepare
+    times: {min: [{count: {ally_tiers: {}}}, 3]}

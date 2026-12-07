@@ -49,7 +49,7 @@ def destroy_unit(ctx: EffectContext, unit: CardInstance) -> None:
     if not unit.is_token:
         unit.reset_runtime()
         if any(m.get("shuffle_on_death") for m in ctx.catalog.card(unit.def_id).modifiers):
-            owner.deck.put_bottom(unit)  # 795: shuffled back into its owner's deck instead
+            owner.deck.put_bottom(unit)  # 802: shuffled back into its owner's deck instead
             owner.deck.shuffle(state.rng)
             ctx.emit("log.shuffled_on_death", card=unit.def_id, owner=unit.owner)
         else:
@@ -82,8 +82,12 @@ def unit_attack(state: GameState, catalog: Catalog, unit: CardInstance) -> int:
     mods = catalog.card(unit.def_id).modifiers
     if any(m.get("attack_equals_hp") for m in mods):
         base = unit.current_hp or 0
-    elif any(m.get("attack_equals_resource") for m in mods):  # 245: "attack equal to your current heat"
+    elif any(m.get("attack_equals_resource") for m in mods):  # attack equal to its owner's class resource
         base = state.players[unit.owner].resource
+    elif any(m.get("attack_equals_invoke") for m in mods):  # 245: "equal to your current invoke value" (chart)
+        owner = state.players[unit.owner]
+        chart = catalog.cls(owner.class_id).invoke.get("chart")
+        base = int(chart[min(max(owner.resource, 0), len(chart) - 1)]) if chart else owner.resource
     elif any(m.get("attack_equals_last_roll") for m in mods):  # 336: "your last invoke result - 1"
         minus = next(int(m["attack_equals_last_roll"].get("minus", 0)) for m in mods if m.get("attack_equals_last_roll"))
         base = max(0, (state.players[unit.owner].last_roll or 0) - minus)
@@ -96,6 +100,18 @@ def unit_attack(state: GameState, catalog: Catalog, unit: CardInstance) -> int:
         for m in catalog.card(other.def_id).modifiers
     )
     return max(0, base + unit.temp_attack + aura)
+
+
+def attack_damage(state: GameState, catalog: Catalog, attacker: CardInstance, target: CardInstance) -> int:
+    """The damage an attack deals to one target: the attacker's attack, doubled against units with one of the
+    `double_damage_vs` elements (790 "double dmg to water and wind units")."""
+    from engine.elements import elements_of
+
+    amount = unit_attack(state, catalog, attacker)
+    for m in catalog.card(attacker.def_id).modifiers:
+        if "double_damage_vs" in m and set(m["double_damage_vs"]) & set(elements_of(target, catalog)):
+            return amount * 2
+    return amount
 
 
 def damage_unit(ctx: EffectContext, uid: str, amount: int) -> None:
@@ -130,7 +146,7 @@ def damage_unit(ctx: EffectContext, uid: str, amount: int) -> None:
         destroy_unit(ctx, unit)
         return
     nodes = catalog.card(unit.def_id).triggers.get("on_damage_taken", ())
-    if nodes and not unit.is_token:  # e.g. 791 "whenever this unit takes dmg and survives, gain 1 VP"
+    if nodes and not unit.is_token:  # e.g. 798 "whenever this unit takes dmg and survives, gain 1 VP"
         from engine.resolver import resolve_effects
 
         child = ctx.as_seat(unit.owner, unit)
@@ -139,7 +155,7 @@ def damage_unit(ctx: EffectContext, uid: str, amount: int) -> None:
 
 
 def _cheat_death(ctx: EffectContext, unit: CardInstance) -> bool:
-    """`cheat_death: {element, min}` (793): with enough such cards in the owner's discard pile, survive with 1 HP
+    """`cheat_death: {element, min}` (800): with enough such cards in the owner's discard pile, survive with 1 HP
     and shuffle the most recent of them into the owner's deck."""
     rule = next((m["cheat_death"] for m in ctx.catalog.card(unit.def_id).modifiers if "cheat_death" in m), None)
     if rule is None:

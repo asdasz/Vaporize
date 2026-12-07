@@ -2,10 +2,12 @@
 id: ROB-P236
 number: 236
 type: spell
-cost: 7
+cost: 6
 elements: [lightning]
 class: robot
 source: private
-effects:
-  - {do: heal_all, amount: 2, target: {side: ally}}
-  - {do: boost_attack, amount: 2}   # this turn
+effects:                   # all your units: 1 HP and +1 attack this turn; again for units with a primary element
+  - {do: heal_all, amount: 1, target: {side: ally}}
+  - {do: boost_units, all: true, attack: 1, target: {side: ally}}
+  - {do: heal_all, amount: 1, target: {side: ally, elements: primary}}
+  - {do: boost_units, all: true, attack: 1, target: {side: ally, elements: primary}}

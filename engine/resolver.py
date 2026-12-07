@@ -41,17 +41,20 @@ def resolve_effects(ctx: EffectContext, nodes: tuple[dict[str, Any], ...] | list
         if "choose_one" in node:
             options = node["choose_one"]
             card_id = ctx.source.def_id if ctx.source else None
-            index = ctx.ask(
-                Prompt(
-                    kind="choose_option",
-                    key="prompt.choose_one",
-                    # label: which option texts of the card (several per card); labels: a locale key for options
-                    # that don't belong to a card (e.g. the Robot's prepare: "classes.robot.prepare_options")
-                    params={"card": card_id, "label": node.get("label"), **({"labels": node["labels"]} if "labels" in node else {})},
-                    options=tuple(range(len(options))),
+            left = list(range(len(options)))
+            for _ in range(min(int(node.get("pick", 1)), len(options))):  # pick: N different options (243)
+                index = ctx.ask(
+                    Prompt(
+                        kind="choose_option",
+                        key="prompt.choose_one",
+                        # label: which option texts of the card (several per card); labels: a locale key for options
+                        # that don't belong to a card (e.g. the Robot's prepare: "classes.robot.prepare_options")
+                        params={"card": card_id, "label": node.get("label"), **({"labels": node["labels"]} if "labels" in node else {})},
+                        options=tuple(left),
+                    )
                 )
-            )
-            resolve_effects(ctx, options[index])
+                left.remove(index)
+                resolve_effects(ctx, options[index])
             continue
         spec = get_effect(node["do"])
         params = {k: v for k, v in node.items() if k not in COMMON_KEYS}

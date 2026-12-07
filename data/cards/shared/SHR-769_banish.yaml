@@ -1,0 +1,10 @@
+# Shared market card 769 (legacy card number: 120).
+id: SHR-769
+number: 769
+type: spell
+cost: 8
+elements: [all]
+class: shared
+source: shared
+effects:
+  - {do: bounce, target: {side: enemy}, random_discard: true}

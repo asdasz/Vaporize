@@ -26,7 +26,7 @@ from engine.invoke import invoke
 from engine.rules import ELEMENTS
 
 COUNTERS = {
-    "played": {"element", "other"},
+    "played": {"element", "other", "filter"},
     "unique_played_elements": {"other"},
     "ally_units": {"min_tier", "same_tier"},
     "ally_tiers": set(),
@@ -76,6 +76,11 @@ def _played(ctx: EffectContext, other: bool) -> list[tuple[str, ...]]:
 def _count(ctx: EffectContext, counter: str, params: dict[str, Any]) -> int:
     other = bool(params.get("other"))
     if counter == "played":  # without `element`: every card played this turn
+        if "filter" in params:  # 040: cards with a non-primary (or primary) element
+            from engine.conditions import _matches
+
+            primary = ctx.class_def.primary_elements
+            return sum(1 for els in _played(ctx, other) if _matches(els, params["filter"], primary))
         return sum(1 for els in _played(ctx, other) if "element" not in params or params["element"] in els)
     if counter == "unique_played_elements":
         return len({e for els in _played(ctx, other) for e in els})

@@ -12,7 +12,7 @@ effects:
   - if: {played_this_turn: {element: wind, min: 2, other: true}}
     then:
       - do: gain_inf
-        amount: 2
+        amount: 3
   - if: {played_this_turn: {element: water, min: 2, other: true}}
     then:
       - do: prepare

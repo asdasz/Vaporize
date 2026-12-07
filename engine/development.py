@@ -117,7 +117,7 @@ def develop_unit(
         )
     )
     nodes = catalog.card(card.def_id).triggers.get("on_develop", ())
-    if nodes:  # e.g. 787 "when developed: deal 2 dmg to all units in the tier it enters"
+    if nodes:  # e.g. 794 "when developed: deal 2 dmg to all units in the tier it enters"
         from engine.context import EffectContext
         from engine.resolver import resolve_effects
 
@@ -126,6 +126,22 @@ def develop_unit(
         else:
             child = parent.as_seat(seat, card)
             resolve_effects(child, nodes)
+            parent.adopt(child)
+    # 797 "when you develop any unit, it gains 1 HP": the owner's units with `on_ally_develop` (itself included)
+    for _, unit in state.units_of(seat):
+        ally_nodes = catalog.card(unit.def_id).triggers.get("on_ally_develop", ())
+        if not ally_nodes or unit.is_token:
+            continue
+        from engine.context import EffectContext
+        from engine.resolver import resolve_effects
+
+        if parent is None:
+            ctx = EffectContext(state, catalog, seat, unit, events)
+            ctx.trigger = {"uid": card.uid}
+            resolve_effects(ctx, ally_nodes)
+        else:
+            child = parent.as_seat(seat, unit, {"uid": card.uid})
+            resolve_effects(child, ally_nodes)
             parent.adopt(child)
 
 

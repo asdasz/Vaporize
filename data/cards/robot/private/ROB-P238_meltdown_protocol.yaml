@@ -2,7 +2,7 @@
 id: ROB-P238
 number: 238
 type: spell
-cost: 11
+cost: 10
 elements: [fire]
 class: robot
 source: private

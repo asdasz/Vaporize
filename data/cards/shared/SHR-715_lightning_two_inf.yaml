@@ -1,0 +1,11 @@
+# Basic supply card 715 (no legacy number).
+id: SHR-715
+number: 715
+type: influence
+cost: 3
+elements: [lightning]
+class: shared
+source: basic
+effects:
+  - do: gain_inf
+    amount: 2

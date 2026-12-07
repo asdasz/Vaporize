@@ -1,0 +1,12 @@
+# Shared market card 786 (legacy card number: 137).
+id: SHR-786
+number: 786
+type: unit
+cost: 5
+elements: [wind]
+class: shared
+source: shared
+attack: 1
+health: {max: [{invoke: 0}, 1]}   # invoke, min. 1
+pre_effects:
+  - {do: prepare, times: 2}       # before its HP is set

@@ -6,7 +6,7 @@ from engine.catalog import Catalog
 from engine.errors import IllegalAction
 from engine.events import Event
 from engine.cards import CardInstance
-from engine.rules import PRIVATE_MARKET_SIZE, SHARED_MARKET_SIZE, SHARED_PRICE_MODIFIERS
+from engine.rules import ELEMENTS, PRIVATE_MARKET_SIZE, SHARED_MARKET_SIZE, SHARED_PRICE_MODIFIERS
 from engine.state import GameState, MarketState
 
 MARKETS = ("shared", "private", "basic")  # basic = the basic supply pile (buy only, no refresh)
@@ -38,17 +38,25 @@ def player_price_modifier(state: GameState, catalog: Catalog, seat: int) -> int:
     )
 
 
-def basic_price(state: GameState, catalog: Catalog, seat: int | None = None) -> int | None:
-    top = state.basic_supply.top()
-    if top is None:
+def basic_pile_card(state: GameState, catalog: Catalog, pile: int) -> CardInstance | None:
+    """The basic supply is 5 piles, one per element in ELEMENTS order (pile 0 = fire, …): the next card of that pile."""
+    if not 0 <= pile < len(ELEMENTS):
+        return None
+    element = ELEMENTS[pile]
+    return next((c for c in state.basic_supply if element in catalog.card(c.def_id).elements), None)
+
+
+def basic_price(state: GameState, catalog: Catalog, seat: int | None = None, pile: int = 0) -> int | None:
+    card = basic_pile_card(state, catalog, pile)
+    if card is None:
         return None
     extra = player_price_modifier(state, catalog, seat) if seat is not None else 0
-    return max(0, catalog.card(top.def_id).cost + extra)
+    return max(0, catalog.card(card.def_id).cost + extra)
 
 
 def price(state: GameState, catalog: Catalog, seat: int, market: str, slot: int) -> int | None:
     if market == "basic":
-        return basic_price(state, catalog, seat)
+        return basic_price(state, catalog, seat, slot)
     m = get_market(state, seat, market)
     if not 0 <= slot < len(m.row) or m.row.slots[slot] is None:
         return None
@@ -80,9 +88,9 @@ def reveal(state: GameState, market: MarketState, name: str, slot: int, events: 
     events.append(Event("log.market_revealed", {"market": name, "card": card.def_id, **market_params(state, market, slot)}))
 
 
-def _card_at(state: GameState, seat: int, market: str, slot: int) -> CardInstance | None:
+def _card_at(state: GameState, seat: int, market: str, slot: int, catalog: Catalog | None = None) -> CardInstance | None:
     if market == "basic":
-        return state.basic_supply.top()
+        return basic_pile_card(state, catalog, slot) if catalog is not None else None
     m = get_market(state, seat, market)
     return m.row.slots[slot] if 0 <= slot < len(m.row) else None
 
@@ -93,7 +101,7 @@ def check_buy(state: GameState, catalog: Catalog, seat: int, market: str, slot: 
     if cost is None:
         raise IllegalAction("error.empty_slot")
     if pay == "vp":
-        card = _card_at(state, seat, market, slot)
+        card = _card_at(state, seat, market, slot, catalog)
         alt = catalog.card(card.def_id).alt_cost if card else None
         if not alt:
             raise IllegalAction("error.no_alt_cost")
@@ -144,12 +152,14 @@ def buy(
     is revealed in its place."""
     cost = check_buy(state, catalog, seat, market, slot, pay)
     player = state.players[seat]
-    if market == "basic":  # always the top card of the basic pile, printed price, nothing revealed
-        card = state.basic_supply.draw()
+    if market == "basic":  # the next card of the chosen element's pile, printed price, nothing revealed
+        found = basic_pile_card(state, catalog, slot)
+        assert found is not None
+        card = state.basic_supply.take(found.uid)
         card.owner = seat
         _pay(state, catalog, seat, card, cost, pay, market, events)
         player.discard.put_bottom(card)
-        _other_buy_triggers(state, catalog, seat, events)
+        _buy_triggers(state, catalog, seat, card, events)
         return
     m = get_market(state, seat, market)
     card = m.row.slots[slot]
@@ -159,21 +169,23 @@ def buy(
     _pay(state, catalog, seat, card, cost, pay, market, events, slot)
     player.discard.put_bottom(card)
     reveal(state, m, market, slot, events)
-    _other_buy_triggers(state, catalog, seat, events)
+    _buy_triggers(state, catalog, seat, card, events)
 
 
-def _other_buy_triggers(state: GameState, catalog: Catalog, buyer: int, events: list[Event]) -> None:
-    """Units with `on_other_buy` react whenever another player buys a card (e.g. 137 "gain 1 gold")."""
+def _buy_triggers(state: GameState, catalog: Catalog, buyer: int, card: CardInstance, events: list[Event]) -> None:
+    """Units react to a buy: `on_other_buy` when another player buys a card (e.g. 137 "gain 1 gold"), `on_buy`
+    when their owner does (242); `ctx.trigger["card"]` is the bought card's id."""
     from engine.context import EffectContext  # local imports: resolver imports the effects package
     from engine.resolver import resolve_effects
 
     for player in state.players:
-        if player.seat == buyer:
-            continue
+        trigger = "on_buy" if player.seat == buyer else "on_other_buy"
         for _, unit in state.units_of(player.seat):
-            nodes = catalog.card(unit.def_id).triggers.get("on_other_buy", ())
+            nodes = catalog.card(unit.def_id).triggers.get(trigger, ())
             if nodes and not unit.is_token:
-                resolve_effects(EffectContext(state, catalog, player.seat, unit, events), nodes)
+                ctx = EffectContext(state, catalog, player.seat, unit, events)
+                ctx.trigger = {"card": card.def_id}
+                resolve_effects(ctx, nodes)
 
 
 def refresh_cost(state: GameState, seat: int, market: str) -> int:
@@ -222,16 +234,17 @@ def slide(state: GameState, m: MarketState, name: str, events: list[Event]) -> N
 
 def legal_market(state: GameState, catalog: Catalog, seat: int) -> dict[str, object]:
     out: dict[str, object] = {}
-    basic = basic_price(state, catalog, seat)
-    out["basic_buy"] = basic is not None and basic <= spendable_inf(state, seat)
+    out["basic_buy"] = [  # piles (element index) you can afford
+        i for i in range(len(ELEMENTS)) if (c := basic_price(state, catalog, seat, i)) is not None and c <= spendable_inf(state, seat)
+    ]
     alt: list[dict[str, object]] = []
-    for name, slots in (("shared", range(SHARED_MARKET_SIZE)), ("private", range(PRIVATE_MARKET_SIZE)), ("basic", range(1))):
+    for name, slots in (("shared", range(SHARED_MARKET_SIZE)), ("private", range(PRIVATE_MARKET_SIZE)), ("basic", range(len(ELEMENTS)))):
         for i in slots:
             try:
                 check_buy(state, catalog, seat, name, i, "vp")
             except IllegalAction:
                 continue
-            card = _card_at(state, seat, name, i)
+            card = _card_at(state, seat, name, i, catalog)
             assert card is not None
             alt.append({"market": name, "slot": i, "vp": (catalog.card(card.def_id).alt_cost or {})["lose_vp"]})
     out["alt_buy"] = alt

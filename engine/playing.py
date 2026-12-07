@@ -46,7 +46,7 @@ def resolve_played_card(ctx: EffectContext, card: CardInstance) -> None:
 
     if cdef.is_unit:
         player.tiers[1].place(card)
-        resolve_effects(ctx, cdef.pre_effects)  # e.g. 779 "prepare x2 before setting its HP"
+        resolve_effects(ctx, cdef.pre_effects)  # e.g. 786 "prepare x2 before setting its HP"
         attack = resolve_value(ctx, cdef.attack if cdef.attack is not None else 0)
         health = resolve_value(ctx, cdef.health if cdef.health is not None else 1)
         # Monarch passive: "your units enter play with +1 HP"
@@ -63,7 +63,7 @@ def resolve_played_card(ctx: EffectContext, card: CardInstance) -> None:
     for _ in range(2 if twice else 1):
         resolve_effects(ctx, cdef.effects)
     bonus = sum(m["amount"] for m in player.turn_modifiers if m["kind"] == "influence_bonus" and m.get("source") != card.uid)
-    if bonus and cdef.type == "influence":  # e.g. 804 "each other influence card you play this turn gives 1 extra inf"
+    if bonus and cdef.type == "influence":  # e.g. 810 "each other influence card you play this turn gives 1 extra inf"
         player.inf += bonus
         ctx.emit("log.gain_inf", seat=seat, amount=bonus)
     if vp_per_kill and ctx.kills:

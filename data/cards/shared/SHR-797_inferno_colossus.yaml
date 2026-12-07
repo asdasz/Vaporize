@@ -1,0 +1,13 @@
+# Shared market card 797 (legacy card number: 148).
+id: SHR-797
+number: 797
+type: unit
+cost: 8
+elements: [fire]
+class: shared
+source: shared
+attack: 2
+health: {invoke: 2}
+triggers:
+  on_ally_develop:         # when you develop any unit (this one too), it gains 1 HP
+    - {do: heal_trigger_unit, amount: 1}

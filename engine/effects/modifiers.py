@@ -61,7 +61,7 @@ def boost_units(ctx: EffectContext, p: dict[str, Any]) -> None:
     from engine.prompts import Prompt
     from engine.targeting import find_targets
 
-    targets = [u for _, u in find_targets(ctx.state, ctx.seat, p["target"])]
+    targets = [u for _, u in find_targets(ctx.state, ctx.seat, p["target"], ctx)]
     if not targets:
         return
     attack = resolve_value(ctx, p.get("attack", 0))
@@ -88,7 +88,7 @@ def boost_units(ctx: EffectContext, p: dict[str, Any]) -> None:
 
 @effect("boost_self", optional=("attack", "any_tier"))
 def boost_self(ctx: EffectContext, p: dict[str, Any]) -> None:
-    """The unit playing this ability gets +attack and/or may attack any tier this turn (e.g. 781)."""
+    """The unit playing this ability gets +attack and/or may attack any tier this turn (e.g. 788)."""
     unit = ctx.source
     if unit is None:
         return

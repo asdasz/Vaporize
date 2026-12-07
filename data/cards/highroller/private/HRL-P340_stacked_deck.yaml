@@ -2,9 +2,9 @@
 id: HRL-P340
 number: 340
 type: spell
-cost: 10
+cost: 9
 elements: [water]
 class: highroller
 source: private
 effects:
-  - {do: search_deck, count: 3, filter: non_primary}   # whole deck, draw 3 with non-primary elements, shuffle
+  - {do: draw_from_discard, count: 3, filter: non_primary}   # discard pile only (not played this turn), non-primary elements

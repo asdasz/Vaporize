@@ -17,7 +17,7 @@ COMMON_KEYS = frozenset({"do", "required"})
 VALUE_PARAMS = frozenset({"amount", "count", "times", "attack"})
 # Params that must be plain non-negative integers.
 INT_PARAMS = frozenset({"tier", "max_hp", "draw", "vp_per_kill", "element_amount", "cost_override", "heal", "damage", "extra_attacks", "up_to", "max_cost", "kill_vp", "per", "cost"})
-BOOL_PARAMS = frozenset({"random_discard", "exceed_limit", "split", "up_to_limit", "refund", "discard_any", "different", "spare_allies", "per_opponent", "rest_choice", "all", "any_tier", "exclude_self", "transfer_hp", "develop_only"})
+BOOL_PARAMS = frozenset({"random_discard", "exceed_limit", "split", "up_to_limit", "refund", "discard_any", "different", "spare_allies", "per_opponent", "rest_choice", "rest_keep", "all", "any_tier", "exclude_self", "transfer_hp", "develop_only"})
 
 
 # For effects marked `required: true`: can this effect happen at all right now? (state, seat, params)
@@ -90,7 +90,7 @@ def validate_effects(nodes: Any, where: str) -> list[str]:
                 errors += validate_effects(case, f"{w}.cases[{j}]")
             continue
         if "choose_one" in node:
-            extra = node.keys() - {"choose_one", "label", "labels"}
+            extra = node.keys() - {"choose_one", "label", "labels", "pick"}
             errors += [f"{w}: unknown key {k!r} in choose_one" for k in sorted(extra)]
             options = node["choose_one"]
             if not isinstance(options, list) or len(options) < 2:

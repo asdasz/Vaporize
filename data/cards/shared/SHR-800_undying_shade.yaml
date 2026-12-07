@@ -1,0 +1,12 @@
+# Shared market card 800 (legacy card number: 151).
+id: SHR-800
+number: 800
+type: unit
+cost: 9
+elements: [shadow]
+class: shared
+source: shared
+attack: 4
+health: 4
+modifiers:
+  - cheat_death: {element: shadow, min: 2}

@@ -1,0 +1,11 @@
+# Basic supply card 700 (no legacy number).
+id: SHR-700
+number: 700
+type: influence
+cost: 3
+elements: [fire]
+class: shared
+source: basic
+effects:
+  - do: gain_inf
+    amount: 2

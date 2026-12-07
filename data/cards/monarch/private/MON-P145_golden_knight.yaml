@@ -7,7 +7,7 @@ elements: [water]
 class: monarch
 source: private
 attack: 3
-health: {invoke: 2}
+health: {invoke: 3}
 effects:                   # when played: runs after its HP is set (Monarch +1 included)
   - if: {source_hp_at_least: {min: 10}}
     then:

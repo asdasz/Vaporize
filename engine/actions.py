@@ -111,7 +111,7 @@ class Refresh:
 @dataclass(frozen=True)
 class EndTurn:
     seat: int
-    hand_discards: tuple[str, ...] = ()  # hand cards with `hand_eot` the player chooses to discard (e.g. 731)
+    hand_discards: tuple[str, ...] = ()  # hand cards with `hand_eot` the player chooses to discard (e.g. 738)
 
 
 @dataclass(frozen=True)

@@ -234,7 +234,7 @@ def test_136_bonuses() -> None:
     for uid in uids[:5]:
         state = _play(state, seat, uid)
     p = state.players[seat]
-    assert (p.inf, p.resource) == (4 + 4 + 2, 4)
+    assert (p.inf, p.resource) == (4 + 4 + 3, 4)
 
 
 def test_137_gold_when_an_enemy_unit_dies() -> None:
@@ -361,19 +361,20 @@ def test_143_shows_x_attack_off_the_board() -> None:
 
 
 def test_144_vp_per_tax() -> None:
-    state, _, _ = _setup([], gold=8)
-    place_unit(state, 0, 1, "MON-P144")
-    state = _end(state)
-    assert (state.players[0].resource, state.players[0].vp) == (6, 2)
+    for gold, left, vp in ((8, 6, 1), (12, 9, 1), (16, 12, 2)):  # 1 VP for every 2 gold paid as tax
+        state, _, _ = _setup([], gold=gold)
+        place_unit(state, 0, 1, "MON-P144")
+        state = _end(state)
+        assert (state.players[0].resource, state.players[0].vp) == (left, vp)
 
 
 def test_145_shield_when_it_enters_with_10_hp() -> None:
     state, seat, uids = _setup(["MON-P145", "MON-P145"], gold=10)
-    state = _play(state, seat, uids[0], 6)  # 6 + 2 + 1 Monarch = 9 HP: no shield
-    state = _play(state, seat, uids[1], 4)  # wait: only 4 gold left -> 7 HP
+    state = _play(state, seat, uids[0], 5)  # 5 + 3 + 1 Monarch = 9 HP: no shield
+    state = _play(state, seat, uids[1], 3)  # 3 + 3 + 1 = 7 HP
     hp_shield = sorted((u.current_hp, u.status["shield"]) for _, u in state.units_of(0))
     assert hp_shield == [(7, 0), (9, 0)]
-    state, seat, uids = _setup(["MON-P145"], gold=7)
-    state = _play(state, seat, uids[0], 7)  # 7 + 2 + 1 = 10 HP
+    state, seat, uids = _setup(["MON-P145"], gold=6)
+    state = _play(state, seat, uids[0], 6)  # 6 + 3 + 1 = 10 HP
     knight = state.players[0].tiers[1].cards()[0]
     assert (knight.fixed_attack, knight.current_hp, knight.status["shield"]) == (3, 10, 1)

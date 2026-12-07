@@ -6,18 +6,17 @@ cost: 7
 elements: [all]
 class: robot
 source: private
-attack: 1
-health: 2
-effects:                   # when played: choose one, twice with 2+ units with your non-primary elements
-  - label: options
-    choose_one:
-      - [{do: heal_self, amount: 4}]
-      - [{do: gain_attack_self, amount: 3}]
-      - [{do: move_self_to_tier, tier: 2, if_free: true}]
-  - if: {ally_units_with_elements: {filter: non_primary, min: 2}}
+attack: 2
+health: 3
+effects:                   # when played: choose one; two different ones if you control another unit with a non-primary element
+  - if: {ally_units_with_elements: {filter: non_primary, min: 1, other: true}}
     then:
       - label: options
-        choose_one:
-          - [{do: heal_self, amount: 4}]
-          - [{do: gain_attack_self, amount: 3}]
-          - [{do: move_self_to_tier, tier: 2, if_free: true}]
+        pick: 2
+        choose_one: &options
+          - [{do: heal_self, amount: 3}]
+          - [{do: boost_self, attack: 3}]
+          - [{do: gain_resource, amount: 3}]
+    else:
+      - label: options
+        choose_one: *options

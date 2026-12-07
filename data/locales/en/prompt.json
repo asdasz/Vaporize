@@ -43,5 +43,7 @@
   "absorb_vp_loss": "You would lose {amount} VP. Kill one of these units instead?",
   "invoke_again": "Total so far: {total} ({done} of {times} invokes). Invoke again?",
   "reveal_for_inf": "Reveal a card from your hand: gain half its cost (rounded up) as inf.",
-  "search_deck": "Your whole deck: draw up to {count} card(s) with any of your non-primary elements."
+  "search_deck": "Your whole deck: draw up to {count} card(s) with any of your non-primary elements.",
+  "reveal_for_vp": "Reveal a card with a printed cost of {min_cost} or more to gain {vp} VP?",
+  "draw_from_discard": "Choose up to {count} cards from your discard pile to draw."
 }

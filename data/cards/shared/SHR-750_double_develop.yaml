@@ -1,0 +1,11 @@
+# Shared market card 750 (legacy card number: 100).
+id: SHR-750
+number: 750
+type: influence
+cost: 10
+elements: []
+class: shared
+source: shared
+effects:
+  - {do: develop, cost_override: 0}
+  - {do: develop, cost_override: 0}

@@ -25,7 +25,7 @@ function findCard(view, uid) {
   }
   pools.push(view.shared_market.row.filter(Boolean).map((e) => e.card), view.shared_market.removed || []);
   for (const p of view.players) pools.push(p.private_market.removed || []);
-  if (view.basic_supply?.card) pools.push([view.basic_supply.card]);
+  if (view.basic_supply?.piles) pools.push(view.basic_supply.piles.map((p) => p.card).filter(Boolean));
   pools.push(boardUnits(view).map((x) => x.unit));
   const options = view.pending?.prompt?.options;
   if (Array.isArray(options)) pools.push(options.filter((o) => o && typeof o === "object"));

@@ -8,4 +8,4 @@ class: mage
 source: private
 effects:
   - do: deal_damage_tier
-    amount: {sum: [{invoke: 0}, {count: {played: {element: fire, other: true}}}]}
+    amount: {sum: [{invoke: 0}, {count: {played: {filter: non_primary, other: true}}}]}   # +1 per other card with a non-primary element

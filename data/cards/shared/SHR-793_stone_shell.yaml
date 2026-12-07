@@ -1,0 +1,12 @@
+# Shared market card 793 (legacy card number: 144).
+id: SHR-793
+number: 793
+type: unit
+cost: 7
+elements: [water]
+class: shared
+source: shared
+attack: 2
+health: 5
+modifiers:
+  - max_damage_per_hit: 2

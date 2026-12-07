@@ -264,8 +264,8 @@ def test_337_prepare_per_wind_damage_per_lightning() -> None:
     enemy = place_unit(state, 1, 1, hp=20)
     for uid in uids[:2]:
         state = _play(state, seat, uid)
-    state = _play(state, seat, uids[2], 0, enemy.uid, enemy.uid)  # 2 wind -> 2 rerolls (keep the 4); 2 lightning -> 2 x 2 dmg
-    assert state.players[0].resource == 2 and _unit(state, enemy.uid).current_hp == 16
+    state = _play(state, seat, uids[2], 0, enemy.uid, enemy.uid)  # 2 wind -> 2 rerolls (keep the 4); 2 lightning -> 2 x (2 + 1) dmg
+    assert state.players[0].resource == 2 and _unit(state, enemy.uid).current_hp == 14
 
 
 def test_338_no_more_than_4_cards_a_turn() -> None:
@@ -303,15 +303,16 @@ def test_339_value_5_gives_4_vp() -> None:
     assert state.players[0].vp == 2 - 1 + 4
 
 
-def test_340_draw_3_non_primary_from_the_whole_deck_then_shuffle() -> None:
-    state, seat, uids = _setup(["HRL-P340"])
-    deck = make_cards(state, 0, ["HRL-S308", "HRL-S301", "HRL-S310", "HRL-S312", "HRL-S303", "HRL-S310"])
-    state.players[0].deck.cards = list(deck)
-    state, _ = apply_action(state, catalog(), PlayCard(seat, uids[0]))
+def test_340_draw_up_to_3_non_primary_from_the_discard_pile() -> None:
+    state, seat, uids = _setup(["HRL-S310", "HRL-P340"])
+    state = _play(state, seat, uids[0])  # a non-primary card played this turn doesn't count
+    pile = make_cards(state, 0, ["HRL-S308", "HRL-S301", "HRL-S310", "HRL-S312", "HRL-S303", "HRL-S310"])
+    state.players[0].discard.cards = list(pile)
+    state, _ = apply_action(state, catalog(), PlayCard(seat, uids[1]))
     prompt = state.pending.prompt
-    assert prompt.max == 3 and {o["uid"] for o in prompt.options} == {deck[0].uid, deck[2].uid, deck[3].uid, deck[5].uid}
-    state = _do(state, Respond(0, [deck[0].uid, deck[2].uid, deck[3].uid]))
-    assert len(state.players[0].deck) == 3 and all(state.players[0].hand.find(c.uid) for c in (deck[0], deck[2], deck[3]))
+    assert prompt.max == 3 and {o["uid"] for o in prompt.options} == {pile[0].uid, pile[2].uid, pile[3].uid, pile[5].uid}
+    state = _do(state, Respond(0, [pile[0].uid, pile[2].uid]))
+    assert len(state.players[0].discard) == 4 and all(state.players[0].hand.find(c.uid) for c in (pile[0], pile[2]))
 
 
 def test_341_difference_of_two_invokes_max_4() -> None:
@@ -324,7 +325,11 @@ def test_341_difference_of_two_invokes_max_4() -> None:
 def test_342_reveal_an_expensive_card_for_a_vp() -> None:
     state, _, _ = _setup(["HRL-P344"])
     place_unit(state, 0, 1, "HRL-P342", hp=4)
-    state = _do(state, EndTurn(0))
+    skipped = _do(state, EndTurn(0), None)  # revealing is optional
+    assert skipped.players[0].vp == 0
+    state, _ = apply_action(state, catalog(), EndTurn(0))
+    assert [o["id"] for o in state.pending.prompt.options] == ["HRL-P344"]
+    state = _do(state, Respond(0, state.pending.prompt.options[0]["uid"]))
     assert state.players[0].vp == 1
 
 

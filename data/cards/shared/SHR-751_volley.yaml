@@ -1,0 +1,12 @@
+# Shared market card 751 (legacy card number: 101).
+id: SHR-751
+number: 751
+type: spell
+cost: 3
+elements: [fire]
+class: shared
+source: shared
+effects:
+  - if: {played_this_turn: {element: fire, min: 2, other: true}}
+    then: [{do: deal_damage_each_opponent, amount: {invoke: 2}, tiers: [1, 2, 3]}]
+    else: [{do: deal_damage_each_opponent, amount: {invoke: 0}, tiers: [1, 2, 3]}]

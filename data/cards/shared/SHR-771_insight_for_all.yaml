@@ -1,0 +1,11 @@
+# Shared market card 771 (legacy card number: 122).
+id: SHR-771
+number: 771
+type: spell
+cost: 8
+elements: [lightning]
+class: shared
+source: shared
+effects:
+  - {do: draw, count: 3}
+  - {do: others_draw, count: 1}

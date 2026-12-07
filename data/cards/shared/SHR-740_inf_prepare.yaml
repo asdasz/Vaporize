@@ -1,0 +1,11 @@
+# Shared market card 740 (legacy card number: 91).
+id: SHR-740
+number: 740
+type: influence
+cost: 6
+elements: []
+class: shared
+source: shared
+effects:
+  - {do: gain_inf, amount: 3}
+  - {do: prepare}

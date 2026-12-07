@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from engine.cards import CardInstance
+from engine.rules import ELEMENTS
 from engine.state import GameState
 
 SIDES = ("any", "ally", "enemy")
@@ -13,7 +14,10 @@ SIDES = ("any", "ally", "enemy")
 def validate_target(spec: Any, where: str) -> list[str]:
     if not isinstance(spec, dict):
         return [f"{where}: target must be a mapping like {{side: any, tiers: [1, 2, 3]}}"]
-    errors = [f"{where}: unknown target key {k!r}" for k in sorted(spec.keys() - {"side", "tiers"})]
+    errors = [f"{where}: unknown target key {k!r}" for k in sorted(spec.keys() - {"side", "tiers", "elements", "other"})]
+    els = spec.get("elements")
+    if els is not None and els not in ("primary", "non_primary") and not (isinstance(els, list) and els and all(e in ELEMENTS for e in els)):
+        errors.append(f"{where}: elements must be primary, non_primary or a list of elements")
     if spec.get("side", "any") not in SIDES:
         errors.append(f"{where}: side must be one of {SIDES}")
     tiers = spec.get("tiers", [1, 2, 3, 4])
@@ -24,8 +28,10 @@ def validate_target(spec: Any, where: str) -> list[str]:
     return errors
 
 
-def find_targets(state: GameState, seat: int, spec: dict[str, Any]) -> list[tuple[int, CardInstance]]:
-    """All units matching the selector as (tier, unit), in seat order. Allies and enemies alike unless restricted."""
+def find_targets(state: GameState, seat: int, spec: dict[str, Any], ctx: Any = None) -> list[tuple[int, CardInstance]]:
+    """All units matching the selector as (tier, unit), in seat order. Allies and enemies alike unless restricted.
+    With `ctx` (the effect's context) the selector may also filter on `elements` (primary / non_primary / a list:
+    units with any of them; 043, 236, 783) and `other: true` (not the unit with this ability)."""
     side = spec.get("side", "any")
     raw_tiers = spec.get("tiers", [1, 2, 3, 4])
     if raw_tiers == "with_ally_units":  # tiers where you have at least one unit
@@ -44,7 +50,26 @@ def find_targets(state: GameState, seat: int, spec: dict[str, Any]) -> list[tupl
         if player.seat != seat:
             units = apply_taunt(units)
         found += units
+    if ctx is not None and ("elements" in spec or spec.get("other")):
+        found = [(t, u) for t, u in found if _matches_extra(ctx, u, spec)]
     return found
+
+
+def _matches_extra(ctx: Any, unit: CardInstance, spec: dict[str, Any]) -> bool:
+    from engine.elements import elements_of
+
+    if spec.get("other") and ctx.source is not None and unit.uid == ctx.source.uid:
+        return False
+    wanted = spec.get("elements")
+    if wanted is None:
+        return True
+    els = set(elements_of(unit, ctx.catalog))
+    primary = set(ctx.class_def.primary_elements)
+    if wanted == "primary":
+        return bool(els & primary)
+    if wanted == "non_primary":
+        return bool(els - primary)
+    return bool(els & set(wanted))
 
 
 def apply_taunt(units: list[tuple[int, CardInstance]]) -> list[tuple[int, CardInstance]]:

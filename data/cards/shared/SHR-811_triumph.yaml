@@ -1,0 +1,11 @@
+# Shared market card 811 (legacy card number: 191).
+id: SHR-811
+number: 811
+type: spell
+cost: 7
+elements: []
+class: shared
+source: shared
+effects:
+  - {do: gain_vp, amount: 2}
+  - {do: deal_damage, amount: 2, target: {side: any}}

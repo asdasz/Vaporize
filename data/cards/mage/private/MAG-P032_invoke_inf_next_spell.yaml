@@ -12,4 +12,4 @@ effects:
   - do: next_spell_invoke_bonus
     amount: 1
     element: fire          # printed elements only
-    element_amount: 2
+    element_amount: 3

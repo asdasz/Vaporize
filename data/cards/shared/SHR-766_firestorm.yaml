@@ -1,0 +1,12 @@
+# Shared market card 766 (legacy card number: 117).
+id: SHR-766
+number: 766
+type: spell
+cost: 6
+elements: [fire, wind]
+class: shared
+source: shared
+effects:
+  - if: {played_this_turn: {element: wind, min: 2}}
+    then: [{do: deal_damage_tier, amount: {invoke: 0}, spare_allies: true}]
+    else: [{do: deal_damage_tier, amount: {invoke: 0}}]

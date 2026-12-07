@@ -184,7 +184,11 @@
     "lose_vp": "Lose the VP",
     "dice_result": "Result {result}",
     "click_split": "Click a highlighted unit on the board to give it 1 damage; right-click to take 1 back.",
-    "click_units": "Click up to {max} highlighted unit(s) on the board, then confirm."
+    "click_units": "Click up to {max} highlighted unit(s) on the board, then confirm.",
+    "scout_rest_keep": [
+      "Discard them",
+      "Leave them in your deck"
+    ]
   },
   "remove": {
     "title": "Remove a card from the game · {cost} inf",

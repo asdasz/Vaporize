@@ -289,7 +289,14 @@ button.danger { border: 2px solid var(--danger); background: var(--danger); colo
 
 /* Basic supply pile */
 .basic-supply { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border-strong); }
-.basic-stack.stacked .mcard { box-shadow: 3px 3px 0 var(--surface), 4px 4px 0 var(--border-strong), 7px 7px 0 var(--surface), 8px 8px 0 var(--border-strong); }
+.basic-piles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.basic-pile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px 4px; border-radius: 7px;
+  box-shadow: 2px 2px 0 var(--surface), 3px 3px 0 var(--border-strong); }
+.basic-pile b { font-size: 13px; }
+.basic-pile .price { font-size: 10px; padding: 0 5px; border-radius: 8px; background: var(--gold-bg); color: var(--gold); font-weight: 600; }
+.basic-pile .price.ok { background: var(--success-bg); color: var(--success); }
+.basic-pile.buyable { outline: 2px solid var(--success-fill); outline-offset: 1px; }
+.basic-pile.empty { opacity: 0.4; box-shadow: none; }
 
 /* Multi-select cards (scout & discard) and alternative VP cost */
 .pick-tile { cursor: pointer; border-radius: 10px; }

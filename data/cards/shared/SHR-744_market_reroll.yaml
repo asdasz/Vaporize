@@ -1,0 +1,11 @@
+# Shared market card 744 (legacy card number: 94).
+id: SHR-744
+number: 744
+type: influence
+cost: 7
+elements: [lightning]
+class: shared
+source: shared
+effects:
+  - {do: gain_inf, amount: 3}
+  - {do: refresh_market, market: private, up_to: 3}   # free

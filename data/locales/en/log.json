@@ -92,5 +92,6 @@
   "gain_buy_inf": "{player} gains {amount} inf for buying cards.",
   "next_roll_adjustable": "{player} may change their next invoke's result by up to {amount}.",
   "card_shown": "{player} reveals {card_name}.",
-  "deck_shuffled": "{player} shuffles their deck."
+  "deck_shuffled": "{player} shuffles their deck.",
+  "drawn_from_discard": "{player} draws {count} card(s) from their discard pile."
 }

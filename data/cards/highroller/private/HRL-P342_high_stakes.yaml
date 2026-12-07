@@ -7,7 +7,7 @@ elements: [wind]
 class: highroller
 source: private
 attack: 2
-health: {invoke: 4}
+health: {invoke: 5}
 triggers:
   eot:
-    - {do: reveal_for_vp, min_cost: 8, vp: 1}   # a hand card with printed cost 8+: reveal it, gain 1 VP
+    - {do: reveal_for_vp, min_cost: 8, vp: 1}   # you may reveal a hand card with printed cost 8+ to gain 1 VP

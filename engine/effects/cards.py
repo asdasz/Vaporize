@@ -17,7 +17,7 @@ def draw(ctx: EffectContext, p: dict[str, Any]) -> None:
     draw_cards(ctx.state, ctx.seat, resolve_value(ctx, p["count"]), ctx.events)
 
 
-@effect("scout", required=("count",), optional=("draw", "discard_any", "rest_choice"))
+@effect("scout", required=("count",), optional=("draw", "discard_any", "rest_choice", "rest_keep"))
 def scout(ctx: EffectContext, p: dict[str, Any]) -> None:
     """Look at the top X cards (fewer if the deck is short). With `draw: 1`, draw one of them;
     the rest stay on top in the same order."""
@@ -66,16 +66,18 @@ def scout(ctx: EffectContext, p: dict[str, Any]) -> None:
     rest = [c for c in cards if c.uid != uid]
     if not p.get("rest_choice") or not rest:
         return
-    # "discard the rest or leave them in your deck in any order"
+    # "discard the rest or leave them in your deck in any order" (`rest_keep`: in the same order, 756)
+    keep = bool(p.get("rest_keep"))
+    labels = "ui.prompt.scout_rest_keep" if keep else "ui.prompt.scout_rest"
     choice = ctx.ask(
-        Prompt(kind="choose_option", key="prompt.scout_rest", params={"labels": "ui.prompt.scout_rest"}, options=(0, 1), cancellable=False)
+        Prompt(kind="choose_option", key="prompt.scout_rest", params={"labels": labels}, options=(0, 1), cancellable=False)
     )
     if choice == 0:
         for c in rest:
             ctx.player.discard.put_bottom(deck.take(c.uid))
         ctx.emit("log.scout_discarded", seat=ctx.seat, count=len(rest))
         return
-    if len(rest) == 1:
+    if keep or len(rest) == 1:
         return
     order = ctx.ask(
         Prompt(
@@ -371,8 +373,20 @@ def reveal_card_for_inf(ctx: EffectContext, p: dict[str, Any]) -> None:
 
 @effect("reveal_for_vp", required=("min_cost", "vp"))
 def reveal_for_vp(ctx: EffectContext, p: dict[str, Any]) -> None:
-    """342: if you have a card in hand with printed cost `min_cost`+, reveal it and gain `vp` VP."""
-    card = next((c for c in ctx.player.hand if ctx.catalog.card(c.def_id).cost >= int(p["min_cost"])), None)
+    """342: you may reveal a card in hand with printed cost `min_cost`+ to gain `vp` VP."""
+    options = [c for c in ctx.player.hand if ctx.catalog.card(c.def_id).cost >= int(p["min_cost"])]
+    if not options:
+        return
+    uid = ctx.ask(
+        Prompt(
+            kind="choose_card",
+            key="prompt.reveal_for_vp",
+            params={"min_cost": int(p["min_cost"]), "vp": int(p["vp"]), "skip_key": "ui.prompt.skip_reveal"},
+            options=tuple(card_view(c, ctx.catalog) for c in options),
+            allow_skip=True,
+        )
+    )
+    card = next((c for c in options if c.uid == uid), None)
     if card is None:
         return
     ctx.emit("log.card_shown", seat=ctx.seat, card=card.def_id)
@@ -415,3 +429,32 @@ def search_deck(ctx: EffectContext, p: dict[str, Any]) -> None:
             ctx.emit("log.cards_drawn", seat=ctx.seat, count=len(chosen))
     deck.shuffle(ctx.state.rng)
     ctx.emit("log.deck_shuffled", seat=ctx.seat)
+
+
+@effect("draw_from_discard", required=("count",), optional=("filter",))
+def draw_from_discard(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """340: put up to `count` cards from your discard pile (not the cards played this turn) into your hand,
+    optionally only cards matching `filter` (e.g. `non_primary`: with any of your non-primary elements)."""
+    from engine.conditions import _matches
+    from engine.elements import elements_of
+
+    primary = ctx.class_def.primary_elements
+    filt = p.get("filter")
+    options = [c for c in ctx.player.discard if filt is None or _matches(elements_of(c, ctx.catalog), filt, primary)]
+    n = min(resolve_value(ctx, p["count"]), len(options))
+    if n <= 0:
+        return
+    chosen = ctx.ask(
+        Prompt(
+            kind="choose_cards",
+            key="prompt.draw_from_discard",
+            params={"count": n},
+            options=tuple(card_view(c, ctx.catalog) for c in options),
+            min=0,
+            max=n,
+        )
+    )
+    for uid in chosen:
+        ctx.player.hand.put_bottom(ctx.player.discard.take(uid))
+    if chosen:
+        ctx.emit("log.drawn_from_discard", seat=ctx.seat, count=len(chosen))

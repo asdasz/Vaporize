@@ -57,8 +57,8 @@ mypy
 - [x] Mage private market cards (031–045)
 - [x] Remove a card (from hand, played this turn or discard) on the 1, 1, 2, 2, … cost track
 - [x] Markets: buy, refresh (shared refresh free once per turn)
-- [x] Basic supply pile (701–712, always buyable)
-- [x] Shared market cards (713–811, no 800)
+- [x] Basic supply (700–719: five element piles, always buyable)
+- [x] Shared market cards (720–817)
 - [x] Units: develop (tier up for 3/4/5 inf, shared Tier 4) and VP scoring by tier at end of turn
 - [x] Units: attacks (same tier or one higher)
 - [x] Status effects from cards (shield, stun, freeze)

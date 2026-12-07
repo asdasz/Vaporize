@@ -6,10 +6,10 @@ cost: 8
 elements: [fire]
 class: robot
 source: private
-attack: 0                  # printed "X": its attack is your heat
+attack: 0                  # printed "X": its attack is your current invoke value
 health: 6
 modifiers:
-  - attack_equals_resource: true
+  - attack_equals_invoke: true   # the Robot invoke chart at your current heat
 triggers:
   on_resource_max:     # whenever you reach 7 heat
     - {do: self_destruct_split, amount: 7, vp_per_kill: 1}

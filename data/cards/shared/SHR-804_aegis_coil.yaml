@@ -1,0 +1,12 @@
+# Shared market card 804 (legacy card number: 155).
+id: SHR-804
+number: 804
+type: unit
+cost: 8
+elements: [lightning]
+class: shared
+source: shared
+attack: 1
+health: 3
+modifiers:
+  - ally_damage_reduction: 1

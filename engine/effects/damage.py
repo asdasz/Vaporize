@@ -69,7 +69,7 @@ def heal(ctx: EffectContext, p: dict[str, Any]) -> None:
     amount = resolve_value(ctx, p["amount"])
     if amount <= 0:
         return
-    targets = find_targets(ctx.state, ctx.seat, p["target"])
+    targets = find_targets(ctx.state, ctx.seat, p["target"], ctx)
     if not targets:
         return
     uid = ctx.ask(
@@ -129,6 +129,14 @@ def deal_damage_tier(ctx: EffectContext, p: dict[str, Any]) -> None:
         damage_unit(ctx, unit.uid, amount)
 
 
+@effect("heal_trigger_unit", required=("amount",))
+def heal_trigger_unit(ctx: EffectContext, p: dict[str, Any]) -> None:
+    """HP for the unit that fired the trigger (`ctx.trigger["uid"]`, e.g. the developed unit for 797)."""
+    uid = ctx.trigger.get("uid")
+    if uid:
+        heal_unit(ctx, uid, resolve_value(ctx, p["amount"]))
+
+
 @effect("heal_all", required=("amount", "target"), optional=("same_tier", "exclude_self"))
 def heal_all(ctx: EffectContext, p: dict[str, Any]) -> None:
     """Give HP to every matching unit. `same_tier`: only on the tier of the unit with this ability (240);
@@ -136,7 +144,7 @@ def heal_all(ctx: EffectContext, p: dict[str, Any]) -> None:
     amount = resolve_value(ctx, p["amount"])
     source_uid = ctx.source.uid if ctx.source else None
     source_tier = next((t for t, u in ctx.state.units_of(ctx.seat) if u.uid == source_uid), None)
-    for tier, unit in find_targets(ctx.state, ctx.seat, p["target"]):
+    for tier, unit in find_targets(ctx.state, ctx.seat, p["target"], ctx):
         if p.get("same_tier") and tier != source_tier:
             continue
         if p.get("exclude_self") and unit.uid == source_uid:

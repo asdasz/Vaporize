@@ -30,12 +30,14 @@ UNIT_MODIFIERS = {
     "spell_invoke_bonus", "extra_attacks", "develop_discount", "thorns", "stun_on_attack",
     "max_damage_per_hit", "prepare_before_invoke", "taunt", "cleave", "freeze_on_attack", "ally_thorns",
     "ally_damage_reduction", "cheat_death", "shuffle_on_death",
-    "vp_per_tax",  # 144: gain N VP for each tax you pay
+    "vp_per_tax",  # 144: N (VP per tax paid) or {vp, per}: vp VP for every `per` resource paid as tax
     "resource_bank",  # you may keep class resource on this unit (no card uses it since the 143 rework)
     "develop_with_resource",  # may be developed paying the class resource instead of inf (unused since the 145 rework)
     "ally_attack_bonus",  # 043: your other units get +N attack while this unit is on the board
     "attack_equals_hp",  # 143: its attack is its current HP
-    "attack_equals_resource",  # 245: its attack is its owner's class resource (heat)
+    "attack_equals_resource",  # its attack is its owner's class resource (no card uses it since the Dec 7 update)
+    "attack_equals_invoke",  # 245: its attack is its owner's current invoke value (Robot chart at the current heat)
+    "double_damage_vs",  # 790: [elements]: its attacks deal double damage to units with any of them
     "attack_equals_last_roll",  # 336: {minus}: attack = your last invoke result - minus
     "absorb_invoke_vp_loss",  # 312: may die instead of you losing VP to an invoke
     "max_plays_per_turn",  # 338: its owner can't play more than N cards in a turn

@@ -2,12 +2,12 @@
 id: ROB-P244
 number: 244
 type: unit
-cost: 8
+cost: 10
 elements: [shadow]
 class: robot
 source: private
-attack: 2
-health: {mul: [{invoke: 0}, 2]}   # invoke x 2
+attack: 1
+health: {invoke: 5}
 triggers:
   on_resource_reset:   # whenever your heat resets from 7 to 0
     - {do: gain_vp, amount: 1}

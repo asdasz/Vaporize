@@ -51,8 +51,8 @@ vaporize/
 │   └── RULES.md                 # rulebook (source of truth)
 ├── data/
 │   ├── cards/
-│   │   ├── shared/              # shared-market cards (source: shared) and basic supply (source: basic)
-│   │   │   └── SHR-713_primary_inf.yaml
+│   │   ├── shared/              # shared-market cards 720–817 (source: shared) and basic supply 700–719 (source: basic)
+│   │   │   └── SHR-720_primary_inf.yaml
 │   │   ├── mage/
 │   │   │   ├── starter/         # MAG-S001 … MAG-S012
 │   │   │   └── private/         # MAG-P031 … MAG-P045 (private market)
@@ -173,7 +173,7 @@ Every pile is its own explicit `Zone` object. Never infer a pile from a flag on 
 | `shared_market.deck` | hidden |
 | `shared_market.row` | 6 fixed slots, index 0 = leftmost (+1 inf), index 5 = rightmost (−1 inf) |
 | `shared_market.removed` | public; reshuffled into the deck when the deck runs out |
-| `basic_supply` | face-up pile of basic cards (701–712), buyable at any time at printed price; not part of the 6-card market, never refreshed |
+| `basic_supply` | basic cards 700–719: five face-up piles of four, one per element (fire, water, wind, lightning, shadow; `basic_pile_card`); buyable at any time at printed price; not part of the 6-card market, never refreshed |
 
 **Board**
 
@@ -212,7 +212,7 @@ Rule notes the engine must respect:
 
 ## Markets
 
-- `Buy(seat, market, slot, pay)` with `pay` = `inf` (default) or `vp` for cards with `alt_cost: {lose_vp: N}` (you need at least N VP; market price modifiers don't apply). `market` = `shared`, `private` (your own only) or `basic` (top card of the basic supply; `slot` is ignored, no slot modifier, nothing is revealed so it's undoable). Price = printed cost, in the shared market +1 for the leftmost slot and −1 for the rightmost, plus the buyer's class price change (`player_price_modifier`: Robot −1 at 0–1 heat, +1 at 6–7, on every market and the basic supply; 232 counts "as if 0 heat" this turn). The view's `modifier` per market card includes it (shared: the viewer's; private: the owner's). The card goes to your discard pile (owner = you) and a new card is revealed into the same slot.
+- `Buy(seat, market, slot, pay)` with `pay` = `inf` (default) or `vp` for cards with `alt_cost: {lose_vp: N}` (you need at least N VP; market price modifiers don't apply). `market` = `shared`, `private` (your own only) or `basic` (the next card of one basic-supply pile: `slot` = pile index 0–4 in element order fire, water, wind, lightning, shadow; no slot modifier, nothing is revealed so it's undoable). Price = printed cost, in the shared market +1 for the leftmost slot and −1 for the rightmost, plus the buyer's class price change (`player_price_modifier`: Robot −1 at 0–1 heat, +1 at 6–7, on every market and the basic supply; 232 counts "as if 0 heat" this turn). The view's `modifier` per market card includes it (shared: the viewer's; private: the owner's). The card goes to your discard pile (owner = you) and a new card is revealed into the same slot.
 - `Refresh(seat, market)`: the rightmost card goes to the market's removed pile, the others slide right, and a new card is revealed on the left. The first shared refresh each turn is free; every other refresh costs 1 inf.
 - When a market deck is empty, its removed pile is shuffled into a new deck.
 - Revealing a market card is hidden information, so a buy or refresh that reveals a card becomes a new undo checkpoint.
@@ -235,8 +235,8 @@ Rule notes the engine must respect:
 
 ## End of turn choices
 
-- End-of-turn abilities may ask questions (e.g. 782 invokes and picks a target). `EndTurn` is then replayed like a card: `state.pending.kind == "end_turn"` (with the chosen `hand_discards`), `Respond` continues, and `CancelChoice` goes back to before ending the turn. Unit EOT triggers run **before** the class's EOT passive.
-- `EndTurn(seat, hand_discards=(uid, …))`: hand cards with `hand_eot: {discard_for_vp: N}` (e.g. 731) that the player chooses to discard at the start of their end of turn, for N VP each. This may break the 2-card minimum (the card says so).
+- End-of-turn abilities may ask questions (e.g. 789 invokes and picks a target). `EndTurn` is then replayed like a card: `state.pending.kind == "end_turn"` (with the chosen `hand_discards`), `Respond` continues, and `CancelChoice` goes back to before ending the turn. Unit EOT triggers run **before** the class's EOT passive.
+- `EndTurn(seat, hand_discards=(uid, …))`: hand cards with `hand_eot: {discard_for_vp: N}` (e.g. 738) that the player chooses to discard at the start of their end of turn, for N VP each. This may break the 2-card minimum (the card says so).
 - UI: if the hand has such cards, End turn first opens a small panel with a checkbox per card.
 
 ## Removing cards
@@ -319,24 +319,29 @@ triggers:                # units: ongoing abilities
   on_kill: []
   on_card_played: []     # after each card its owner plays (while this unit is on the board)
   on_develop: []         # after this unit is developed (action or effect)
+  on_ally_develop: []    # after its owner develops any unit, itself included; `ctx.trigger` = {uid} of that unit (797)
   on_attack: []          # when this unit attacks, before damage (may ask; e.g. 142)
   on_other_buy: []       # whenever another player buys a card
+  on_buy: []             # whenever its owner buys a card; `ctx.trigger` = {card: def_id} (242)
   on_enemy_death: []     # whenever another player's unit dies, any cause (e.g. 137)
   on_ally_death: []      # whenever another of its owner's units dies; `ctx.trigger` = {tier, slot, owner} of the freed spot (241)
   on_resource_reset: []  # its owner's resource went above the top and reset to 0 (244)
   on_resource_max: []    # its owner's resource reached the top (245)
   on_vp_lost: []         # its owner lost VP (any cause, also buying with VP; 345 with once_per_turn)
 
-pre_effects: []          # units: resolved before invoke-based stats are set (e.g. 779)
+pre_effects: []          # units: resolved before invoke-based stats are set (e.g. 786)
 
 modifiers:               # units: static, while on the board
   - spell_invoke_bonus: 1        # also: extra_attacks, develop_discount, thorns (damage to attackers),
                                  # stun_on_attack, freeze_on_attack, max_damage_per_hit, prepare_before_invoke,
                                  # taunt, cleave {freeze_if}, ally_thorns, ally_damage_reduction,
                                  # cheat_death {element, min}, shuffle_on_death,
-                                 # vp_per_tax (144), resource_bank, develop_with_resource,
-                                 # ally_attack_bonus (043: other units +N attack), attack_equals_hp (143),
-                                 # attack_equals_resource (245), damage_reduction_at_resource {max, amount} (239),
+                                 # vp_per_tax (N per tax, or {vp, per}: 144 = 1 VP per 2 gold), resource_bank,
+                                 # develop_with_resource, ally_attack_bonus (other units +N attack; unused now),
+                                 # attack_equals_hp (143), attack_equals_resource (unused now),
+                                 # attack_equals_invoke (245: class invoke chart at the current resource),
+                                 # double_damage_vs [elements] (790: attack damage x2 vs those units),
+                                 # damage_reduction_at_resource {max, amount} (239),
                                  # attack_equals_last_roll {minus} (336), absorb_invoke_vp_loss (312), max_plays_per_turn (338)
 
 alt_cost: {lose_vp: 3}   # optional: the card may also be bought by losing VP (Buy with pay: vp)
@@ -361,7 +366,7 @@ Display text (name, rules text) does **not** live in the card file. It lives in 
 From the rulebook: negative parts of a card are mandatory (and the card can't be played if they can't be met), positive and neutral parts are optional.
 
 - Effects are optional by default (the player may skip them).
-- Mark a mandatory effect with `required: true` (anywhere, also inside `if` / `choose_one` branches; a dry run follows the branch that would really happen). Its primitive must define `can_apply(state, seat, params)`; `check_play` refuses the card with `error.requirement_not_met` when it can't happen (e.g. 716 needs one of your units). A required effect's prompt has no skip (the effect gets `_required: true`).
+- Mark a mandatory effect with `required: true` (anywhere, also inside `if` / `choose_one` branches; a dry run follows the branch that would really happen). Its primitive must define `can_apply(state, seat, params)`; `check_play` refuses the card with `error.requirement_not_met` when it can't happen (e.g. 723 needs one of your units). A required effect's prompt has no skip (the effect gets `_required: true`).
 
 ## Effects
 
@@ -387,17 +392,19 @@ Initial primitive list (extend as cards require):
 | `invoke_series` | `times`, optional `mode: sum \| diff`, `may_stop`, `bust_on` + `bust_amount`, `max`: several new invokes, gain inf (333, 341) |
 | `adjust_next_roll` | `amount`: your next dice invoke's result may be changed by up to ±amount (310) |
 | `reveal_card_for_inf` | — : reveal a hand card, gain half its cost rounded up (334) |
-| `reveal_for_vp` | `min_cost`, `vp`: reveal a hand card costing min_cost+ for VP (342) |
-| `search_deck` | `count`, optional `filter`: look at the whole deck, draw up to count matching cards, shuffle (340) |
+| `reveal_for_vp` | `min_cost`, `vp`: you may reveal a hand card costing min_cost+ (choose which) for VP (342) |
+| `search_deck` | `count`, optional `filter`: look at the whole deck, draw up to count matching cards, shuffle (no card uses it now) |
+| `draw_from_discard` | `count`, optional `filter`: put up to count matching cards from your discard pile (not played this turn) into your hand (340) |
 | `prepare` | optional `times`, `exceed_limit` (resource may go past the class limit, up to `hard_max`) |
 | `deal_damage` | `amount`, `target`, optional `split: true` (or from `grant_keyword: split`), `if_killed: [effects]`, `different: true` (not a unit this card already hit) |
 | `deal_damage_tier` | `amount`, optional `tiers` (or `source` = this unit's tier, no choice), `status` (token on each first), `spare_allies`, `exclude_self` |
 | `heal` | `amount`, `target`, optional `max_hp` (cap; never lowers HP) |
+| `heal_trigger_unit` | `amount`: HP for the unit that fired the trigger (`ctx.trigger["uid"]`, 797) |
 | `shield` / `stun` / `freeze` | `target`, optional `count` (tokens), `units: N` (up to N different units), `all: true`, `heal` (HP for the chosen unit); or `self: true` instead of `target` (the unit with this ability, 145) |
 | `develop` | optional `cost_override` (e.g. 0 = free), `highest_hp` (132: only your unit with the most HP; you choose on a tie): develop one of your units |
 | `degrade` | `target`, optional `times` (value; choose again each time), `refund` (gain the develop cost of the tier the unit leaves), `per_opponent` (one unit of each other player) |
 | `draw` | `count` |
-| `scout` | `count`, optional `draw: 1`, `discard_any: true`, or `draw: 1` + `rest_choice: true` (discard the rest or put them back in any order) |
+| `scout` | `count`, optional `draw: 1`, `discard_any: true`, or `draw: 1` + `rest_choice: true` (discard the rest or put them back in any order; + `rest_keep: true`: or leave them in the same order, 756) |
 | `play_from_discard` | optional `card_type`: play a card from your discard pile not played this turn |
 | `discard_from_hand` | optional `then`: you may discard 1 hand card (keeps the 2-card minimum); if you do, resolve `then` |
 | `move_played_to_deck` | optional `element`, `position` (top/bottom): you may put one of your other cards played this turn into your deck |
@@ -445,15 +452,15 @@ Invoke isn't an effect: it's a value. `{invoke: N}` asks the class's invoke once
 
 Card input in the format Jan uses (one row per printed card): `New card #`, `Current card #` (legacy, kept as a comment), `Element`, `Cost`, `Type`, `Affiliation`, `Card text`, `Attack`, `Health`.
 
-Control structures, handled by the resolver rather than registered as effects: `if` / `then` / `else`, `by_value: <value>` + `cases: [[…], …]` (index = value, the last case for anything higher; 339), `repeat: <value>` + `effects` (e.g. "deal 2 dmg [invoke] times") and `choose_one: [[effects…], [effects…]]` (a `choose_option` prompt; an option may be `[]` for "don't"; optional `label: name` picks the option texts `cards.<id>.<name>` when a card has several choices).
+Control structures, handled by the resolver rather than registered as effects: `if` / `then` / `else`, `by_value: <value>` + `cases: [[…], …]` (index = value, the last case for anything higher; 339), `repeat: <value>` + `effects` (e.g. "deal 2 dmg [invoke] times") and `choose_one: [[effects…], [effects…]]` (a `choose_option` prompt; an option may be `[]` for "don't"; optional `label: name` picks the option texts `cards.<id>.<name>` when a card has several choices; `pick: N` asks N times, each time without the options already chosen, 243).
 
 Turn modifiers (`player.turn_modifiers`) hold "this turn" effects such as "your next spell…". They're consumed by the next spell (`engine/playing.py`) or cleared at the end of the turn. Temporary attack bonuses live on the unit (`temp_attack`) and reset at its owner's end of turn.
 
-**Values** (`values.py`): an int, `{invoke: N}`, `{count: {played: {element, other}}}`, `{count: {unique_played_elements: {other}}}`, `{count: {ally_units: {min_tier}}}`, `{count: {ally_tiers: {}}}`, `{count: {prepares_this_turn: {}}}`, `{count: {enemy_kills_this_turn: {}}}`, `{count: {opponents: {}}}` (players − 1), `{count: {discard_cards: {}}}`, `{count: {discard_element: {element}}}`, `{count: {vp: {}}}`, `{count: {elements_at_least_twice: {other}}}`, `{count: {resource: {}}}` (your class resource on the track), `{count: {kills_this_turn: {}}}` (units your cards and units destroyed this turn, any owner), `{count: {enemy_units_died_this_turn: {}}}` (other players' units that died this turn, whoever killed them), `{count: {card_kills: {}}}` (units this card destroyed so far), `{count: {last_roll: {}}}` (Highroller: your last final die result), `{count: {played: {other}}}` (without `element`: every card played this turn), `{count: {ally_units: {same_tier: true}}}` (your units on this unit's tier), `{count: {units_on_source_tier: {}}}` (every player's units on this unit's tier), `{sum: […]}`, `{mul: […]}`, `{max: […]}`, `{div_ceil: [a, b]}`, `{div_floor: [a, b]}` or `{min: [values…]}` ("max. 4" = `{min: [value, 4]}`). Unit `attack`/`health` may be values too (resolved once when the unit enters).
+**Values** (`values.py`): an int, `{invoke: N}`, `{count: {played: {element, other}}}`, `{count: {unique_played_elements: {other}}}`, `{count: {ally_units: {min_tier}}}`, `{count: {ally_tiers: {}}}`, `{count: {prepares_this_turn: {}}}`, `{count: {enemy_kills_this_turn: {}}}`, `{count: {opponents: {}}}` (players − 1), `{count: {discard_cards: {}}}`, `{count: {discard_element: {element}}}`, `{count: {vp: {}}}`, `{count: {elements_at_least_twice: {other}}}`, `{count: {resource: {}}}` (your class resource on the track), `{count: {kills_this_turn: {}}}` (units your cards and units destroyed this turn, any owner), `{count: {enemy_units_died_this_turn: {}}}` (other players' units that died this turn, whoever killed them), `{count: {card_kills: {}}}` (units this card destroyed so far), `{count: {last_roll: {}}}` (Highroller: your last final die result), `{count: {played: {other}}}` (without `element`: every card played this turn), `{count: {played: {filter: non_primary | primary, other}}}` (040), `{count: {ally_units: {same_tier: true}}}` (your units on this unit's tier), `{count: {units_on_source_tier: {}}}` (every player's units on this unit's tier), `{sum: […]}`, `{mul: […]}`, `{max: […]}`, `{div_ceil: [a, b]}`, `{div_floor: [a, b]}` or `{min: [values…]}` ("max. 4" = `{min: [value, 4]}`). Unit `attack`/`health` may be values too (resolved once when the unit enters).
 
-**Targets** (`targeting.py`): `{side: any | ally | enemy, tiers: [1, 2, 3, 4] | with_ally_units | with_ally_units_or_above}`. Tokens count as tier 1. Allies and enemies alike unless `side` says otherwise.
+**Targets** (`targeting.py`): `{side: any | ally | enemy, tiers: [1, 2, 3, 4] | with_ally_units | with_ally_units_or_above, elements: primary | non_primary | [elements…], other: true}`. Tokens count as tier 1. Allies and enemies alike unless `side` says otherwise. `elements` (units with any of them, current elements) and `other` (not the unit with this ability) are applied when the effect passes its context (`find_targets(…, ctx)`: `heal`, `heal_all`, `boost_units`; 043, 236, 783).
 
-**Conditions** (`conditions.py`): `played_this_turn {element | elements, min, other}`, `in_discard {element, min, other}`, `value_at_least {value, min}` (e.g. "invoke for 4"), `ally_tiers_at_least {min}`, `unique_played_elements_at_least {min, other}`, `played_matching {filter: non_primary | primary, min}`, `discard_count_at_least {min}`, `card_kills_at_least {min}` (units killed by this card so far), `source_on_tier {tier}`, `removed_this_turn {min}`, `ally_unit_hp_at_least {min}` (one of your units has ≥ min HP), `source_hp_at_least {min}` (the unit with this ability), `source_row_full {}` (240), `ally_units_with_elements {filter, min}` (your units with e.g. a non-primary element, the unit itself included; 243).
+**Conditions** (`conditions.py`): `played_this_turn {element | elements, min, other}`, `in_discard {element, min, other}`, `value_at_least {value, min}` (e.g. "invoke for 4"), `ally_tiers_at_least {min}`, `unique_played_elements_at_least {min, other}`, `played_matching {filter: non_primary | primary, min}`, `discard_count_at_least {min}`, `card_kills_at_least {min}` (units killed by this card so far), `source_on_tier {tier}`, `removed_this_turn {min}`, `ally_unit_hp_at_least {min}` (one of your units has ≥ min HP), `source_hp_at_least {min}` (the unit with this ability), `source_row_full {}` (240), `ally_units_with_elements {filter, min, other}` (your units with e.g. a non-primary element, the unit itself included unless `other: true`; 243), `trigger_card_matching {filter}` (the card that fired the trigger, e.g. the bought card for `on_buy`; 242).
 
 An `if` block may carry `once_per_turn: true`: it's checked every time, fires the first time its condition is true, and then stays off until the end of the turn (tracked in `player.turn_flags`, per source unit).
 
@@ -563,7 +570,7 @@ The approved layout is the **seated table** ("table v2" sketch). Keep it unless 
 
 Elements are shown as **icons**, never as colours, so they don't clash with player colours: fire = flame, water = droplet, wind = wind, lightning = bolt, shadow = moon.
 
-**Shared market** (left column). Whole cards (name, type, price, full text) stacked top → bottom: the top card is the leftmost slot (`+1`), the bottom card the rightmost (`−1`). The price badge keeps the printed cost and shows the slot modifier next to it (`5 (−1)`), while affordability uses the real price (that card is green at 4 inf). The deck pile sits above the cards and the removed pile below them (click it to see the cards that left the market; the same works for every private market); a refresh slides the cards down. Affordable cards get a green price badge, unaffordable ones are dimmed. The free refresh is a green button until used. The basic supply sits under the market.
+**Shared market** (left column). Whole cards (name, type, price, full text) stacked top → bottom: the top card is the leftmost slot (`+1`), the bottom card the rightmost (`−1`). The price badge keeps the printed cost and shows the slot modifier next to it (`5 (−1)`), while affordability uses the real price (that card is green at 4 inf). The deck pile sits above the cards and the removed pile below them (click it to see the cards that left the market; the same works for every private market); a refresh slides the cards down. Affordable cards get a green price badge, unaffordable ones are dimmed. The free refresh is a green button until used. The basic supply sits under the market: five small piles (element icon, count, price badge), click one to buy its next card.
 
 **Private markets** (right column). One button per player, side by side, in seat colour; clicking one switches to that player's 3 cards (whole cards, same layout as the shared market). Your own market is shown by default and buyable; the others are view-only.
 

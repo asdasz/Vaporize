@@ -16,7 +16,7 @@ from engine.bank import legal_bank
 from engine.context import EffectContext
 from engine.effects.economy import tax_preview
 from engine.preview import number_previews
-from engine.market import basic_price, legal_market, player_price_modifier, refresh_cost
+from engine.market import basic_pile_card, basic_price, legal_market, player_price_modifier, refresh_cost
 from engine.rules import ELEMENTS, MIN_HAND, SHARED_PRICE_MODIFIERS
 from engine.state import GameState, MarketState, PlayerState
 from engine.zones import SlotRow
@@ -113,6 +113,17 @@ def _board(catalog: Catalog, player: PlayerState) -> dict[str, Any]:
     }
 
 
+def _basic_supply(state: GameState, catalog: Catalog, viewer: int) -> dict[str, Any]:
+    """5 piles, one per element (ELEMENTS order): the next card, how many are left and the viewer's price."""
+    piles = []
+    for i, element in enumerate(ELEMENTS):
+        card = basic_pile_card(state, catalog, i)
+        count = sum(1 for c in state.basic_supply if element in catalog.card(c.def_id).elements)
+        piles.append({"element": element, "count": count, "card": card_view(card, catalog) if card else None,
+                      "price": basic_price(state, catalog, viewer, i)})
+    return {"count": len(state.basic_supply), "piles": piles}
+
+
 def _plays_left(state: GameState, catalog: Catalog, player: PlayerState) -> int:
     left = max(0, len(player.hand) - MIN_HAND)
     limit = play_limit(state, catalog, player.seat)  # 338
@@ -168,11 +179,7 @@ def build_view(state: GameState, catalog: Catalog, viewer: int) -> dict[str, Any
         "players": [_player(state, catalog, p, viewer) for p in state.players],
         "tier4": _row(state.tier4, catalog, state),
         "shared_market": _market(state.shared_market, catalog, SHARED_PRICE_MODIFIERS, player_price_modifier(state, catalog, viewer)),
-        "basic_supply": {
-            "count": len(state.basic_supply),
-            "card": card_view(state.basic_supply.top(), catalog) if state.basic_supply.top() else None,
-            "price": basic_price(state, catalog, viewer),
-        },
+        "basic_supply": _basic_supply(state, catalog, viewer),
         "pending": _pending(state, catalog, viewer),
         "legal": {
             "playable": legal_plays(state, catalog, viewer) if free else [],

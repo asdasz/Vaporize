@@ -181,6 +181,22 @@ Cards were synced with "Vaporize - cards list" (edits up to 2 Dec). These replac
 159. **338**: while it's on your board you can't play a 5th card in a turn (cards played earlier that turn count). **340** (Jan): you see the whole deck, draw up to 3 cards that have any of your non-primary elements, then the deck is shuffled.
 160. **342** checks your hand at your end of turn (before drawing). **344**: 10 inf that only buys cards this turn, spent before normal inf; it's lost at the end of the turn. **345**: the first VP loss in any turn (yours or an opponent's, also from buying with VP or 810) gives it 2 HP.
 
+### Card list update (sheet of 7 Dec 2026)
+
+Cards were synced with "Vaporize - cards list (2)" (edits up to 6 Dec). Wording-only changes were not copied. Where they disagree, these replace decisions 145 (236), 149 (242, 243), 150 (245 attack), 159 (340) and 160 (342).
+
+161. **Shared cards were renumbered** by the sheet: old 713–799 are now 720–806 (+7), old 801–811 are now 807–817 (+6), so the shared market is 720–817 with no gap. Card numbers in the decisions above this section use the **old** numbers (e.g. "803" there is SHR-809 now). Market statistics recorded before this update use the old ids too.
+162. **Basic supply** (Jan): 700–719 replace 701–712: five piles of four "Gain 2 inf" cards (cost 3), one per element (fire, water, wind, lightning, shadow). You choose the pile when buying (`Buy(market="basic", slot=pile)`). Each pile shows its count and price; an empty pile can't be bought.
+163. **756**: after drawing 1 of the 4 scouted cards you either discard the other 3 or leave them on top of your deck in the same order (no reordering any more).
+164. **783** "give another fire unit 1 HP": one of **your** other units with a fire element (printed or swapped), optional. **790** doubles only its attack damage (not effects) against units with water or wind; shields still stop the whole hit. **797**: whenever you develop any of your units (by the action or an effect, 797 itself included), that unit gains 1 HP; other players' developments don't count.
+165. **043**: when played, your other units that have any of your primary elements get +2 attack until the end of the turn (units entering later don't). **040**: +1 damage per other card played this turn with a non-primary element. **042**: +[invoke] attack (the Mage spell bonus counts).
+166. **144**: 1 VP per 2 gold paid as tax, rounded down per tax payment (3 tax = 1 VP).
+167. **236**: every unit of yours gets 1 HP and +1 attack this turn, then the units with a lightning or fire element get another 1 HP and +1 attack. **237**: 2 damage per hit (first hit free, up to 3 more at 1 heat each).
+168. **242** (no more "loses HP per heat"): whenever **you** buy a card (any market or the basic supply) that has an element other than lightning and fire, 242 gains 1 HP. Element-less cards don't count.
+169. **243** (Jan): choose one of 3 HP / +3 attack this turn / +3 heat; if you control **another** unit with a non-primary element (243 itself doesn't count), choose two **different** options.
+170. **245**: attack = the Robot invoke chart value at your current heat (0, 1, 1, 2, 2, 2, 3, 4), without the +1 heat or card bonuses; this turn's attack bonuses add.
+171. **337**: [invoke] + 1 damage per hit, still one invoke for all hits. **340**: draw up to 3 cards with a non-primary element from your discard pile; cards played this turn aren't in the discard pile yet, so they can't be taken. Nothing is shuffled. **342**: at your end of turn you choose which card to reveal (cost 8+), or reveal nothing.
+
 ## Technical
 
 1. **Engine models are stdlib dataclasses, not Pydantic.** This keeps `engine/` dependency-free and pure. Validation happens in `engine/loader.py`. Pydantic is used for HTTP/WebSocket schemas in `server/`.

@@ -1,0 +1,11 @@
+# Basic supply card 719 (no legacy number).
+id: SHR-719
+number: 719
+type: influence
+cost: 3
+elements: [shadow]
+class: shared
+source: basic
+effects:
+  - do: gain_inf
+    amount: 2

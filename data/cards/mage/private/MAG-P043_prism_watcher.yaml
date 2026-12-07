@@ -6,7 +6,7 @@ cost: 5
 elements: [lightning]
 class: mage
 source: private
-attack: 1
+attack: 2
 health: {invoke: 2}        # invoke + 2, set when it enters
-modifiers:
-  - ally_attack_bonus: 2   # your other units gain +2 attack while this unit is on the board
+effects:                   # when played: your other units with one of your primary elements get +2 attack this turn
+  - {do: boost_units, all: true, attack: 2, target: {side: ally, elements: primary, other: true}}

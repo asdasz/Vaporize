@@ -2,9 +2,13 @@
 id: ROB-P242
 number: 242
 type: unit
-cost: 7
-elements: [lightning]
+cost: 5
+elements: [wind, lightning]
 class: robot
 source: private
-attack: 3
-health: {sum: [8, {mul: [-1, {count: {resource: {}}}]}]}   # 8, minus 1 for each heat you have when played (0 heat: 8)
+attack: 2
+health: 4
+triggers:
+  on_buy:                  # whenever you buy a card with any of your non-primary elements, this unit gains 1 HP
+    - if: {trigger_card_matching: {filter: non_primary}}
+      then: [{do: heal_self, amount: 1}]

@@ -31,10 +31,17 @@ def pay_tax(ctx: EffectContext, p: dict[str, Any]) -> None:
         return
     player.resource -= tax
     ctx.emit("log.tax_paid", seat=ctx.seat, amount=tax, resource=ctx.class_def.resource.key)
-    vp = tax * sum(int(m.get("vp_per_tax", 0)) for _, u in ctx.state.units_of(ctx.seat) for m in ctx.catalog.card(u.def_id).modifiers)
+    vp = sum(_tax_vp(m["vp_per_tax"], tax) for _, u in ctx.state.units_of(ctx.seat) for m in ctx.catalog.card(u.def_id).modifiers if "vp_per_tax" in m)
     if vp:
         player.vp += vp
         ctx.emit("log.gain_vp", seat=ctx.seat, amount=vp)
+
+
+def _tax_vp(spec: Any, tax: int) -> int:
+    """`vp_per_tax: N` = N VP per resource paid; `{vp, per}` = vp VP for every `per` paid (144: 1 VP per 2 gold)."""
+    if isinstance(spec, dict):
+        return int(spec.get("vp", 1)) * (tax // int(spec.get("per", 1)))
+    return int(spec) * tax
 
 
 def tax_preview(ctx: EffectContext, per: int = 4) -> int:

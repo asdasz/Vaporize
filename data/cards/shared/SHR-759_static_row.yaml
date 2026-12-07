@@ -1,0 +1,10 @@
+# Shared market card 759 (legacy card number: 108).
+id: SHR-759
+number: 759
+type: spell
+cost: 3
+elements: [lightning]
+class: shared
+source: shared
+effects:
+  - {do: deal_damage_tier, amount: 1, status: stun, spare_allies: true}

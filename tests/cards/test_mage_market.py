@@ -65,12 +65,12 @@ def test_032_invoke_inf_and_next_fire_spell_bonus() -> None:
     assert state.players[seat].turn_modifiers == []
 
 
-def test_032_fire_spell_gets_plus_two() -> None:
+def test_032_fire_spell_gets_plus_three() -> None:
     state, seat, uids = _setup(["MAG-P032", "MAG-S009"], mana=1)
     enemy = place_unit(state, (seat + 1) % 2, 1, hp=9)
     state = _play(state, seat, uids[0], 0)
-    state = _play(state, seat, uids[1], 1, enemy.uid)  # 1 + 1 (class) + 2 = 4 damage
-    assert next(u for _, u in state.units_of((seat + 1) % 2)).current_hp == 5
+    state = _play(state, seat, uids[1], 1, enemy.uid)  # 1 + 1 (class) + 3 = 5 damage
+    assert next(u for _, u in state.units_of((seat + 1) % 2)).current_hp == 4
 
 
 def test_033_choose_one_prepare_x4_exceeds_limit() -> None:
@@ -146,17 +146,18 @@ def test_039_everything_and_no_cancel_after_draw() -> None:
         apply_action(state, catalog(), CancelChoice(seat))
     state, _ = apply_action(state, catalog(), Respond(seat, None))
     p = state.players[seat]
-    assert (p.vp, p.inf, len(p.hand)) == (1, 0, 7)  # no inf since the rework
+    assert (p.vp, p.inf, len(p.hand)) == (1, 1, 7)
 
 
 def test_040_damages_all_units_on_chosen_tier() -> None:
-    state, seat, uids = _setup(["MAG-S001", "MAG-P040"], mana=1)
+    state, seat, uids = _setup(["MAG-S001", "MAG-S005", "MAG-P040"], mana=1)
     enemy = (seat + 1) % 2
     a = place_unit(state, enemy, 2, hp=5)
     b = place_unit(state, seat, 2, hp=5)
     c = place_unit(state, enemy, 1, hp=5)
-    state = _play(state, seat, uids[0])  # one other fire card
-    state = _play(state, seat, uids[1], 1, 2)  # 1 + 1 (class) + 1 fire = 3 to tier 2
+    state = _play(state, seat, uids[0])  # fire: primary, doesn't count
+    state = _play(state, seat, uids[1])  # lightning: non-primary
+    state = _play(state, seat, uids[2], 1, 2)  # 1 + 1 (class) + 1 non-primary card = 3 to tier 2
     hp = {u.uid: u.current_hp for p in (seat, enemy) for _, u in state.units_of(p)}
     assert (hp[a.uid], hp[b.uid], hp[c.uid]) == (2, 2, 5)
 
@@ -177,32 +178,34 @@ def test_042_attack_boost_and_vp_per_attack_kill() -> None:
     enemy = (seat + 1) % 2
     mine = place_unit(state, seat, 1, hp=2)
     target = place_unit(state, enemy, 1, hp=2)
-    state = _play(state, seat, uids[0], 2)  # 2 + 1 (class) - 1 = +2 attack this turn
+    state = _play(state, seat, uids[0], 2)  # 2 + 1 (class) = +3 attack this turn
     attacker = next(u for _, u in state.units_of(seat) if u.uid == mine.uid)
-    assert attacker.attack_value == 2
+    assert attacker.attack_value == 3
     state, _ = apply_action(state, catalog(), Attack(seat, mine.uid, target.uid))
     assert state.units_of(enemy) == [] and state.players[seat].vp == 1
     state, _ = apply_action(state, catalog(), EndTurn(seat))
     assert next(u for _, u in state.units_of(seat)).temp_attack == 0
 
 
-def test_043_health_is_invoke_plus_two_and_other_units_get_plus_two_attack() -> None:
+def test_043_other_units_with_a_primary_element_get_plus_two_attack_this_turn() -> None:
     from engine.combat import unit_attack
     from engine.view import build_view
 
     state, seat, uids = _setup(["MAG-P043"], mana=2)
-    other = place_unit(state, seat, 2)
-    other.fixed_attack = 1
+    water = place_unit(state, seat, 2)  # MAG-S012: water, one of the Mage's primary elements
+    water.fixed_attack = 1
+    bolt = place_unit(state, seat, 2, "SHR-795")  # lightning: not primary
+    bolt.fixed_attack = 1
     state = _play(state, seat, uids[0], 2)
     unit = state.players[seat].tiers[1].cards()[0]
     assert unit.current_hp == 4  # 2 + 2, units get no spell bonus
-    other = next(u for _, u in state.units_of(seat) if u.uid == other.uid)
-    assert unit_attack(state, catalog(), unit) == 1  # "other units" only
-    assert unit_attack(state, catalog(), other) == 3
+    find = lambda uid: next(u for _, u in state.units_of(seat) if u.uid == uid)  # noqa: E731
+    assert unit_attack(state, catalog(), unit) == 2  # "other units" only
+    assert unit_attack(state, catalog(), find(water.uid)) == 3
+    assert unit_attack(state, catalog(), find(bolt.uid)) == 1
     assert build_view(state, catalog(), seat)["players"][seat]["tiers"]["2"][0]["attack"] == 3
-    enemy = place_unit(state, (seat + 1) % 2, 2, hp=3)
-    state, _ = apply_action(state, catalog(), Attack(seat, other.uid, enemy.uid))
-    assert state.units_of((seat + 1) % 2) == []
+    state, _ = apply_action(state, catalog(), EndTurn(seat))
+    assert unit_attack(state, catalog(), find(water.uid)) == 1  # this turn only
 
 
 def test_044_gains_2_inf_once_when_4_non_primary_cards_are_reached() -> None:

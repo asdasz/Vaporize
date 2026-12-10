@@ -22,6 +22,8 @@ def card_view(card: CardInstance, catalog: Catalog, state: GameState | None = No
         "cost": cdef.cost,
         "elements": list(elements_of(card, catalog)),
         "owner": card.owner,
+        "card_class": cdef.card_class,  # the deck it comes from (with `source`), shown on unit cards
+        "source": cdef.source,
     }
     if cdef.alt_cost:
         view["alt_cost"] = dict(cdef.alt_cost)

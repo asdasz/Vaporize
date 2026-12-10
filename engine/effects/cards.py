@@ -312,7 +312,7 @@ def bounce(ctx: EffectContext, p: dict[str, Any]) -> None:
 def resolve_market_card(ctx: EffectContext, p: dict[str, Any]) -> None:
     """Resolve the effects of a shared-market card (of `card_types`, cost <= `max_cost`) as if you played it,
     then discard that card from the market."""
-    from engine.market import reveal
+    from engine.market import fill_gap
     from engine.resolver import resolve_effects
 
     market = ctx.state.shared_market
@@ -344,7 +344,7 @@ def resolve_market_card(ctx: EffectContext, p: dict[str, Any]) -> None:
     market.row.take(uid)
     market.removed.put_bottom(card)
     ctx.emit("log.market_card_resolved", seat=ctx.seat, card=card.def_id, market="shared", slot=slot)
-    reveal(ctx.state, market, "shared", slot, ctx.events)
+    fill_gap(ctx.state, market, "shared", slot, ctx.events)
 
 
 @effect("reveal_card_for_inf")

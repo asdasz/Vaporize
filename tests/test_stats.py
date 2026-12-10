@@ -48,7 +48,7 @@ def test_buy_records_slot_modifier_and_price(tmp_path: Path) -> None:
         assert price == max(0, catalog().card(card_id).cost + modifier)
         assert (buyer, cls) == (seat, "mage")
     refills = _rows(db, "SELECT slot FROM market_events WHERE event = 'revealed' AND reason = 'refill'")
-    assert [r[0] for r in refills] == [0, 5, 2]
+    assert [r[0] for r in refills] == [0, 0, 0]  # the cards above slide down; the new card always enters on top
 
 
 def test_private_buy_and_refresh_leave(tmp_path: Path) -> None:

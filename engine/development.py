@@ -128,9 +128,11 @@ def develop_unit(
             resolve_effects(child, nodes)
             parent.adopt(child)
     # 797 "when you develop any unit, it gains 1 HP": the owner's units with `on_ally_develop` (itself included)
+    from engine.combat import find_unit
+
     for _, unit in state.units_of(seat):
         ally_nodes = catalog.card(unit.def_id).triggers.get("on_ally_develop", ())
-        if not ally_nodes or unit.is_token:
+        if not ally_nodes or unit.is_token or find_unit(state, unit.uid) is None:
             continue
         from engine.context import EffectContext
         from engine.resolver import resolve_effects

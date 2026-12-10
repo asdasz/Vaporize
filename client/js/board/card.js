@@ -2,6 +2,14 @@
 import { t } from "../i18n.js";
 import { icon } from "../icons.js";
 import { cardName, esc, rulesText, seatColor } from "./util.js";
+import { cardArt } from "./art.js";
+import { classTheme } from "./classboard.js";
+
+// Class of every seat (set on each render), so a unit card can take its owner's hero colour.
+let seatClasses = [];
+export function setSeatClasses(view) {
+  seatClasses = view.players.map((p) => p.class_id);
+}
 
 // Unit stats can be value expressions before the unit enters, e.g. {invoke: 1} → "INV+1",
 // {invoke: -1} with min_health 1 → "INV−1 (min 1)", {max: [{invoke: -1}, 1]} → "INV−1 (min 1)".
@@ -31,8 +39,9 @@ export function statText(value, minHealth = null) {
   return minHealth && typeof value === "object" ? `${text} ${t("ui.card.min_stat", { n: minHealth })}` : text;
 }
 
+// Element icons, each in a circle of its element colour (white icon), sized by the surrounding font size.
 export function elementIcons(elements) {
-  return `<span class="els">${elements.map((e) => icon(e, t(`ui.elements.${e}`))).join("")}</span>`;
+  return `<span class="els">${elements.map((e) => `<span class="el-dot" style="--el:var(--el-${e})">${icon(e, t(`ui.elements.${e}`))}</span>`).join("")}</span>`;
 }
 
 function statusBadges(status = {}) {
@@ -47,7 +56,7 @@ function tooltip(card) {
 
 // Name, type and full rules text as plain text (title attribute).
 export function fullTooltip(card) {
-  const text = rulesText(card.id).replace(/<[^>]+>/g, "");
+  const text = rulesText(card.id).replace(/<br>/g, "&#10;").replace(/<[^>]+>/g, "");
   return `${tooltip(card)}${text ? `&#10;${text}` : ""}`;
 }
 
@@ -150,26 +159,57 @@ export function playedCard(card, size = "md") {
 // opts.canSwap: show the element-swap button; opts.swap: {from, to} chosen for this card (shown on the card)
 export function handCard(card, { playable = false, blocked = false, choose = false, still = false, canSwap = false, swap = null, locked = false } = {}) {
   if (swap) card = { ...card, elements: card.elements.map((e) => (e === swap.from ? swap.to : e)) };
-  const classes = ["hcard", playable ? "playable" : "", blocked ? "blocked" : "", choose ? "choosable" : "", locked ? "locked" : ""].join(" ");
+  const classes = ["hcard", card.type === "unit" ? "ucard" : "", playable ? "playable" : "", blocked ? "blocked" : "", choose ? "choosable" : "", locked ? "locked" : ""].join(" ");
   let attrs = `draggable="true" data-hand-uid="${card.uid}" data-playable="${playable ? 1 : 0}"`;
   if (choose) attrs = `data-action="choose-card" data-uid="${card.uid}"`;
   else if (still) attrs = "";
-  const stats =
-    card.type === "unit"
-      ? `<div class="stats"><span>${icon("attack")}${statText(card.attack)}</span><span>${icon("health")}${statText(card.health, card.min_health)}</span></div>`
-      : "";
+  const swapButton = canSwap
+    ? `<button class="swap-btn ${swap ? "on" : ""}" data-action="swap-open" data-uid="${card.uid}" draggable="false" title="${t("ui.swap.button")}">⇄</button>`
+    : "";
+  if (card.type === "unit") return unitCard(card, classes, attrs, swap, swapButton, locked);
   return `
     <div class="${classes}" ${attrs} data-card="${card.uid}">
       <div class="top">
         <span class="${swap ? "swapped" : ""}">${elementIcons(card.elements)}</span>
-        ${canSwap ? `<button class="swap-btn ${swap ? "on" : ""}" data-action="swap-open" data-uid="${card.uid}" draggable="false" title="${t("ui.swap.button")}">⇄</button>` : ""}
+        ${swapButton}
         <span class="cost">${card.cost}</span>
       </div>
       <div class="name">${esc(cardName(card.id))}</div>
       <div class="type">${t(`ui.card.types.${card.type}`)}</div>
       <div class="text">${locked ? `<span class="locked-note">${t("ui.card.locked")}</span>` : ""}${rulesText(card.id)}</div>
-      ${stats}
       ${card.number ? `<div class="num">No. ${String(card.number).padStart(3, "0")}</div>` : ""}
+    </div>`;
+}
+
+// Unit cards, "stained glass" style: the owner's hero colour as background (the card's own class before it has an
+// owner), name and cost on top, the art in an arch with the elements down its left side, the rules text, the deck it
+// comes from on a ribbon, attack and HP in the bottom corners. Sizes are in em, so the zoomed card is the same card.
+// Round attack / HP badge. Invoke-based stats ("INV+3", "INV−1 (min 1)") stack as "INV" over "+3"; the whole
+// text stays in the tooltip.
+function statBadge(cls, label, text) {
+  const m = /^INV(\S*)/.exec(text);
+  const body = m ? `<small>INV</small><span>${esc(m[1])}</span>` : esc(text);
+  return `<span class="${cls} ${m ? "inv" : ""}" title="${esc(`${label}: ${text}`)}">${body}</span>`;
+}
+
+function unitCard(card, classes, attrs, swap, swapButton, locked) {
+  const owned = card.owner !== null && card.owner !== undefined && card.owner >= 0 ? seatClasses[card.owner] : null;
+  const frameClass = card.card_class && card.card_class !== "shared" ? card.card_class : owned;
+  const deck = t(`ui.card.decks.${card.source}`, { class_name: card.card_class ? t(`classes.${card.card_class}.name`) : "" });
+  // In the hand the ribbon is short (class emblem + "Market" / "Starter" / "Shared"); the zoomed card spells it out.
+  const deckShort = `${icon(classTheme(card.card_class).emblem)}${t(`ui.card.decks_short.${card.source}`)}`;
+
+  const els = card.elements.map((e) => `<span class="u-el ${swap ? "swapped" : ""}" style="--el:var(--el-${e})">${icon(e, t(`ui.elements.${e}`))}</span>`).join("");
+  return `
+    <div class="${classes}" ${attrs} data-card="${card.uid}" style="--frame:${classTheme(frameClass).bg}">
+      <div class="u-head"><span class="u-name">${esc(cardName(card.id))}</span><span class="cost">${card.cost}</span></div>
+      <div class="u-pic"><div class="u-els ${card.elements.length > 3 ? "many" : ""}">${els}</div><div class="u-art">${cardArt(card.elements)}</div>${swapButton}</div>
+      <div class="text">${locked ? `<span class="locked-note">${t("ui.card.locked")}</span>` : ""}${rulesText(card.id)}</div>
+      <div class="u-foot">
+        ${statBadge("u-atk", t("ui.card.attack"), statText(card.attack))}
+        <span class="u-deck" title="${esc(deck)}"><span class="short">${deckShort}</span><span class="full">${esc(deck)}</span></span>
+        ${statBadge("u-hp", t("ui.card.health"), statText(card.health, card.min_health))}
+      </div>
     </div>`;
 }
 

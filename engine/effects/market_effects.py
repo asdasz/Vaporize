@@ -7,7 +7,7 @@ from typing import Any
 from engine.cardview import card_view
 from engine.context import EffectContext
 from engine.effects.registry import effect
-from engine.market import market_params, reveal, slide
+from engine.market import fill_gap, market_params, slide
 from engine.prompts import Prompt
 from engine.state import MarketState
 from engine.values import resolve_value
@@ -36,7 +36,8 @@ def refresh_market(ctx: EffectContext, p: dict[str, Any]) -> None:
 
 @effect("discard_from_market", required=("market",))
 def discard_from_market(ctx: EffectContext, p: dict[str, Any]) -> None:
-    """Choose a card in the market: it goes to the market's removed pile and a new card fills its spot."""
+    """Choose a card in the market: it goes to the market's removed pile; the cards above it slide down and a new card
+    is revealed at the top."""
     name, market = _markets(ctx, p["market"])[0]
     cards = market.row.cards()
     if not cards:
@@ -56,4 +57,4 @@ def discard_from_market(ctx: EffectContext, p: dict[str, Any]) -> None:
     card = market.row.take(uid)
     market.removed.put_bottom(card)
     ctx.emit("log.market_card_discarded", seat=ctx.seat, card=card.def_id, market=name, **market_params(ctx.state, market, slot))
-    reveal(ctx.state, market, name, slot, ctx.events)
+    fill_gap(ctx.state, market, name, slot, ctx.events)

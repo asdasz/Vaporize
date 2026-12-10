@@ -52,7 +52,7 @@ function plate(view, p) {
   const current = p.seat === view.current && view.phase !== "game_over";
   const res = p.resource;
   const removed = p.removed_count
-    ? `<button class="mini-link" data-action="view-pile" data-seat="${p.seat}" data-which="removed">${icon("trash")}${p.removed_count}</button>`
+    ? `<button class="mini-link removed-btn" data-action="view-pile" data-seat="${p.seat}" data-which="removed" title="${t("ui.seat.removed_hint", { count: p.removed_count })}">${icon("trash")}${p.removed_count}</button>`
     : "";
   return `
     <div class="plate ${current ? "current" : ""}" style="--seat-color:${seatColor(p.seat)}">

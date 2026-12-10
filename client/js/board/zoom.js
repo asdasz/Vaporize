@@ -37,6 +37,13 @@ function findCard(view, uid) {
   return null;
 }
 
+// A button or field inside a card (e.g. "↑ T2", ⇄) keeps its own hover; a card that is itself a button (a basic
+// supply pile) still zooms.
+const onControl = (target, el) => {
+  const ctl = target.closest("button, select, input");
+  return Boolean(ctl) && ctl !== el && el.contains(ctl);
+};
+
 const uidOf = (el) => el.dataset.card || el.dataset.mcard || el.dataset.played || el.dataset.uid;
 
 function cancel() {
@@ -77,7 +84,7 @@ export function bindZoom(getView) {
     if (el === hoverEl) return;
     hoverEl = el;
     clearTimeout(timer);
-    if (!el || event.target.closest("button, select, input")) {
+    if (!el || onControl(event.target, el)) {
       if (overlay) close();
       return;
     }
@@ -99,7 +106,7 @@ export function bindZoom(getView) {
     }
     if (event.button !== 0) return;
     const el = event.target.closest(CARD_SELECTOR);
-    if (!el || event.target.closest("button, select, input")) return;
+    if (!el || onControl(event.target, el)) return;
     start = { x: event.clientX, y: event.clientY };
     clearTimeout(timer);
     timer = setTimeout(() => {
@@ -132,9 +139,20 @@ export function bindZoom(getView) {
   document.addEventListener("pointerdown", () => (swallowClick = false), true); // a fresh press clears it
 }
 
-// Card texts cut off by their box get a "…" marker (the hold shows the rest).
+// Card texts that don't fit their box first get a smaller font (down to ~80 %); if they still don't fit they get a
+// "…" marker (pointing at the card shows the rest).
 export function markClipped(root) {
   root.querySelectorAll(".hcard .text, .mcard .mtext").forEach((el) => {
-    el.classList.toggle("clipped", el.scrollHeight > el.clientHeight + 1);
+    el.style.fontSize = "";
+    const fits = () => el.scrollHeight <= el.clientHeight + 1;
+    if (!fits() && el.clientHeight > 0) {
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      const min = size * 0.8;
+      while (!fits() && size > min) {
+        size -= 0.5;
+        el.style.fontSize = `${size}px`;
+      }
+    }
+    el.classList.toggle("clipped", !fits());
   });
 }

@@ -75,9 +75,11 @@ def resolve_played_card(ctx: EffectContext, card: CardInstance) -> None:
 
 def run_card_played_triggers(ctx: EffectContext) -> None:
     """Units with an `on_card_played` trigger react after each card their owner plays."""
+    from engine.combat import find_unit
+
     for _, unit in ctx.state.units_of(ctx.seat):
         nodes = ctx.catalog.card(unit.def_id).triggers.get("on_card_played", ())
-        if nodes and not unit.is_token:
+        if nodes and not unit.is_token and find_unit(ctx.state, unit.uid):
             child = ctx.child(unit)
             resolve_effects(child, nodes)
             ctx.adopt(child)

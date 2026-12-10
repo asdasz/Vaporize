@@ -45,6 +45,10 @@ def _run_unit_triggers(
     for _, unit in state.units_of(seat):
         if unit.is_token:
             continue
+        # A unit killed by an earlier ability in this same step (e.g. 245 exploding after a start-of-turn prepare)
+        # doesn't use its own ability any more.
+        if not any(u.uid == unit.uid for _, u in state.units_of(seat)):
+            continue
         nodes = catalog.card(unit.def_id).triggers.get(trigger, ())
         if nodes:
             _run(state, catalog, seat, unit, nodes, events, answers)

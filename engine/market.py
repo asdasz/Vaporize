@@ -88,6 +88,16 @@ def reveal(state: GameState, market: MarketState, name: str, slot: int, events: 
     events.append(Event("log.market_revealed", {"market": name, "card": card.def_id, **market_params(state, market, slot)}))
 
 
+def fill_gap(state: GameState, market: MarketState, name: str, slot: int, events: list[Event]) -> None:
+    """A card left `slot` (bought, discarded, resolved): the cards above it (the "+1" side) slide one spot down
+    to close the gap and a new card is revealed in the top spot (slot 0), like a refresh."""
+    slots = market.row.slots
+    for i in range(slot, 0, -1):
+        slots[i] = slots[i - 1]
+    slots[0] = None
+    reveal(state, market, name, 0, events)
+
+
 def _card_at(state: GameState, seat: int, market: str, slot: int, catalog: Catalog | None = None) -> CardInstance | None:
     if market == "basic":
         return basic_pile_card(state, catalog, slot) if catalog is not None else None
@@ -148,8 +158,8 @@ def _pay(
 def buy(
     state: GameState, catalog: Catalog, seat: int, market: str, slot: int, events: list[Event], pay: str = "inf"
 ) -> None:
-    """Pay the price (or the card's alternative VP cost); the card goes to your discard pile and a new card
-    is revealed in its place."""
+    """Pay the price (or the card's alternative VP cost); the card goes to your discard pile, the cards above it slide
+    down one spot and a new card is revealed at the top (slot 0)."""
     cost = check_buy(state, catalog, seat, market, slot, pay)
     player = state.players[seat]
     if market == "basic":  # the next card of the chosen element's pile, printed price, nothing revealed
@@ -168,7 +178,7 @@ def buy(
     card.owner = seat
     _pay(state, catalog, seat, card, cost, pay, market, events, slot)
     player.discard.put_bottom(card)
-    reveal(state, m, market, slot, events)
+    fill_gap(state, m, market, slot, events)
     _buy_triggers(state, catalog, seat, card, events)
 
 
@@ -176,13 +186,14 @@ def _buy_triggers(state: GameState, catalog: Catalog, buyer: int, card: CardInst
     """Units react to a buy: `on_other_buy` when another player buys a card (e.g. 137 "gain 1 gold"), `on_buy`
     when their owner does (242); `ctx.trigger["card"]` is the bought card's id."""
     from engine.context import EffectContext  # local imports: resolver imports the effects package
+    from engine.combat import find_unit
     from engine.resolver import resolve_effects
 
     for player in state.players:
         trigger = "on_buy" if player.seat == buyer else "on_other_buy"
         for _, unit in state.units_of(player.seat):
             nodes = catalog.card(unit.def_id).triggers.get(trigger, ())
-            if nodes and not unit.is_token:
+            if nodes and not unit.is_token and find_unit(state, unit.uid):
                 ctx = EffectContext(state, catalog, player.seat, unit, events)
                 ctx.trigger = {"card": card.def_id}
                 resolve_effects(ctx, nodes)

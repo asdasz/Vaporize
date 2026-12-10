@@ -54,11 +54,12 @@ def change_resource(ctx: EffectContext, amount: int = 0, *, set_to: int | None =
 
 
 def _unit_triggers(ctx: EffectContext, trigger: str) -> None:
+    from engine.combat import find_unit
     from engine.resolver import resolve_effects  # local import: resolver imports the effects package
 
     for _, unit in list(ctx.state.units_of(ctx.seat)):
         nodes = ctx.catalog.card(unit.def_id).triggers.get(trigger, ())
-        if nodes and not unit.is_token:
+        if nodes and not unit.is_token and find_unit(ctx.state, unit.uid):  # not if an earlier trigger killed it
             child = ctx.as_seat(ctx.seat, unit)
             resolve_effects(child, nodes)
             ctx.adopt(child)

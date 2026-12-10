@@ -23,6 +23,8 @@ on the server to Turso when `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` are set.
 | `price`, `modifier`, `vp_paid` | inf paid, the shared slot modifier (+1 / 0 / −1), VP paid for alternative-cost buys |
 | `reason` | `revealed`: `setup` (on the table when the game started) or `refill`; `left`: `refresh`, `discarded`, `resolved` |
 
+Since 8 Dec 2026 a card leaving a market (bought, discarded, resolved) makes the cards above it slide down one spot and the new card enters at the top, so `refill` reveals are always slot 0. Slides themselves aren't recorded; a `bought` row's `slot` / `modifier` is where the card was when it was bought. Rows written before 7 Dec 2026 use the old shared card numbers (see `docs/DECISIONS.md` 161).
+
 ## Example queries
 
 How each shared-market card was bought (at +1, at the printed price, at −1):

@@ -389,3 +389,20 @@ def test_start_of_turn_prepare_asks_the_robot() -> None:
         apply_action(state, catalog(), CancelChoice(0))
     state = _do(state, Respond(1, 1))
     assert state.current == 1 and state.players[1].resource == 3
+
+
+def test_a_unit_killed_at_the_start_of_turn_loses_its_own_start_of_turn_ability() -> None:
+    """782's prepare takes the heat to 7, 245 explodes and kills an apprentice that would prepare next: it doesn't."""
+    state = make_game(classes=["mage", "robot"])
+    if state.current != 0:
+        state = make_game(classes=["mage", "robot"], seed=2)
+    place_unit(state, 1, 1, "SHR-782", hp=3)
+    place_unit(state, 1, 2, "ROB-P245", hp=6)
+    apprentice = place_unit(state, 1, 2, "MAG-S012", hp=1)  # start of turn: prepare
+    state.players[1].resource = 6
+    state, _ = apply_action(state, catalog(), EndTurn(0))
+    state, _ = apply_action(state, catalog(), Respond(1, 0))  # 782: gain 1 heat -> 7 -> 245 explodes
+    assert state.pending.prompt.kind == "split_damage"
+    state, _ = apply_action(state, catalog(), Respond(1, {apprentice.uid: 7}))
+    assert state.pending is None  # no prepare question from the dead apprentice
+    assert state.current == 1 and state.players[1].resource == 7 and _unit(state, apprentice.uid) is None

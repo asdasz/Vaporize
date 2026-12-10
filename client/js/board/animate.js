@@ -5,7 +5,7 @@
 //   fly to the owner's discard pile when destroyed
 // - hand: drawn cards come out of your deck pile (one after the other)
 // - markets: a bought card is shown in the middle of the screen, then flies to the buyer's discard pile
-//   (shorter for your own buys); the new card appears in the same slot;
+//   (shorter for your own buys); the cards above it slide down and the new one comes out of the deck on top;
 //   on refresh the cards slide down, the bottom one flies to the removed pile, the new one comes from the deck
 // - end of turn: played cards fly to the discard pile
 // - destroyed unit: bursts in place (everyone sees it), then flies to the owner's discard pile
@@ -329,16 +329,15 @@ function animateMarkets(root, before, view) {
     seen.add(uid);
     const old = before.cards.get(uid);
     if (old) {
-      if (old.slot !== el.dataset.slot) flyFrom(el, old.rect); // slid to another slot (refresh)
+      if (old.slot !== el.dataset.slot) flyFrom(el, old.rect); // slid to another slot (refresh, buy)
       return;
     }
     const key = rowKey(el);
     const deck = key && before.piles.get(`${key}-deck`);
     const nowDeck = key && root.querySelector(`[data-pile="${key}-deck"] b`);
     if (!deck || !nowDeck || Number(nowDeck.textContent) >= deck.count) return; // e.g. switched private-market tab
-    // Refresh: the new card comes out of the deck. Buy: it simply appears in the bought card's slot.
-    if (pileGrew(root, before, `${key}-removed`)) flyFrom(el, deck.rect, { scale: 0.6 });
-    else popIn(el, 250);
+    // Refresh or buy: the new card comes out of the deck (onto the top spot).
+    flyFrom(el, deck.rect, { scale: 0.6 });
   });
   for (const [uid, old] of before.cards) {
     if (seen.has(uid)) continue;

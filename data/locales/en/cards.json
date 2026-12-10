@@ -57,7 +57,7 @@
   },
   "MAG-P033": {
     "name": "MAG 033 · Influence",
-    "text": "Choose one: gain 4 inf; or draw 2 cards; or **prepare** ×4 (can exceed your mana limit).",
+    "text": "Choose one:\n• gain 4 inf\n• draw 2 cards\n• **prepare** ×4 (can exceed your mana limit)",
     "options": [
       "Gain 4 inf",
       "Draw 2 cards",
@@ -74,7 +74,7 @@
   },
   "MAG-P036": {
     "name": "MAG 036 · Spell",
-    "text": "Choose one: deal [**invoke**] damage to a single unit; or deal [**invoke**] + 2 damage **split** among units on tiers where you have units.",
+    "text": "Choose one:\n• deal [**invoke**] damage to a single unit\n• deal [**invoke**] + 2 damage **split** among units on tiers where you have units",
     "options": [
       "Invoke damage to a single unit",
       "Invoke + 2 damage split among units on tiers with your units"
@@ -322,7 +322,7 @@
   },
   "ROB-P243": {
     "name": "ROB 243 · Unit",
-    "text": "**When played**, choose one: gain 3 HP; gain 3 attack this turn; or gain 3 heat. If you control another unit with any of your non-primary elements, choose 2 different options instead.",
+    "text": "**When played**, choose one:\n• gain 3 HP\n• gain 3 attack this turn\n• gain 3 heat\nIf you control another unit with any of your non-primary elements, choose 2 different options instead.",
     "options": [
       "Gain 3 HP",
       "Gain 3 attack this turn",
@@ -387,7 +387,7 @@
   },
   "HRL-P331": {
     "name": "HRL 331 · Influence",
-    "text": "Choose one: gain 3 inf; or gain 5 inf and lose 1 VP.",
+    "text": "Choose one:\n• gain 3 inf\n• gain 5 inf and lose 1 VP",
     "options": [
       "Gain 3 inf",
       "Gain 5 inf and lose 1 VP"
@@ -643,7 +643,7 @@
   },
   "SHR-748": {
     "name": "SHR 748 · Influence",
-    "text": "Play another influence card from your discard pile, or gain 2 inf.",
+    "text": "Choose one:\n• play another influence card from your discard pile\n• gain 2 inf",
     "options": [
       "Play an influence card from your discard pile",
       "Gain 2 inf"
@@ -943,7 +943,7 @@
   },
   "SHR-817": {
     "name": "SHR 817 · Spell",
-    "text": "Choose one: gain 3 inf; or gain 1 VP.",
+    "text": "Choose one:\n• gain 3 inf\n• gain 1 VP",
     "options": [
       "Gain 3 inf",
       "Gain 1 VP"

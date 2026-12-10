@@ -4,7 +4,7 @@
 // removed pile below the row and a new card comes out of the deck above it.
 import { t } from "../i18n.js";
 import { icon } from "../icons.js";
-import { marketCard } from "./card.js";
+import { elementIcons, fullTooltip, marketCard } from "./card.js";
 import { esc, seatColor } from "./util.js";
 
 const deckPile = (key, m) => `
@@ -53,8 +53,8 @@ function basicSupply(view, legal) {
       const can = buyable.has(i);
       const attrs = can ? `data-action="buy" data-market="basic" data-slot="${i}"` : "";
       return `<button class="basic-pile ${can ? "buyable" : ""} ${p.count ? "" : "empty"}" ${attrs} ${p.card ? `data-card="${p.card.uid}"` : ""}
-          title="${t(`ui.elements.${p.element}`)}" ${p.count ? "" : "disabled"}>
-          ${icon(p.element)}<b>${p.count}</b><span class="price ${can ? "ok" : ""}">${p.price ?? "–"}</span></button>`;
+          title="${p.card ? fullTooltip(p.card) : t(`ui.elements.${p.element}`)}" ${p.count ? "" : "disabled"}>
+          ${elementIcons([p.element])}<b>${p.count}</b><span class="price ${can ? "ok" : ""}">${p.price ?? "–"}</span></button>`;
     })
     .join("");
   return `

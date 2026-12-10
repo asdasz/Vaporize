@@ -9,6 +9,7 @@ import { numberLabel, previewLine } from "./board/prompt.js";
 const app = document.getElementById("app");
 
 const store = {
+  handSort: loadHandSort(), // hand order: type | cost | element | custom
   online: null, // {code, token} when playing in an online room (you only ever see your own seat)
   room: null, // the room's lobby view while it hasn't started
   roomVersion: null, // last room/game version seen (polling)
@@ -63,14 +64,46 @@ function saveHandOrder(uids) {
   }
 }
 
-// Default hand order: influence, then spells, then units (by card number). Once you drag cards around, your
-// order is kept; cards you draw later are added on the right, in the default order.
+// Hand sorting (a setting kept in this browser, localStorage): by type (influence, spells, units), by cost or by
+// element, always applied; or "custom": your own drag-and-drop order, new cards added on the right (by type).
+// Dragging a card in a sorted hand switches to "custom" from that order.
 const TYPE_ORDER = { influence: 0, spell: 1, unit: 2 };
-const byType = (a, b) => (TYPE_ORDER[a.type] ?? 9) - (TYPE_ORDER[b.type] ?? 9) || (a.number || 0) - (b.number || 0);
+const ELEMENT_ORDER = ["fire", "water", "wind", "lightning", "shadow"];
+const byNumber = (a, b) => (a.number || 0) - (b.number || 0);
+const byType = (a, b) => (TYPE_ORDER[a.type] ?? 9) - (TYPE_ORDER[b.type] ?? 9) || a.cost - b.cost || byNumber(a, b);
+const elementRank = (c) => (c.elements.length >= 5 ? 5 : c.elements.length ? ELEMENT_ORDER.indexOf(c.elements[0]) : 6);
+const SORTS = {
+  type: byType,
+  cost: (a, b) => a.cost - b.cost || byType(a, b),
+  element: (a, b) => elementRank(a) - elementRank(b) || byType(a, b),
+};
+export const HAND_SORTS = ["type", "cost", "element", "custom"];
+
+function loadHandSort() {
+  try {
+    const saved = localStorage.getItem("vaporize.handSort");
+    if (HAND_SORTS.includes(saved)) return saved;
+  } catch {
+    /* storage unavailable */
+  }
+  return "type";
+}
+
+function saveHandSort(mode) {
+  try {
+    localStorage.setItem("vaporize.handSort", mode);
+  } catch {
+    /* storage unavailable */
+  }
+}
 
 function applyHandOrder(view) {
   const hand = view.players[view.you].hand;
   if (!hand) return;
+  if (store.handSort !== "custom") {
+    hand.sort(SORTS[store.handSort] || byType);
+    return;
+  }
   const saved = loadHandOrder();
   if (!saved.length) {
     hand.sort(byType);
@@ -520,8 +553,18 @@ const handlers = {
   setHandOrder: (uids) => {
     if (uids) {
       saveHandOrder(uids);
+      store.handSort = "custom"; // dragging a card keeps your own order from now on
+      saveHandSort("custom");
       applyHandOrder(store.view);
     }
+    draw();
+  },
+  setHandSort: (mode) => {
+    if (!HAND_SORTS.includes(mode)) return;
+    if (mode === "custom" && store.view?.players[store.view.you].hand) saveHandOrder(store.view.players[store.view.you].hand.map((c) => c.uid));
+    store.handSort = mode;
+    saveHandSort(mode);
+    if (store.view) applyHandOrder(store.view);
     draw();
   },
   newGame: () => showStart(),

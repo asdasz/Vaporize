@@ -25,15 +25,30 @@ def test_buy_private_card_goes_to_discard_and_reveals_new() -> None:
     state = make_game()
     seat = state.current
     p = state.players[seat]
+    top = p.private_market.row.slots[0]
     card = p.private_market.row.slots[1]
     cost = catalog().card(card.def_id).cost
     p.inf = cost
     state, events = apply_action(state, catalog(), Buy(seat, "private", 1))
     p = state.players[seat]
-    assert p.inf == 0 and p.discard.find(card.uid) and p.private_market.row.slots[1] is not None
+    assert p.inf == 0 and p.discard.find(card.uid)
+    assert p.private_market.row.slots[1].uid == top.uid and p.private_market.row.slots[0] is not None  # slid down
     assert len(p.private_market.deck) == 11
     assert state.undo_stack == []  # a new card was revealed: can't undo
     assert [e.key for e in events][-1] == "log.market_revealed"
+
+
+def test_shared_buy_slides_the_cards_above_down_and_reveals_on_top() -> None:
+    state = make_game()
+    seat = state.current
+    ids = ["SHR-720", "SHR-721", "SHR-722", "SHR-723", "SHR-724", "SHR-725"]
+    _shared(state, ids, deck=["SHR-730"])
+    before = [c.uid for c in state.shared_market.row.slots]
+    state.players[seat].inf = 30
+    state, _ = apply_action(state, catalog(), Buy(seat, "shared", 3))
+    row = state.shared_market.row.slots
+    assert row[0].def_id == "SHR-730"  # new card in the "+1" spot
+    assert [c.uid for c in row[1:]] == before[:3] + before[4:]  # 0-2 slid down one spot, 4-5 stay
 
 
 def test_buy_needs_enough_inf() -> None:

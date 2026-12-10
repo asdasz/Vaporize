@@ -1,4 +1,17 @@
 :root {
+  /* Unit cards (printed palette, the same in light and dark mode) */
+  --card-gold: #c9a65a;
+  --card-cream: #f3e7c4;
+  --card-ink: #3a2a05;
+  --card-coin: #e3b341;
+  --card-coin-edge: #f6e3a2;
+  --card-hp: #b8322a;
+  --card-hp-edge: #f0a9a0;
+  --el-fire: #d9532c;
+  --el-water: #2f6fb3;
+  --el-wind: #3f9c7a;
+  --el-lightning: #c99a12;
+  --el-shadow: #5b4a8a;
   --bg: #f4f3ef;
   --surface: #ffffff;
   --surface-2: #ebe9e3;

@@ -40,7 +40,7 @@ def lose_vp(ctx: EffectContext, amount: int, reason: str | None = None) -> int:
     if lost > 0:
         for _, unit in list(ctx.state.units_of(ctx.seat)):
             nodes = ctx.catalog.card(unit.def_id).triggers.get("on_vp_lost", ())
-            if nodes and not unit.is_token:
+            if nodes and not unit.is_token and find_unit(ctx.state, unit.uid):
                 child = ctx.as_seat(ctx.seat, unit)
                 resolve_effects(child, nodes)
                 ctx.adopt(child)

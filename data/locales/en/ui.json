@@ -88,7 +88,14 @@
     "tax": "End-of-turn tax: {amount} {resource_name}",
     "any_tier": "One attack without tier restrictions",
     "buy_inf": "+{amount} for buying",
-    "buy_inf_hint": "This inf can only be spent on buying cards this turn."
+    "buy_inf_hint": "This inf can only be spent on buying cards this turn.",
+    "sort": {
+      "label": "Sort hand",
+      "type": "By type",
+      "cost": "By cost",
+      "element": "By element",
+      "custom": "My order"
+    }
   },
   "side": {
     "log": "Log",
@@ -109,7 +116,19 @@
     "stored": "{amount} {resource_name} on this unit",
     "invoke_stat_minus": "INV−{n}",
     "min_stat": "(min {n})",
-    "max_stat": "(max {n})"
+    "max_stat": "(max {n})",
+    "decks": {
+      "starter": "{class_name} starter",
+      "private": "{class_name} market",
+      "shared": "Shared market",
+      "basic": "Basic supply"
+    },
+    "decks_short": {
+      "starter": "Starter",
+      "private": "Market",
+      "shared": "Shared",
+      "basic": "Basic"
+    }
   },
   "elements": {
     "fire": "Fire",
@@ -245,7 +264,8 @@
     "prepare": "Prepare",
     "invoke": "Invoke",
     "shared_removed_title": "Shared market · cards that left it ({count})",
-    "private_removed_title": "{name}'s private market · cards that left it ({count})"
+    "private_removed_title": "{name}'s private market · cards that left it ({count})",
+    "removed_hint": "{count} card(s) removed from the game: click to see them"
   },
   "bank": {
     "title": "{card_name}: {amount} {resource_name} on it",

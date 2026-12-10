@@ -16,7 +16,8 @@ export const resourceName = (key) => t(`ui.resources.${key}`);
 export function rulesText(id) {
   const text = raw(`cards.${id}.text`);
   if (typeof text !== "string") return "";
-  return esc(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  // **bold**; line breaks (e.g. "Choose one:" options, one per line) become <br>.
+  return esc(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
 }
 
 export function winnerNames(view, seats) {

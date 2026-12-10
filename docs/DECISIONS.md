@@ -197,6 +197,12 @@ Cards were synced with "Vaporize - cards list (2)" (edits up to 6 Dec). Wording-
 170. **245**: attack = the Robot invoke chart value at your current heat (0, 1, 1, 2, 2, 2, 3, 4), without the +1 heat or card bonuses; this turn's attack bonuses add.
 171. **337**: [invoke] + 1 damage per hit, still one invoke for all hits. **340**: draw up to 3 cards with a non-primary element from your discard pile; cards played this turn aren't in the discard pile yet, so they can't be taken. Nothing is shuffled. **342**: at your end of turn you choose which card to reveal (cost 8+), or reveal nothing.
 
+### Feedback round (8 Dec 2026)
+
+172. **Market buys** (Jan): when a card leaves a market (bought, or discarded / resolved by a card effect), the cards above it slide one spot down and the new card is revealed in the top spot (shared: the "+1" slot), on the shared and private markets alike. Cards below the gap don't move.
+173. **Start / end of turn abilities** of a unit that an earlier ability killed in the same step (e.g. a start-of-turn prepare takes the Robot to 7 heat and 245 explodes) don't happen. The same check applies to every "whenever …" unit trigger.
+174. **Statistics database** (Jan: per appearance and per buy, shared and private): already recorded by `server/stats.py` (`market_events`: `revealed`, `bought`, `bought_vp`, `left`); see `docs/STATS.md` for buy-rate queries.
+
 ## Technical
 
 1. **Engine models are stdlib dataclasses, not Pydantic.** This keeps `engine/` dependency-free and pure. Validation happens in `engine/loader.py`. Pydantic is used for HTTP/WebSocket schemas in `server/`.

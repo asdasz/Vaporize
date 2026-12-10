@@ -63,12 +63,21 @@ function chips(view, store) {
   return `<div class="chips">${out.join("")}</div>`;
 }
 
-function turnButtons(view, myTurn) {
+// How the hand is sorted (a browser setting; dragging a card switches to your own order).
+function handSort(store) {
+  const options = ["type", "cost", "element", "custom"]
+    .map((m) => `<option value="${m}" ${store.handSort === m ? "selected" : ""}>${t(`ui.panel.sort.${m}`)}</option>`)
+    .join("");
+  return `<label class="hand-sort">${t("ui.panel.sort.label")}<select data-change="hand-sort">${options}</select></label>`;
+}
+
+function turnButtons(view, myTurn, store) {
   const { can_undo: canUndo, undo_card: undoCard, undo_count: undoCount } = view.legal;
   const undoHint = undoCard ? t("ui.panel.undo_hint", { card_name: cardName(undoCard) }) : "";
   const off = (on) => (on ? "" : "disabled");
   return `
     <div class="turn-buttons">
+      ${handSort(store)}
       <button data-action="undo" title="${undoHint}" ${off(myTurn && canUndo)}>${icon("undo")}${t("ui.panel.undo")}</button>
       <button data-action="cancel-turn" title="${t("ui.panel.cancel_hint")}" ${off(myTurn && undoCount > 0)}>${icon("cancel")}${t("ui.panel.cancel_turn")}</button>
       <button class="end-turn ${myTurn ? "go" : ""}" data-action="end-turn" title="${t("ui.panel.end_turn_hint")}" ${off(myTurn)}>${icon("check")}${t("ui.panel.end_turn")}</button>
@@ -105,7 +114,7 @@ export function playerPanel(view, store) {
         <div class="hand-row">
           ${chips(view, store)}
           <div class="hand">${hand}${filler}</div>
-          ${turnButtons(view, myTurn)}
+          ${turnButtons(view, myTurn, store)}
         </div>
       </div>
     </div>`;

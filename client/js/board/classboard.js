@@ -249,7 +249,7 @@ export function boardStrip(view, p) {
   const devInf = (p.develop_inf ? `<small class="dev-inf" title="${t("ui.panel.develop_inf_hint")}">${t("ui.panel.develop_inf", { amount: p.develop_inf })}</small>` : "")
     + (p.buy_inf ? `<small class="dev-inf" title="${t("ui.panel.buy_inf_hint")}">${t("ui.panel.buy_inf", { amount: p.buy_inf })}</small>` : "");
   const removed = p.removed_count
-    ? `<button class="mini-link" data-action="view-pile" data-seat="${p.seat}" data-which="removed">${icon("trash")}${p.removed_count}</button>`
+    ? `<button class="mini-link removed-btn" data-action="view-pile" data-seat="${p.seat}" data-which="removed" title="${t("ui.seat.removed_hint", { count: p.removed_count })}">${icon("trash")}${p.removed_count}</button>`
     : "";
   return `
     <div class="cbs" style="--cb-bg:${theme.bg}">

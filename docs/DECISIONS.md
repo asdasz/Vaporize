@@ -203,6 +203,11 @@ Cards were synced with "Vaporize - cards list (2)" (edits up to 6 Dec). Wording-
 173. **Start / end of turn abilities** of a unit that an earlier ability killed in the same step (e.g. a start-of-turn prepare takes the Robot to 7 heat and 245 explodes) don't happen. The same check applies to every "whenever …" unit trigger.
 174. **Statistics database** (Jan: per appearance and per buy, shared and private): already recorded by `server/stats.py` (`market_events`: `revealed`, `bought`, `bought_vp`, `left`); see `docs/STATS.md` for buy-rate queries.
 
+### Polish (11 Dec 2026)
+
+175. **Polish translation** (Jan): the whole game (cards, character boards, keywords, interface, log, questions, errors), with every mechanic in Polish (glossary in `CLAUDE.md`, Internationalisation). The language is picked from a list of all available languages (more may come), remembered in the browser; default = the browser's language if the game has it.
+176. **Unit cards** (Jan): back to the plain card look (the "stained glass" design D was tried and removed); element circles stay.
+
 ## Technical
 
 1. **Engine models are stdlib dataclasses, not Pydantic.** This keeps `engine/` dependency-free and pure. Validation happens in `engine/loader.py`. Pydantic is used for HTTP/WebSocket schemas in `server/`.

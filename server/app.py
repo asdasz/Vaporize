@@ -5,6 +5,7 @@ Run from the repository root:  uvicorn server.app:app --reload --reload-dir engi
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from collections.abc import Awaitable, Callable
 from typing import Any
@@ -50,6 +51,19 @@ def create_game(req: CreateGameRequest) -> dict[str, Any]:
 def health() -> dict[str, Any]:
     """For the hosting platform's health check."""
     return {"ok": True}
+
+
+@app.get("/api/languages", response_model=None)
+def list_languages() -> dict[str, Any]:
+    """Every locale folder in data/locales with its own name (ui.json `language.name`), for the language picker.
+    Adding a language = adding a folder."""
+    out = []
+    for folder in sorted((ROOT / "data" / "locales").iterdir()):
+        ui = folder / "ui.json"
+        if folder.is_dir() and ui.exists():
+            name = json.loads(ui.read_text(encoding="utf-8")).get("language", {}).get("name", folder.name)
+            out.append({"code": folder.name, "name": name})
+    return {"languages": out}
 
 
 @app.get("/api/dev/classes", response_model=None)

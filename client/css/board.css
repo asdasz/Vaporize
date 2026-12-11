@@ -544,45 +544,6 @@ button.class-name:hover { color: var(--accent); }
 .cb-dice .cb-band .ic { width: 10px; height: 10px; }
 .cb-sub-head { margin-top: 10px; }
 
-/* Unit cards: "stained glass" (hero colour, art in an arch, elements on its left, deck ribbon, attack / HP corners).
-   Every size is in em of the card's font size (10px in the hand), so the zoomed card is the same card, bigger. */
-.hcard.ucard { font-size: 10px; width: 12.4em; height: 17.2em; min-height: 0; padding: 0.3em; gap: 0.35em; display: flex; flex-direction: column;
-  background: var(--frame, #2d2f36); border: 0.2em solid var(--card-gold); border-radius: 0.9em; color: var(--card-cream); overflow: hidden; }
-.mat .hand > .hcard.ucard { width: auto; }
-.hcard.ucard.zoomed { font-size: 19.4px; width: 12.4em; height: auto; min-height: 17.2em; padding: 0.3em; gap: 0.35em; }
-.hcard.ucard .u-head { display: flex; align-items: center; gap: 0.3em; min-height: 2.1em; }
-.hcard.ucard .u-name { flex: 1; min-width: 0; padding-left: 0.35em; font-size: 0.92em; font-weight: 600; line-height: 1.12; overflow: hidden;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-.hcard.ucard .cost { flex-shrink: 0; width: 1.75em; height: 1.75em; font-size: 1.2em; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  background: var(--card-coin); color: var(--card-ink); border: 0.12em solid var(--card-coin-edge); font-weight: 600; }
-.hcard.ucard .u-pic { position: relative; flex-shrink: 0; height: 6.6em; padding-left: 2em; }
-.hcard.ucard .u-art { height: 100%; border: 0.15em solid var(--card-gold); border-radius: 3.3em 3.3em 0.4em 0.4em; overflow: hidden; }
-.hcard.ucard .art-svg { display: block; width: 100%; height: 100%; }
-.hcard.ucard .u-els { position: absolute; top: 0.1em; left: 0; display: flex; flex-direction: column; gap: 0.25em; }
-.hcard.ucard .u-el { width: 1.65em; height: 1.65em; border-radius: 50%; background: var(--el); border: 0.12em solid var(--card-cream); display: flex; align-items: center; justify-content: center; }
-.hcard.ucard .u-els.many { gap: 0.1em; top: 0; }
-.hcard.ucard .u-els.many .u-el { width: 1.22em; height: 1.22em; border-width: 0.1em; }
-.hcard.ucard .u-el .ic { width: 62%; height: 62%; stroke: #fff; }
-.hcard.ucard .u-el.swapped { outline: 0.15em solid var(--accent); }
-.hcard.ucard .swap-btn { position: absolute; top: 0.3em; right: 0.3em; }
-.hcard.ucard .text { flex: 1; min-height: 0; padding: 0 0.4em; font-size: 0.95em; line-height: 1.25; color: var(--card-cream); text-align: center; overflow: hidden; }
-.hcard.ucard.zoomed .text { flex: none; overflow: visible; }
-.hcard.ucard .text b { font-weight: 600; color: #fff; }
-.hcard.ucard .u-foot { display: flex; align-items: center; gap: 0.25em; margin-top: auto; flex-shrink: 0; }
-.hcard.ucard .u-deck { flex: 1; min-width: 0; height: 1.7em; padding: 0 0.3em; border-radius: 0.3em; background: var(--card-gold); color: var(--card-ink);
-  font-size: 0.85em; font-weight: 600; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
-.hcard.ucard .u-atk, .hcard.ucard .u-hp { flex-shrink: 0; width: 1.9em; height: 1.9em; font-size: 1.1em; font-weight: 600; border-radius: 50%;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; white-space: nowrap; line-height: 1; }
-.hcard.ucard .inv { font-size: 0.95em; }
-.hcard.ucard .inv small { font-size: 0.5em; font-weight: 600; letter-spacing: 0.02em; }
-.hcard.ucard .u-atk { background: var(--card-coin); color: var(--card-ink); border: 0.12em solid var(--card-coin-edge); }
-.hcard.ucard .u-hp { background: var(--card-hp); color: #fff; border: 0.12em solid var(--card-hp-edge); }
-.hcard.ucard .u-deck .short { display: inline-flex; align-items: center; gap: 0.25em; }
-.hcard.ucard .u-deck .short .ic { width: 1.15em; height: 1.15em; stroke: var(--card-ink); }
-.hcard.ucard .u-deck .full, .hcard.ucard.zoomed .u-deck .short { display: none; }
-.hcard.ucard.zoomed .u-deck .full { display: inline; }
-.hcard.ucard .locked-note { display: block; color: var(--card-coin); }
-.hcard.ucard .text.clipped::after { color: var(--card-cream); background: linear-gradient(to right, transparent, var(--frame, #2d2f36) 55%); }
 .hand-sort { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--text-2); }
 .mat .hand-sort { color: #f3ecdc; }
 .mat .turn-buttons .hand-sort { margin-bottom: auto; }

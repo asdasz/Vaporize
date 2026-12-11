@@ -58,3 +58,8 @@ def test_room_flow_over_http() -> None:
     assert view["you"] == 1
     assert client.post(f"/api/rooms/{code}/actions", json={"type": "end_turn"}, headers=tokens[view["current"]]).json()["ok"]
     assert client.get(f"/api/dev/games/{code}/view", params={"seat": 1}).status_code == 404
+
+
+def test_languages_are_the_locale_folders() -> None:
+    langs = TestClient(app).get("/api/languages").json()["languages"]
+    assert {"code": "en", "name": "English"} in langs and {"code": "pl", "name": "Polski"} in langs

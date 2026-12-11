@@ -1,0 +1,952 @@
+{
+  "MAG-S001": {
+    "name": "MAG 001 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "MAG-S002": {
+    "name": "MAG 002 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "MAG-S003": {
+    "name": "MAG 003 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "MAG-S004": {
+    "name": "MAG 004 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "MAG-S005": {
+    "name": "MAG 005 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "MAG-S006": {
+    "name": "MAG 006 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "MAG-S007": {
+    "name": "MAG 007 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "MAG-S008": {
+    "name": "MAG 008 · Czar",
+    "text": "**Zwiad** [**przywołanie**] − 1 kart z talii i dobierz 1 z nich."
+  },
+  "MAG-S009": {
+    "name": "MAG 009 · Czar",
+    "text": "Zadaj [**przywołanie**] obrażeń jednostce na poziomach 1–3. Jeśli zagrałeś w tej turze 3 karty wody, zyskujesz **Podział** (tylko na jednym poziomie)."
+  },
+  "MAG-S010": {
+    "name": "MAG 010 · Czar",
+    "text": "[**Przywołaj**] za 4, aby zyskać 1 PZ."
+  },
+  "MAG-S011": {
+    "name": "MAG 011 · Czar",
+    "text": "Daj sojuszniczej jednostce [**przywołanie**] − 1 PŻ. Po rozpatrzeniu tej karty jednostka nie może mieć więcej niż 6 PŻ."
+  },
+  "MAG-S012": {
+    "name": "MAG 012 · Jednostka",
+    "text": "**Początek tury**: **Przygotuj**."
+  },
+  "MAG-P031": {
+    "name": "MAG 031 · Wpływ",
+    "text": "Zyskaj 2 wpływu. Jeśli na innych kartach zagranych w tej turze były co najmniej 4 różne żywioły, dodatkowo **przygotuj** ×2."
+  },
+  "MAG-P032": {
+    "name": "MAG 032 · Wpływ",
+    "text": "Zyskaj [**przywołanie**] wpływu. Następny czar zagrany w tej turze dostaje +1 do wartości przywołania albo +3, jeśli to czar ognia (zmiany żywiołu się nie liczą)."
+  },
+  "MAG-P033": {
+    "name": "MAG 033 · Wpływ",
+    "text": "Wybierz jedno:\n• zyskaj 4 wpływu\n• dobierz 2 karty\n• **przygotuj** ×4 (możesz przekroczyć limit many)",
+    "options": [
+      "Zyskaj 4 wpływu",
+      "Dobierz 2 karty",
+      "Przygotuj ×4 (możesz przekroczyć limit many)"
+    ]
+  },
+  "MAG-P034": {
+    "name": "MAG 034 · Wpływ",
+    "text": "Zyskaj 2 wpływu i **przygotuj** ×2 (możesz przekroczyć limit many)."
+  },
+  "MAG-P035": {
+    "name": "MAG 035 · Wpływ",
+    "text": "Zyskaj 1 wpływu, +1 za każdy różny żywioł na twoich innych kartach zagranych w tej turze."
+  },
+  "MAG-P036": {
+    "name": "MAG 036 · Czar",
+    "text": "Wybierz jedno:\n• zadaj [**przywołanie**] obrażeń jednej jednostce\n• zadaj [**przywołanie**] + 2 obrażeń z **podziałem** między jednostki na poziomach, na których masz jednostki",
+    "options": [
+      "Przywołanie obrażeń jednej jednostce",
+      "Przywołanie + 2 obrażeń z podziałem na poziomach z twoimi jednostkami"
+    ]
+  },
+  "MAG-P037": {
+    "name": "MAG 037 · Czar",
+    "text": "Zyskaj 1 PZ. Zyskaj 1 więcej, jeśli twoje jednostki zajmują co najmniej 2 różne poziomy."
+  },
+  "MAG-P038": {
+    "name": "MAG 038 · Czar",
+    "text": "Zagraj 1 czar ze stosu odrzuconych, który nie był zagrany w tej turze."
+  },
+  "MAG-P039": {
+    "name": "MAG 039 · Czar",
+    "text": "Zyskaj 1 PZ i 1 wpływu, dobierz 1 kartę i zadaj 1 obrażenie."
+  },
+  "MAG-P040": {
+    "name": "MAG 040 · Czar",
+    "text": "Zadaj [**przywołanie**] obrażeń, +1 za każdą inną kartę z żywiołem innym niż główny zagraną w tej turze, wszystkim jednostkom na wybranym poziomie."
+  },
+  "MAG-P041": {
+    "name": "MAG 041 · Czar",
+    "text": "Twój następny czar w tej turze rozpatruje się dwa razy z tą samą wartością przywołania. Zyskaj 1 PZ za każdą jednostkę zabitą przez ten czar."
+  },
+  "MAG-P042": {
+    "name": "MAG 042 · Czar",
+    "text": "Każda twoja jednostka zyskuje [**przywołanie**] ataku w tej turze. Do końca tury zyskujesz 1 PZ za każdą wrogą jednostkę zabitą przez twoje jednostki."
+  },
+  "MAG-P043": {
+    "name": "MAG 043 · Jednostka",
+    "text": "**Po zagraniu**: twoje inne jednostki z którymkolwiek z twoich głównych żywiołów zyskują +2 ataku w tej turze."
+  },
+  "MAG-P044": {
+    "name": "MAG 044 · Jednostka",
+    "text": "Za każdym razem, gdy w jednej turze zagrasz 4 karty z żywiołem innym niż główny, zyskaj 2 wpływu."
+  },
+  "MAG-P045": {
+    "name": "MAG 045 · Jednostka",
+    "text": "Twoje czary dostają +1 do wartości przywołania."
+  },
+  "MON-S101": {
+    "name": "MON 101 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "MON-S102": {
+    "name": "MON 102 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "MON-S103": {
+    "name": "MON 103 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "MON-S104": {
+    "name": "MON 104 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "MON-S105": {
+    "name": "MON 105 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "MON-S106": {
+    "name": "MON 106 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "MON-S107": {
+    "name": "MON 107 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "MON-S108": {
+    "name": "MON 108 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "MON-S109": {
+    "name": "MON 109 · Czar",
+    "text": "**Przygotuj**."
+  },
+  "MON-S110": {
+    "name": "MON 110 · Czar",
+    "text": "**Przygotuj**."
+  },
+  "MON-S111": {
+    "name": "MON 111 · Czar",
+    "text": "Zadaj [**przywołanie**] + 1 obrażeń jednostce na tym samym poziomie co którakolwiek z twoich jednostek albo poziom wyżej."
+  },
+  "MON-S112": {
+    "name": "MON 112 · Jednostka",
+    "text": ""
+  },
+  "MON-P131": {
+    "name": "MON 131 · Wpływ",
+    "text": "Zyskaj 2 wpływu. Jeśli w tej turze zginęła jakaś wroga jednostka, także **przygotuj**."
+  },
+  "MON-P132": {
+    "name": "MON 132 · Wpływ",
+    "text": "Rozwiń swoją jednostkę z największą liczbą PŻ (przy remisie wybierasz)."
+  },
+  "MON-P133": {
+    "name": "MON 133 · Wpływ",
+    "text": "Zyskaj 4 wpływu. Na koniec tury cały pozostały wpływ zamienia się w złoto (przed podatkiem)."
+  },
+  "MON-P134": {
+    "name": "MON 134 · Wpływ",
+    "text": "Zyskaj [**przywołanie**] wpływu. To przywołanie nie zużywa złota (wartość przywołania maks. 8)."
+  },
+  "MON-P135": {
+    "name": "MON 135 · Wpływ",
+    "text": "Zyskaj 3 wpływu. Jeśli masz jednostkę z co najmniej 8 PŻ, zyskaj zamiast tego 5 wpływu."
+  },
+  "MON-P136": {
+    "name": "MON 136 · Wpływ",
+    "text": "Zyskaj 4 wpływu. Jeśli zagrałeś 2 inne karty wiatru, zyskaj 3 więcej. Jeśli zagrałeś 2 inne karty wody, **przygotuj** ×2."
+  },
+  "MON-P137": {
+    "name": "MON 137 · Jednostka",
+    "text": "Zyskaj 1 złota za każdym razem, gdy ginie wroga jednostka."
+  },
+  "MON-P138": {
+    "name": "MON 138 · Czar",
+    "text": "Zyskaj 1 PZ, +1 PZ za każdą jednostkę zabitą przez ciebie w tej turze."
+  },
+  "MON-P139": {
+    "name": "MON 139 · Czar",
+    "text": "Wydaj 1 złota, aby zadać 1 obrażenie wrogiej jednostce. Powtarzaj, ile chcesz. Zyskaj 1 wpływu za każdą jednostkę zabitą w ten sposób."
+  },
+  "MON-P140": {
+    "name": "MON 140 · Czar",
+    "text": "Twoje następne przywołanie w tej turze nie zużywa złota."
+  },
+  "MON-P141": {
+    "name": "MON 141 · Jednostka",
+    "text": "**Koniec tury**: zyskaj 1 złota za każdą jednostkę w rzędzie tej jednostki (jednostki wszystkich graczy, łącznie z tą), przed podatkiem."
+  },
+  "MON-P142": {
+    "name": "MON 142 · Jednostka",
+    "text": "Gdy atakuje, możesz zapłacić 1 złota, aby dać tej jednostce +1 ataku w tej turze, maks. 2 razy."
+  },
+  "MON-P143": {
+    "name": "MON 143 · Jednostka",
+    "text": "Atak tej jednostki jest równy jej obecnym PŻ."
+  },
+  "MON-P144": {
+    "name": "MON 144 · Jednostka",
+    "text": "Za każdym razem, gdy płacisz podatek, zyskaj 1 PZ za każde 2 złota zapłacone jako podatek."
+  },
+  "MON-P145": {
+    "name": "MON 145 · Jednostka",
+    "text": "**Po zagraniu**: jeśli ta jednostka wchodzi na planszę z 10 lub więcej PŻ, dostaje **tarczę**."
+  },
+  "ROB-S201": {
+    "name": "ROB 201 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "ROB-S202": {
+    "name": "ROB 202 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "ROB-S203": {
+    "name": "ROB 203 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "ROB-S204": {
+    "name": "ROB 204 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "ROB-S205": {
+    "name": "ROB 205 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "ROB-S206": {
+    "name": "ROB 206 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "ROB-S207": {
+    "name": "ROB 207 · Czar",
+    "text": "**Przygotuj**."
+  },
+  "ROB-S208": {
+    "name": "ROB 208 · Czar",
+    "text": "Zadaj [**przywołanie**] + 1 obrażeń jednostce na tym samym poziomie co którakolwiek z twoich jednostek."
+  },
+  "ROB-S209": {
+    "name": "ROB 209 · Czar",
+    "text": "Strać 2 ciepła."
+  },
+  "ROB-S210": {
+    "name": "ROB 210 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "ROB-S211": {
+    "name": "ROB 211 · Jednostka",
+    "text": "**Po zagraniu**: zyskaj 1 ciepła."
+  },
+  "ROB-S212": {
+    "name": "ROB 212 · Jednostka",
+    "text": ""
+  },
+  "ROB-P231": {
+    "name": "ROB 231 · Wpływ",
+    "text": "Zyskaj 2 wpływu i ustaw ciepło na 4."
+  },
+  "ROB-P232": {
+    "name": "ROB 232 · Wpływ",
+    "text": "Zyskaj [**przywołanie**] wpływu. W tej turze ceny kart na rynku zmieniają się tak, jakbyś miał 0 ciepła."
+  },
+  "ROB-P233": {
+    "name": "ROB 233 · Wpływ",
+    "text": "Zyskaj 1 wpływu za każdy punkt ciepła (maks. 5), potem strać całe ciepło."
+  },
+  "ROB-P234": {
+    "name": "ROB 234 · Wpływ",
+    "text": "Zyskaj 5 wpływu. Możesz zabić jedną ze swoich jednostek, aby zyskać połowę jej nadrukowanego kosztu (w górę, min. 1) jako wpływ."
+  },
+  "ROB-P235": {
+    "name": "ROB 235 · Czar",
+    "text": "Jeśli masz co najmniej 4 ciepła, zadaj [**przywołanie**] + 2 obrażeń jednej jednostce. W przeciwnym razie **przygotuj** i dobierz 1 kartę."
+  },
+  "ROB-P236": {
+    "name": "ROB 236 · Czar",
+    "text": "Daj wszystkim swoim jednostkom 1 PŻ i +1 ataku w tej turze. Powtórz to dla swoich jednostek z którymkolwiek z twoich głównych żywiołów."
+  },
+  "ROB-P237": {
+    "name": "ROB 237 · Czar",
+    "text": "Zadaj 2 obrażenia wszystkim jednostkom na jednym poziomie, potem strać 1 ciepła. Możesz to powtórzyć jeszcze maks. 3 razy, dopóki masz więcej niż 0 ciepła."
+  },
+  "ROB-P238": {
+    "name": "ROB 238 · Czar",
+    "text": "Ustaw ciepło na 7 i dobierz 2 karty. Do końca tury ignoruj każdą zmianę ciepła."
+  },
+  "ROB-P239": {
+    "name": "ROB 239 · Jednostka",
+    "text": "Ta jednostka otrzymuje 1 obrażenie mniej, gdy masz 0 lub 1 ciepła."
+  },
+  "ROB-P240": {
+    "name": "ROB 240 · Jednostka",
+    "text": "**Koniec tury**: jeśli rząd tej jednostki jest pełny, twoje inne jednostki w tym rzędzie zyskują 1 PŻ."
+  },
+  "ROB-P241": {
+    "name": "ROB 241 · Jednostka",
+    "text": "Gdy ginie inna twoja jednostka, możesz przenieść tę jednostkę na jej miejsce (maks. poziom 3)."
+  },
+  "ROB-P242": {
+    "name": "ROB 242 · Jednostka",
+    "text": "Za każdym razem, gdy kupujesz kartę z którymkolwiek z twoich żywiołów innych niż główne, ta jednostka zyskuje 1 PŻ."
+  },
+  "ROB-P243": {
+    "name": "ROB 243 · Jednostka",
+    "text": "**Po zagraniu** wybierz jedno:\n• zyskaj 3 PŻ\n• zyskaj 3 ataku w tej turze\n• zyskaj 3 ciepła\nJeśli kontrolujesz inną jednostkę z którymkolwiek z twoich żywiołów innych niż główne, wybierz zamiast tego 2 różne opcje.",
+    "options": [
+      "Zyskaj 3 PŻ",
+      "Zyskaj 3 ataku w tej turze",
+      "Zyskaj 3 ciepła"
+    ]
+  },
+  "ROB-P244": {
+    "name": "ROB 244 · Jednostka",
+    "text": "Za każdym razem, gdy twoje ciepło przeskakuje z 7 na 0, zyskaj 1 PZ."
+  },
+  "ROB-P245": {
+    "name": "ROB 245 · Jednostka",
+    "text": "Atak tej jednostki jest równy twojej obecnej wartości przywołania. Gdy osiągniesz 7 ciepła, zabij tę jednostkę i zadaj 7 obrażeń z **podziałem** między jednostki na jej poziomie. Zyskaj 1 PZ za każdą jednostkę zabitą w ten sposób."
+  },
+  "HRL-S301": {
+    "name": "HRL 301 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "HRL-S302": {
+    "name": "HRL 302 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "HRL-S303": {
+    "name": "HRL 303 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "HRL-S304": {
+    "name": "HRL 304 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "HRL-S305": {
+    "name": "HRL 305 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "HRL-S306": {
+    "name": "HRL 306 · Wpływ",
+    "text": "Zyskaj 1 wpływu."
+  },
+  "HRL-S307": {
+    "name": "HRL 307 · Wpływ",
+    "text": "[**Przywołaj**], potem zależnie od wyniku: 1–3: nic; 4–6: zyskaj 2 wpływu."
+  },
+  "HRL-S308": {
+    "name": "HRL 308 · Czar",
+    "text": "Zadaj [**przywołanie**] + 1 obrażeń wybranej jednostce."
+  },
+  "HRL-S309": {
+    "name": "HRL 309 · Czar",
+    "text": "**Przygotuj**."
+  },
+  "HRL-S310": {
+    "name": "HRL 310 · Czar",
+    "text": "W tej turze możesz zmienić wynik następnego przywołania o maks. +2 / −2."
+  },
+  "HRL-S311": {
+    "name": "HRL 311 · Czar",
+    "text": "**Przygotuj**."
+  },
+  "HRL-S312": {
+    "name": "HRL 312 · Jednostka",
+    "text": "Za każdym razem, gdy miałbyś stracić 1 PZ przez przywołanie, możesz zamiast tego zabić tę jednostkę."
+  },
+  "HRL-P331": {
+    "name": "HRL 331 · Wpływ",
+    "text": "Wybierz jedno:\n• zyskaj 3 wpływu\n• zyskaj 5 wpływu i strać 1 PZ",
+    "options": [
+      "Zyskaj 3 wpływu",
+      "Zyskaj 5 wpływu i strać 1 PZ"
+    ]
+  },
+  "HRL-P332": {
+    "name": "HRL 332 · Wpływ",
+    "text": "Zyskaj 2 wpływu, +1 za każdy żywioł, który występuje na co najmniej 2 innych kartach zagranych w tej turze."
+  },
+  "HRL-P333": {
+    "name": "HRL 333 · Wpływ",
+    "text": "[**Przywołaj**] maks. 3 razy i zyskaj wpływ równy sumie wartości. Jeśli w którymkolwiek momencie wyrzucisz 1, zyskaj zamiast tego tylko 1 wpływu."
+  },
+  "HRL-P334": {
+    "name": "HRL 334 · Wpływ",
+    "text": "Odkryj 1 kartę z ręki i zyskaj wpływ równy połowie jej kosztu (w górę)."
+  },
+  "HRL-P335": {
+    "name": "HRL 335 · Czar",
+    "text": "**Przygotuj** ×2. Jeśli zagrałeś w tej turze co najmniej 5 innych kart, zamiast tego **przygotuj** ×4."
+  },
+  "HRL-P336": {
+    "name": "HRL 336 · Jednostka",
+    "text": "Atak tej jednostki jest równy wynikowi twojego ostatniego przywołania − 1."
+  },
+  "HRL-P337": {
+    "name": "HRL 337 · Czar",
+    "text": "**Przygotuj** za każdą kartę wiatru zagraną w tej turze (maks. 3). Zadaj [**przywołanie**] + 1 obrażeń wybranej jednostce za każdą kartę błyskawicy zagraną w tej turze (maks. 3)."
+  },
+  "HRL-P338": {
+    "name": "HRL 338 · Jednostka",
+    "text": "Dopóki ta jednostka jest na planszy, nie możesz zagrać więcej niż 4 kart w jednej turze."
+  },
+  "HRL-P339": {
+    "name": "HRL 339 · Czar",
+    "text": "[**Przywołaj**], potem zależnie od wartości: 0: nic; 1: **przygotuj** ×3; 2: daj **tarczę** sojuszniczej jednostce i 2 PŻ; 3: 6 obrażeń z **podziałem** między wybrane jednostki; 4: zyskaj 6 wpływu; 5: zyskaj 4 PZ."
+  },
+  "HRL-P340": {
+    "name": "HRL 340 · Czar",
+    "text": "Dobierz ze stosu odrzuconych do 3 kart z którymkolwiek z twoich żywiołów innych niż główne (nie karty zagrane w tej turze)."
+  },
+  "HRL-P341": {
+    "name": "HRL 341 · Wpływ",
+    "text": "[**Przywołaj**] dwa razy i zyskaj wpływ równy różnicy obu wartości (maks. 4)."
+  },
+  "HRL-P342": {
+    "name": "HRL 342 · Jednostka",
+    "text": "**Koniec tury**: jeśli masz w ręce kartę z nadrukowanym kosztem 8 lub więcej, możesz ją odkryć, aby zyskać 1 PZ."
+  },
+  "HRL-P343": {
+    "name": "HRL 343 · Czar",
+    "text": "Zadaj [**przywołanie**] × 2 obrażeń z **podziałem** między wybrane jednostki."
+  },
+  "HRL-P344": {
+    "name": "HRL 344 · Wpływ",
+    "text": "Zyskaj 10 wpływu, który możesz wydać tylko na kupowanie kart."
+  },
+  "HRL-P345": {
+    "name": "HRL 345 · Jednostka",
+    "text": "Gdy pierwszy raz w danej turze tracisz PZ, ta jednostka zyskuje 2 PŻ."
+  },
+  "SHR-700": {
+    "name": "SHR 700 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-701": {
+    "name": "SHR 701 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-702": {
+    "name": "SHR 702 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-703": {
+    "name": "SHR 703 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-704": {
+    "name": "SHR 704 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-705": {
+    "name": "SHR 705 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-706": {
+    "name": "SHR 706 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-707": {
+    "name": "SHR 707 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-708": {
+    "name": "SHR 708 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-709": {
+    "name": "SHR 709 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-710": {
+    "name": "SHR 710 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-711": {
+    "name": "SHR 711 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-712": {
+    "name": "SHR 712 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-713": {
+    "name": "SHR 713 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-714": {
+    "name": "SHR 714 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-715": {
+    "name": "SHR 715 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-716": {
+    "name": "SHR 716 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-717": {
+    "name": "SHR 717 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-718": {
+    "name": "SHR 718 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-719": {
+    "name": "SHR 719 · Wpływ",
+    "text": "Zyskaj 2 wpływu."
+  },
+  "SHR-720": {
+    "name": "SHR 720 · Wpływ",
+    "text": "Zyskaj 2 wpływu. Jeśli zagrałeś w tej turze co najmniej 4 karty z twoimi głównymi żywiołami, zyskaj zamiast tego 3."
+  },
+  "SHR-721": {
+    "name": "SHR 721 · Wpływ",
+    "text": "Zyskaj 2 wpływu i daj dowolnej jednostce 1 PŻ."
+  },
+  "SHR-722": {
+    "name": "SHR 722 · Wpływ",
+    "text": "Zyskaj 2 wpływu. Jeśli zagrałeś w tej turze co najmniej 2 inne karty błyskawicy, możesz położyć jedną z nich na spód talii."
+  },
+  "SHR-723": {
+    "name": "SHR 723 · Wpływ",
+    "text": "Zadaj 1 obrażenie swojej jednostce, aby zyskać 3 wpływu."
+  },
+  "SHR-724": {
+    "name": "SHR 724 · Wpływ",
+    "text": "**Przygotuj**, potem zyskaj [**przywołanie**] wpływu (maks. 4)."
+  },
+  "SHR-725": {
+    "name": "SHR 725 · Wpływ",
+    "text": "Zyskaj 1 wpływu, +1 za każdą twoją jednostkę na poziomie 2 lub wyższym (maks. 4)."
+  },
+  "SHR-726": {
+    "name": "SHR 726 · Wpływ",
+    "text": "**Przygotuj**, potem zyskaj 1 wpływu za każde przygotowanie w tej turze (maks. 5)."
+  },
+  "SHR-727": {
+    "name": "SHR 727 · Wpływ",
+    "text": "Zyskaj [**przywołanie**] wpływu (maks. 4). Możesz odrzucić 1 kartę z ręki, aby zyskać 2 wpływu więcej."
+  },
+  "SHR-728": {
+    "name": "SHR 728 · Wpływ",
+    "text": "Zyskaj 2 wpływu i daj **tarczę** jednej ze swoich jednostek."
+  },
+  "SHR-729": {
+    "name": "SHR 729 · Wpływ",
+    "text": "Zyskaj 1 wpływu i **przygotuj** raz za każdy poziom, na którym masz jednostkę (maks. 3)."
+  },
+  "SHR-730": {
+    "name": "SHR 730 · Wpływ",
+    "text": "Zadaj 3 obrażenia swojej jednostce i zyskaj 5 wpływu. Jeśli na stosie odrzuconych masz co najmniej 4 karty błyskawicy, nie zadawaj obrażeń."
+  },
+  "SHR-731": {
+    "name": "SHR 731 · Wpływ",
+    "text": "Zyskaj 2 wpływu. Możesz **zdegradować** jedną ze swoich jednostek, aby odzyskać wpływ wydany na jej rozwój."
+  },
+  "SHR-732": {
+    "name": "SHR 732 · Wpływ",
+    "text": "Zyskaj 3 wpływu. Potem zadaj 1 obrażenie wybranej jednostce. Jeśli to ją zabije, zyskaj 1 wpływu więcej."
+  },
+  "SHR-733": {
+    "name": "SHR 733 · Wpływ",
+    "text": "Zyskaj 4 wpływu. Możesz kupić tę kartę, tracąc 3 PZ zamiast płacić zwykły koszt."
+  },
+  "SHR-734": {
+    "name": "SHR 734 · Wpływ",
+    "text": "Zyskaj 3 wpływu, +1 za każdą wrogą jednostkę zabitą w tej turze (maks. 5 łącznie)."
+  },
+  "SHR-735": {
+    "name": "SHR 735 · Wpływ",
+    "text": "Zyskaj 3 wpływu. **Zwiad** 4 i odrzuć dowolną liczbę z nich."
+  },
+  "SHR-736": {
+    "name": "SHR 736 · Wpływ",
+    "text": "Zyskaj 1 wpływu i za darmo **rozwiń** jednostkę."
+  },
+  "SHR-737": {
+    "name": "SHR 737 · Wpływ",
+    "text": "Zyskaj 3 wpływu i **przygotuj**. Jeśli zagrałeś w tej turze co najmniej 4 inne karty ognia lub wody, zyskaj zamiast tego 4 wpływu i **przygotuj** ×2."
+  },
+  "SHR-738": {
+    "name": "SHR 738 · Wpływ",
+    "text": "Zyskaj 5 wpływu. **Koniec tury**: jeśli ta karta jest w twojej ręce, możesz ją odrzucić, aby zyskać 1 PZ, nawet jeśli to jedna z 2 kart, które musisz zatrzymać."
+  },
+  "SHR-739": {
+    "name": "SHR 739 · Wpływ",
+    "text": "Zyskaj 2 wpływu. Jeśli zagrałeś w tej turze 2 inne karty błyskawicy, dobierz kartę."
+  },
+  "SHR-740": {
+    "name": "SHR 740 · Wpływ",
+    "text": "Zyskaj 3 wpływu i **przygotuj** raz."
+  },
+  "SHR-741": {
+    "name": "SHR 741 · Wpływ",
+    "text": "Zyskaj 3 wpływu i odrzuć 1 wybraną kartę z rynku wspólnego."
+  },
+  "SHR-742": {
+    "name": "SHR 742 · Wpływ",
+    "text": "Zyskaj 3 wpływu. Daj 1 PŻ wszystkim swoim jednostkom i **tarczę** jednej z nich."
+  },
+  "SHR-743": {
+    "name": "SHR 743 · Wpływ",
+    "text": "Zyskaj 1 wpływu i odrzuć 1 wybraną kartę wpływu z ręki każdego innego gracza. Jeśli zagrałeś w tej turze 2 inne karty cienia, odrzuć 1 więcej."
+  },
+  "SHR-744": {
+    "name": "SHR 744 · Wpływ",
+    "text": "Zyskaj 3 wpływu. **Odśwież** do 3 kart na swoim rynku."
+  },
+  "SHR-745": {
+    "name": "SHR 745 · Wpływ",
+    "text": "Zyskaj 3 wpływu. **Zamroź** jedną wybraną jednostkę."
+  },
+  "SHR-746": {
+    "name": "SHR 746 · Wpływ",
+    "text": "Zyskaj 2 wpływu i dobierz [**przywołanie**] kart (maks. 2)."
+  },
+  "SHR-747": {
+    "name": "SHR 747 · Wpływ",
+    "text": "Zyskaj 1 wpływu i dobierz kartę. Jeśli na stosie odrzuconych masz co najmniej 4 inne karty wiatru, zamiast tego zyskaj 3 wpływu i dobierz kartę."
+  },
+  "SHR-748": {
+    "name": "SHR 748 · Wpływ",
+    "text": "Wybierz jedno:\n• zagraj inną kartę wpływu ze stosu odrzuconych\n• zyskaj 2 wpływu",
+    "options": [
+      "Zagraj kartę wpływu ze stosu odrzuconych",
+      "Zyskaj 2 wpływu"
+    ]
+  },
+  "SHR-749": {
+    "name": "SHR 749 · Wpływ",
+    "text": "Zyskaj 3 wpływu. Jeśli zagrałeś 2 inne karty błyskawicy, możesz **ogłuszyć** wszystkie swoje jednostki, aby zyskać 1 więcej. Jeśli zagrałeś 2 inne karty cienia, możesz **odświeżyć** 1 kartę na każdym rynku.",
+    "stun": [
+      "Ogłusz wszystkie swoje jednostki za +1 wpływu",
+      "Nie"
+    ],
+    "refresh": [
+      "Odśwież 1 kartę na każdym rynku",
+      "Nie"
+    ]
+  },
+  "SHR-750": {
+    "name": "SHR 750 · Wpływ",
+    "text": "**Rozwiń** 2 razy za darmo."
+  },
+  "SHR-751": {
+    "name": "SHR 751 · Czar",
+    "text": "Zadaj [**przywołanie**] obrażeń jednej jednostce każdego innego gracza na poziomach 1–3. Jeśli zagrałeś w tej turze 2 inne karty ognia, zadaj 2 obrażenia więcej."
+  },
+  "SHR-752": {
+    "name": "SHR 752 · Czar",
+    "text": "**Przygotuj**, potem **zwiad** 3: połóż dowolną liczbę tych kart na stosie odrzuconych."
+  },
+  "SHR-753": {
+    "name": "SHR 753 · Czar",
+    "text": "Zamień miejscami 2 jednostki na swojej planszy i daj im 1 PŻ. Jeśli zagrałeś w tej turze 2 inne karty cienia, zrób to też u innych graczy, zadając zamiast tego 1 obrażenie."
+  },
+  "SHR-754": {
+    "name": "SHR 754 · Czar",
+    "text": "Daj **tarczę** sojuszniczej jednostce. Jeśli zagrałeś w tej turze co najmniej 3 inne karty wody, daj jej też 2 PŻ."
+  },
+  "SHR-755": {
+    "name": "SHR 755 · Czar",
+    "text": "**Przygotuj** ×2. Możesz odkryć 2 karty wiatru z ręki (nie można ich zagrać w tej turze), aby **przygotować** jeszcze raz."
+  },
+  "SHR-756": {
+    "name": "SHR 756 · Czar",
+    "text": "**Zwiad** 4: dobierz 1 z nich, potem odrzuć resztę albo zostaw ją w talii."
+  },
+  "SHR-757": {
+    "name": "SHR 757 · Czar",
+    "text": "**Przygotuj** ×2 i zadaj 2 obrażenia."
+  },
+  "SHR-758": {
+    "name": "SHR 758 · Czar",
+    "text": "Wybrana sojusznicza jednostka dostaje +1 ataku i w tej turze może zaatakować dodatkowy raz."
+  },
+  "SHR-759": {
+    "name": "SHR 759 · Czar",
+    "text": "**Ogłusz** wszystkie wrogie jednostki na wybranym poziomie i zadaj im 1 obrażenie (twoje jednostki są bezpieczne)."
+  },
+  "SHR-760": {
+    "name": "SHR 760 · Czar",
+    "text": "Wtasuj do talii [**przywołanie**] innych kart ze stosu odrzuconych (maks. 4)."
+  },
+  "SHR-761": {
+    "name": "SHR 761 · Czar",
+    "text": "Wszystkie twoje jednostki mogą w tej turze zaatakować dodatkowy raz."
+  },
+  "SHR-762": {
+    "name": "SHR 762 · Czar",
+    "text": "**Przygotuj**, potem zadaj [**przywołanie**] + 1 obrażeń i [**przywołanie**] − 1 obrażeń 2 różnym jednostkom na poziomach, na których masz jednostkę (jedno przywołanie dla obu)."
+  },
+  "SHR-763": {
+    "name": "SHR 763 · Czar",
+    "text": "Zyskaj 1 PZ i **ogłusz** [**przywołanie**] wrogich jednostek."
+  },
+  "SHR-764": {
+    "name": "SHR 764 · Czar",
+    "text": "**Przygotuj** ×2. Twój następny rozwój w tej turze kosztuje 1 mniej za każde przygotowanie w tej turze."
+  },
+  "SHR-765": {
+    "name": "SHR 765 · Czar",
+    "text": "Dobierz 1 kartę. Dopóki ta karta jest na stosie odrzuconych, zyskujesz 1 PZ za każdym razem, gdy zabijesz jednostkę."
+  },
+  "SHR-766": {
+    "name": "SHR 766 · Czar",
+    "text": "Zadaj [**przywołanie**] obrażeń wszystkim jednostkom na wybranym poziomie. Jeśli zagrałeś w tej turze co najmniej 2 karty wiatru, nie rań swoich jednostek."
+  },
+  "SHR-767": {
+    "name": "SHR 767 · Czar",
+    "text": "**Zdegraduj** jednostkę raz za każdego przeciwnika (gracze − 1 razy). Dobierz kartę."
+  },
+  "SHR-768": {
+    "name": "SHR 768 · Czar",
+    "text": "Dowolna jednostka zyskuje [**przywołanie**] + 1 ataku w tej turze. Jeśli jej atak zabije jednostkę, zyskaj 1 PZ."
+  },
+  "SHR-769": {
+    "name": "SHR 769 · Czar",
+    "text": "Cofnij wybraną wrogą jednostkę do ręki właściciela i odrzuć inną, losową kartę z jego ręki."
+  },
+  "SHR-770": {
+    "name": "SHR 770 · Czar",
+    "text": "Zabij po jednej jednostce każdego innego gracza o koszcie 5 lub mniej (8 lub mniej, jeśli zagrałeś w tej turze co najmniej 2 inne karty cienia)."
+  },
+  "SHR-771": {
+    "name": "SHR 771 · Czar",
+    "text": "Dobierz 3 karty. Wszyscy pozostali gracze dobierają 1 kartę."
+  },
+  "SHR-772": {
+    "name": "SHR 772 · Czar",
+    "text": "Daj **tarczę** [**przywołanie**] jednostkom (maks. 2). Zyskaj też 1 PZ, jeśli zagrałeś w tej turze 3 inne karty wody."
+  },
+  "SHR-773": {
+    "name": "SHR 773 · Czar",
+    "text": "Zyskaj 1 PZ za każdy poziom zajęty przez twoje jednostki. Jeśli na stosie odrzuconych masz co najmniej 4 karty wody, zyskaj też 1 wpływu."
+  },
+  "SHR-774": {
+    "name": "SHR 774 · Czar",
+    "text": "Zadaj 2 obrażenia [**przywołanie**] razy (maks. 5)."
+  },
+  "SHR-775": {
+    "name": "SHR 775 · Czar",
+    "text": "Zyskaj [**przywołanie**] PZ (maks. 3)."
+  },
+  "SHR-776": {
+    "name": "SHR 776 · Czar",
+    "text": "Rozpatrz efekt dowolnej karty wpływu lub czaru z rynku wspólnego o koszcie mniejszym niż 9, potem odrzuć tę kartę z rynku."
+  },
+  "SHR-777": {
+    "name": "SHR 777 · Czar",
+    "text": "Zadaj [**przywołanie**] obrażeń wszystkim jednostkom w grze. Możesz zapłacić 3 wpływu, żeby twoje jednostki były bezpieczne.",
+    "spare": [
+      "Zapłać 3 wpływu: twoje jednostki są bezpieczne",
+      "Zrań wszystkie jednostki"
+    ]
+  },
+  "SHR-778": {
+    "name": "SHR 778 · Czar",
+    "text": "Zadaj [**przywołanie**] × 2 obrażeń z **podziałem** między wszystkie jednostki. Z 2 innymi zagranymi kartami ognia: zyskaj 1 PZ, jeśli ten czar zabił co najmniej 1 jednostkę. Z 2 innymi zagranymi kartami błyskawicy: **ogłusz** wszystkie zranione w ten sposób jednostki."
+  },
+  "SHR-779": {
+    "name": "SHR 779 · Czar",
+    "text": "Zabij wszystkie jednostki na wybranym poziomie."
+  },
+  "SHR-780": {
+    "name": "SHR 780 · Jednostka",
+    "text": "**Po zagraniu**: możesz zabić inną swoją jednostkę i przekazać jej PŻ tej jednostce. Jeśli to zrobisz, zyskaj PZ równe poziomowi zabitej jednostki − 1."
+  },
+  "SHR-781": {
+    "name": "SHR 781 · Jednostka",
+    "text": "**Po zagraniu**: jeśli na stosie odrzuconych masz co najmniej 10 kart, **zdegraduj** dowolną jednostkę."
+  },
+  "SHR-782": {
+    "name": "SHR 782 · Jednostka",
+    "text": "**Początek tury**: **Przygotuj**."
+  },
+  "SHR-783": {
+    "name": "SHR 783 · Jednostka",
+    "text": "**Po zagraniu**: daj innej swojej jednostce ognia 1 PŻ."
+  },
+  "SHR-784": {
+    "name": "SHR 784 · Jednostka",
+    "text": "**Po zagraniu**: **Przygotuj**."
+  },
+  "SHR-785": {
+    "name": "SHR 785 · Jednostka",
+    "text": "Zadaj 2 obrażenia każdej jednostce, która atakuje tę jednostkę."
+  },
+  "SHR-786": {
+    "name": "SHR 786 · Jednostka",
+    "text": "**Po zagraniu**: **przygotuj** ×2, zanim ustalisz jej PŻ."
+  },
+  "SHR-787": {
+    "name": "SHR 787 · Jednostka",
+    "text": ""
+  },
+  "SHR-788": {
+    "name": "SHR 788 · Jednostka",
+    "text": "**Po zagraniu**: jeśli zagrałeś w tej turze co najmniej 2 inne karty wiatru, zyskuje +2 ataku i w tej turze może atakować dowolny poziom."
+  },
+  "SHR-789": {
+    "name": "SHR 789 · Jednostka",
+    "text": "**Koniec tury**: jeśli zagrałeś w tej turze co najmniej 2 inne karty ognia, zadaj [**przywołanie**] obrażeń dowolnej jednostce."
+  },
+  "SHR-790": {
+    "name": "SHR 790 · Jednostka",
+    "text": "Ta jednostka zadaje podwójne obrażenia jednostkom wody i wiatru."
+  },
+  "SHR-791": {
+    "name": "SHR 791 · Jednostka",
+    "text": "Może zaatakować dodatkowy raz w każdej turze."
+  },
+  "SHR-792": {
+    "name": "SHR 792 · Jednostka",
+    "text": "**Początek tury**: zyskaj 1 wpływu."
+  },
+  "SHR-793": {
+    "name": "SHR 793 · Jednostka",
+    "text": "Ta jednostka otrzymuje maks. 2 obrażenia z jednego źródła."
+  },
+  "SHR-794": {
+    "name": "SHR 794 · Jednostka",
+    "text": "**Po rozwinięciu**: zadaj 2 obrażenia wszystkim innym jednostkom na poziomie, na który wchodzi (4, jeśli na stosie odrzuconych masz co najmniej 4 inne karty ognia)."
+  },
+  "SHR-795": {
+    "name": "SHR 795 · Jednostka",
+    "text": "Cele atakowane przez tę jednostkę zostają **ogłuszone**. Atakuje dwa razy."
+  },
+  "SHR-796": {
+    "name": "SHR 796 · Jednostka",
+    "text": "Za każdym razem, gdy używasz **przywołania**, najpierw **przygotuj**."
+  },
+  "SHR-797": {
+    "name": "SHR 797 · Jednostka",
+    "text": "Gdy rozwijasz dowolną jednostkę, zyskuje ona 1 PŻ."
+  },
+  "SHR-798": {
+    "name": "SHR 798 · Jednostka",
+    "text": "Za każdym razem, gdy ta jednostka otrzyma obrażenia i przeżyje, zyskaj 1 PZ."
+  },
+  "SHR-799": {
+    "name": "SHR 799 · Jednostka",
+    "text": "**Koniec tury**: zyskaj 1 PZ albo 2, jeśli ta jednostka jest na poziomie 4."
+  },
+  "SHR-800": {
+    "name": "SHR 800 · Jednostka",
+    "text": "Gdy miałaby zginąć, a na stosie odrzuconych masz co najmniej 2 karty cienia, przeżywa z 1 PŻ, a ty wtasowujesz 1 z tych kart do talii."
+  },
+  "SHR-801": {
+    "name": "SHR 801 · Jednostka",
+    "text": "**Po zagraniu**: zyskuje 1 PŻ za każde 5 PZ, które masz."
+  },
+  "SHR-802": {
+    "name": "SHR 802 · Jednostka",
+    "text": "Gdy ta jednostka ginie, zamiast na stos odrzuconych zostaje wtasowana z powrotem do twojej talii."
+  },
+  "SHR-803": {
+    "name": "SHR 803 · Jednostka",
+    "text": "Twoje koszty rozwoju są mniejsze o 1."
+  },
+  "SHR-804": {
+    "name": "SHR 804 · Jednostka",
+    "text": "Dopóki ta jednostka jest w grze, wszystkie twoje jednostki otrzymują o 1 obrażenie mniej z każdego źródła."
+  },
+  "SHR-805": {
+    "name": "SHR 805 · Jednostka",
+    "text": "Dopóki ta jednostka jest w grze, wrogie jednostki otrzymują 1 obrażenie, gdy atakują twoje jednostki."
+  },
+  "SHR-806": {
+    "name": "SHR 806 · Jednostka",
+    "text": "**Po zagraniu**: możesz zapłacić 3 wpływu, aby położyć ją na poziomie 3. Nie płacisz, jeśli na stosie odrzuconych masz co najmniej 3 karty wiatru i 3 karty błyskawicy.",
+    "tier3": [
+      "Połóż ją na poziomie 3 (za darmo)",
+      "Zostaw ją na poziomie 1"
+    ],
+    "tier3_paid": [
+      "Zapłać 3 wpływu: połóż ją na poziomie 3",
+      "Zostaw ją na poziomie 1"
+    ]
+  },
+  "SHR-807": {
+    "name": "SHR 807 · Jednostka",
+    "text": "Wrogie jednostki nie mogą wybrać za cel żadnej z twoich innych jednostek, jeśli zamiast tego mogą wybrać tę."
+  },
+  "SHR-808": {
+    "name": "SHR 808 · Jednostka",
+    "text": "**Po zagraniu**: zyskuje 2 PŻ za każdy żywioł, który występuje co najmniej dwa razy na twoich innych kartach zagranych w tej turze."
+  },
+  "SHR-809": {
+    "name": "SHR 809 · Jednostka",
+    "text": "**Przy ataku**: zadaj obrażenia wszystkim innym jednostkom na tym poziomie, łącznie z twoimi. Jeśli na stosie odrzuconych masz co najmniej 4 karty wody, **zamroź** je."
+  },
+  "SHR-810": {
+    "name": "SHR 810 · Wpływ",
+    "text": "Każda inna karta wpływu zagrana przez ciebie w tej turze daje 1 wpływu więcej."
+  },
+  "SHR-811": {
+    "name": "SHR 811 · Czar",
+    "text": "Zyskaj 2 PZ i zadaj 2 obrażenia dowolnej jednostce."
+  },
+  "SHR-812": {
+    "name": "SHR 812 · Jednostka",
+    "text": "**Po rozwinięciu**: **Przygotuj**."
+  },
+  "SHR-813": {
+    "name": "SHR 813 · Czar",
+    "text": "Zadaj 1 obrażenie dowolnej wrogiej jednostce za każdą kartę ognia na stosie odrzuconych. Daj 1 PŻ dowolnej sojuszniczej jednostce za każde 2 karty wiatru na stosie odrzuconych."
+  },
+  "SHR-814": {
+    "name": "SHR 814 · Wpływ",
+    "text": "Zyskaj 3 wpływu albo 4, jeśli usunąłeś w tej turze kartę z talii."
+  },
+  "SHR-815": {
+    "name": "SHR 815 · Jednostka",
+    "text": "**Zamroź** jednostki atakowane przez tę jednostkę."
+  },
+  "SHR-816": {
+    "name": "SHR 816 · Czar",
+    "text": "Wszyscy pozostali gracze tracą 2 PZ."
+  },
+  "SHR-817": {
+    "name": "SHR 817 · Czar",
+    "text": "Wybierz jedno:\n• zyskaj 3 wpływu\n• zyskaj 1 PZ",
+    "options": [
+      "Zyskaj 3 wpływu",
+      "Zyskaj 1 PZ"
+    ]
+  }
+}

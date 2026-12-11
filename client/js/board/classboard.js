@@ -15,12 +15,13 @@ const THEMES = {
   default: { bg: "#2d2f36", emblem: "diamond" },
 };
 const ELEMENT_COLOURS = { fire: "#d9532c", water: "#2f6fb3", wind: "#3f9c7a", lightning: "#c99a12", shadow: "#5b4a8a" };
-const PILLS = new Set(["start of turn", "end of turn"]);
+// Start / end of turn labels in the current language (keywords.sot / keywords.eot names).
+const isPill = (text) => [t("keywords.sot.name"), t("keywords.eot.name")].some((k) => k.toLowerCase() === text.toLowerCase());
 
 // **Start of turn** / **End of turn** become black pills (as printed); other **bold** stays bold.
 const rich = (text) =>
   esc(text || "").replace(/\*\*(.+?)\*\*/g, (_, inner) =>
-    PILLS.has(inner.toLowerCase()) ? `<span class="cb-pill">${inner}</span>` : `<b>${inner}</b>`,
+    isPill(inner) ? `<span class="cb-pill">${inner}</span>` : `<b>${inner}</b>`,
   );
 
 const cell = (value, cls = "") => `<div class="cb-cell ${cls}">${value}</div>`;
@@ -37,7 +38,7 @@ function resourcePanel(p) {
   const res = p.resource;
   const board = p.board;
   const top = res.max ?? res.limit ?? Math.max(res.value, 7);
-  const name = esc(resourceName(res.key));
+  const name = esc(t(`ui.resource_titles.${res.key}`)); // heading form (e.g. Polish nominative)
   const mark = (v) => (v === res.value ? "here" : "");
   let body;
   let note;
@@ -46,7 +47,7 @@ function resourcePanel(p) {
     const faces = board.dice_chart.map((v, i) => {
       const face = i + 1;
       const vp = board.dice_vp?.[String(face)];
-      const vpTag = vp ? `<span class="cb-band ${vp > 0 ? "cool" : "hot"}">${icon("star")}${vp > 0 ? `+${vp}` : `−${-vp}`} VP</span>` : "";
+      const vpTag = vp ? `<span class="cb-band ${vp > 0 ? "cool" : "hot"}">${icon("star")}${t("ui.board.vp_amount", { n: vp > 0 ? `+${vp}` : `−${-vp}` })}</span>` : "";
       return `<div class="cb-heat-col">${dieFace(face, p.last_roll === face ? "here" : "")}<small class="cb-inv">${icon("diamond")}${v}</small>${vpTag}</div>`;
     }).join("");
     const rerolls = [];
@@ -117,7 +118,7 @@ function unitsPanel(p, players) {
         tier === 1
           ? t("ui.board.enters")
           : `${t(tier === 4 ? "ui.board.develop_shared" : "ui.board.develop_here")} <span class="cb-coin">${r.develop_cost}</span>`;
-      const vp = r.vp ? `${icon("star")} +${r.vp} VP` : t("ui.board.no_vp");
+      const vp = r.vp ? `${icon("star")} ${t("ui.board.vp_amount", { n: `+${r.vp}` })}` : t("ui.board.no_vp");
       return `<tr><th>${t("ui.board.tier", { n: tier })}</th><td><b>${spots}</b></td><td>${how}</td><td class="cb-vp">${vp}</td></tr>`;
     })
     .join("");
@@ -229,7 +230,7 @@ export function boardStrip(view, p) {
   const res = p.resource;
   const board = p.board;
   const top = res.max ?? res.limit ?? Math.max(res.value, 7);
-  const name = esc(resourceName(res.key));
+  const name = esc(t(`ui.resource_titles.${res.key}`)); // heading form (e.g. Polish nominative)
   const cells = [];
   for (let v = 0; v <= top; v += 1) {
     const over = res.limit !== null && res.limit !== undefined && v > res.limit && !board.tax_per;
@@ -256,7 +257,7 @@ export function boardStrip(view, p) {
       <button class="cbs-id" data-action="class-board" data-seat="${p.seat}" title="${t("ui.board.open_hint")}">
         <span class="cb-emblem small">${icon(theme.emblem)}</span>
         <span><b class="cbs-class">${t(`classes.${p.class_id}.name`)}</b><span class="cbs-name">${esc(p.name)}</span>
-          <span class="cbs-vp">${icon("star")}${p.vp} VP</span></span>
+          <span class="cbs-vp">${icon("star")}${t("ui.board.vp_amount", { n: p.vp })}</span></span>
       </button>
       <div class="cb-panel cbs-box cbs-inf"><h6>${t("ui.panel.inf")}</h6><div class="cbs-big">${p.inf}</div>${devInf}</div>
       <div class="cb-panel cbs-box cbs-res"><h6>${icon(board.dice_chart ? "dice" : board.tax_per ? "coins" : board.invoke_chart ? "thermometer" : "cube")} ${name} <span>${resNote}</span></h6>

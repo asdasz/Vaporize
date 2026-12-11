@@ -1,0 +1,46 @@
+{
+  "mage": {
+    "name": "Mag",
+    "passives": [
+      "**Początek tury** Zyskaj 3 many. Nie możesz mieć naraz więcej niż 4 many. **Koniec tury** Strać 3 many.",
+      "Twoje czary dostają +1 do wartości przywołania.",
+      "Raz na turę, gdy zagrywasz kartę, możesz traktować jej nadrukowany żywioł jak dowolny inny wybrany żywioł."
+    ],
+    "prepare": "Odnów 1 wydaną manę, maks. do limitu many.",
+    "invoke": "Wydaj dowolną ilość many. Wartość przywołania równa się wydanej manie."
+  },
+  "monarch": {
+    "name": "Monarcha",
+    "passives": [
+      "**Koniec tury** Podatek: zapłać 1 złota za każde 4 złota, które masz. Resztę zachowujesz na następną turę.",
+      "Twoje jednostki wchodzą do gry z +1 PŻ.",
+      "Raz na turę jedna z twoich jednostek może zaatakować inną jednostkę bez ograniczeń poziomu."
+    ],
+    "prepare": "Zyskaj 2 złota.",
+    "invoke": "Wydaj naraz do 10 złota. Wartość przywołania równa się wydanemu złotu."
+  },
+  "robot": {
+    "name": "Robot",
+    "passives": [
+      "Zaczynasz grę z 0 ciepła. Jeśli ciepło miałoby przekroczyć 7, ustaw je zamiast tego na 0.",
+      "Twój pierwszy rozwój jednostki w każdej turze kosztuje 1 wpływu mniej.",
+      "Przy 0–1 ciepła wszystkie karty kosztują 1 wpływu mniej. Przy 6–7 ciepła wszystkie karty kosztują 1 wpływu więcej."
+    ],
+    "prepare": "Wybierz jedno: zyskaj 1 ciepła albo strać 1 ciepła.",
+    "invoke": "Zyskaj wartość zależną od obecnego ciepła: 0 → 0 · 1–2 → 1 · 3–5 → 2 · 6 → 3 · 7 → 4. Potem zyskaj 1 ciepła.",
+    "prepare_options": [
+      "Zyskaj 1 ciepła",
+      "Strać 1 ciepła"
+    ]
+  },
+  "highroller": {
+    "name": "Hazardzista",
+    "passives": [
+      "Gdy ostateczny wynik twojego przywołania to 1, zyskaj 1 PZ. Gdy ostateczny wynik twojego przywołania to 6, strać 1 PZ.",
+      "Jeśli na koniec rundy zatrzymasz w ręce co najmniej 3 karty, dobierasz do 8 kart zamiast do 7.",
+      "Gdy ostateczny wynik przywołania jest taki sam jak ostateczny wynik twojego poprzedniego przywołania, dodaj +1 do wartości tego przywołania."
+    ],
+    "prepare": "Zyskaj 1 przerzut. Przerzuty się kumulują i zostają między rundami. Gdy przerzucasz kość, jej poprzedni wynik nie uruchamia żadnych efektów.",
+    "invoke": "Rzuć kością i zyskaj wartość zależną od wyniku: 1 → 0 · 2–3 → 1 · 4 → 2 · 5 → 3 · 6 → 4. Potem połóż kość na polu tabeli kości odpowiadającym ostatecznemu wynikowi."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "all": { "name": "Wszystkie żywioły", "text": "Karta ma wszystkie pięć żywiołów i liczy się jako każdy z nich." },
+  "degrade": { "name": "Degradacja", "text": "Przesuń jednostkę o jeden poziom w dół. Niemożliwe, jeśli niższy poziom jest pełny albo jednostka jest już na poziomie 1. Jednostka zdegradowana z poziomu 4 trafia na poziom 3 swojego właściciela." },
+  "develop": { "name": "Rozwój", "text": "Przesuń jedną ze swoich jednostek o jeden poziom w górę, na wolne miejsce." },
+  "disrupt": { "name": "Zakłócenie", "text": "Obejrzyj rękę wybranego przeciwnika i wybierz 1 kartę. Przeciwnik ją odrzuca." },
+  "eot": { "name": "Koniec tury", "text": "Działa w pierwszym kroku końca tury swojego właściciela." },
+  "freeze": { "name": "Zamrożenie", "text": "Połóż na jednostce znacznik zamrożenia. Dopóki go ma, nie można jej rozwinąć." },
+  "invoke": { "name": "Przywołanie", "text": "Użyj przywołania swojej klasy, aby uzyskać wartość." },
+  "on_damage_taken": { "name": "Po otrzymaniu obrażeń", "text": "Działa za każdym razem, gdy ta jednostka otrzyma obrażenia." },
+  "on_kill": { "name": "Po zabiciu", "text": "Działa, gdy atak tej jednostki zniszczy wrogą jednostkę." },
+  "prepare": { "name": "Przygotowanie", "text": "Użyj przygotowania swojej klasy." },
+  "refresh": { "name": "Odświeżenie", "text": "Usuń z gry skrajnie prawą kartę rynku, przesuń pozostałe w prawo i odkryj nową kartę po lewej." },
+  "scout": { "name": "Zwiad", "text": "Obejrzyj X wierzchnich kart swojej talii, potem odłóż je w tej samej kolejności." },
+  "shield": { "name": "Tarcza", "text": "Połóż na jednostce znacznik tarczy. Każdy znacznik tarczy pochłania jedno całe trafienie." },
+  "split": { "name": "Podział", "text": "Możesz podzielić obrażenia, w całych punktach, między dowolne jednostki, które karta może wybrać za cel." },
+  "sot": { "name": "Początek tury", "text": "Działa na początku tury swojego właściciela." },
+  "stun": { "name": "Ogłuszenie", "text": "Połóż na jednostce znacznik ogłuszenia. Dopóki go ma, nie może atakować." },
+  "summon": { "name": "Przyzwanie", "text": "Stwórz jednostkę-żeton z podanymi statystykami. Liczy się jako jednostka poziomu 1, ale nie zajmuje miejsca." }
+}

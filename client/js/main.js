@@ -1,5 +1,5 @@
 import { api } from "./api.js";
-import { loadLocale } from "./i18n.js";
+import { initLanguage } from "./i18n.js";
 import { initTheme } from "./theme.js";
 import { renderSetup } from "./setup.js";
 import { rememberName, renderLobby, renderPlayerForm, renderStart } from "./lobby.js";
@@ -571,7 +571,7 @@ const handlers = {
 };
 
 async function start() {
-  await loadLocale("en");
+  await initLanguage();
   initTheme();
   const params = new URLSearchParams(location.search);
   const roomCode = (params.get("room") || "").toUpperCase();

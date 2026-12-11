@@ -1,12 +1,4 @@
 :root {
-  /* Unit cards (printed palette, the same in light and dark mode) */
-  --card-gold: #c9a65a;
-  --card-cream: #f3e7c4;
-  --card-ink: #3a2a05;
-  --card-coin: #e3b341;
-  --card-coin-edge: #f6e3a2;
-  --card-hp: #b8322a;
-  --card-hp-edge: #f0a9a0;
   --el-fire: #d9532c;
   --el-water: #2f6fb3;
   --el-wind: #3f9c7a;
@@ -78,9 +70,12 @@
 }
 
 /* Start screen / lobby: a round switch bottom right. In a game the switch sits in the top bar instead. */
-.theme-toggle { position: fixed; right: 14px; bottom: 14px; z-index: 60; display: inline-flex; align-items: center; gap: 6px;
-  border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
-#app:has(.layout) ~ .theme-toggle { display: none; }
+/* The language picker sits next to it (both hidden once the board is shown: they're in the top bar there). */
+.corner-controls { position: fixed; right: 14px; bottom: 14px; z-index: 60; display: flex; align-items: center; gap: 8px; }
+.theme-toggle { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+.corner-controls .lang-select { height: 34px; border-radius: 999px; padding: 0 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); color: var(--text); }
+#app:has(.layout) ~ .corner-controls { display: none; }
+.lang-select { color: var(--text); background: var(--surface); }
 .theme-btn { display: inline-flex; align-items: center; gap: 6px; }
 
 * { box-sizing: border-box; }

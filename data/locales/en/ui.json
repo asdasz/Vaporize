@@ -1,4 +1,8 @@
 {
+  "language": {
+    "name": "English",
+    "label": "Language"
+  },
   "app": {
     "title": "Vaporize",
     "dark_mode": "Dark mode",
@@ -116,19 +120,7 @@
     "stored": "{amount} {resource_name} on this unit",
     "invoke_stat_minus": "INV−{n}",
     "min_stat": "(min {n})",
-    "max_stat": "(max {n})",
-    "decks": {
-      "starter": "{class_name} starter",
-      "private": "{class_name} market",
-      "shared": "Shared market",
-      "basic": "Basic supply"
-    },
-    "decks_short": {
-      "starter": "Starter",
-      "private": "Market",
-      "shared": "Shared",
-      "basic": "Basic"
-    }
+    "max_stat": "(max {n})"
   },
   "elements": {
     "fire": "Fire",
@@ -355,6 +347,13 @@
     "kept_between_rounds": "Kept between rounds",
     "leave_last_roll": "Leave your last roll on its face",
     "last_roll": "last roll",
-    "adjust_next": "next result ±{n}"
+    "adjust_next": "next result ±{n}",
+    "vp_amount": "{n} VP"
+  },
+  "resource_titles": {
+    "mana": "Mana",
+    "heat": "Heat",
+    "gold": "Gold",
+    "rerolls": "Rerolls"
   }
 }

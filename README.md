@@ -68,4 +68,5 @@ mypy
 - [x] Highroller class (cards 301–312, 331–345)
 - [x] Market statistics database (SQLite locally, Turso on the server)
 - [x] Online lobby: host / join with a link or 6-character code, 2–4 players, host starts
+- [x] Languages: English and Polish (pick from a list; add one by adding a folder in `data/locales`)
 - [ ] WebSockets instead of polling

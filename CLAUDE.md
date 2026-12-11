@@ -12,7 +12,7 @@ Vaporize is an online deck-building card game for 2–4 players. Each player lea
 
 - Everything is in **English** by default: code, comments, commit messages, docs, UI strings, card data.
 - User-facing text is never hardcoded. It always goes through translation keys (see *Internationalisation*).
-- Only `en` ships for now, but every feature must be built so that adding a language means adding one locale folder and nothing else.
+- `en` (source) and `pl` ship. Every feature must be built so that adding a language means adding one locale folder and nothing else.
 
 ## Tech stack
 
@@ -72,6 +72,7 @@ vaporize/
 │   │   ├── robot.yaml
 │   │   └── highroller.yaml
 │   └── locales/
+│       ├── pl/                  # Polish: the same files and keys as en/
 │       └── en/
 │           ├── ui.json          # UI strings
 │           ├── cards.json       # card names + rules text, keyed by card ID
@@ -504,7 +505,10 @@ Class-specific rules that don't fit the generic primitives go in `engine/classes
 
 ## Internationalisation
 
-- Locale files: `data/locales/<lang>/*.json`. Only `en` for now.
+- Locale files: `data/locales/<lang>/*.json`: `en` (the source; every new key goes here first) and `pl` (Polish). Each `ui.json` has `language.name` (the language in its own name, e.g. "Polski"). `GET /api/languages` lists every folder, so adding a language = copying `en/` to a new folder and translating it.
+- **Picking a language:** a select in the top bar (game) and bottom right next to the theme switch (start screen, lobby), `languagePicker()` in `i18n.js`. The choice is kept in `localStorage` (`vaporize.lang`); the default is the browser's language when the game has it, else English. Changing it reloads the page (the game, room and seat survive: URL + browser storage).
+- **Polish glossary** (keep it consistent): inf → wpływ ("Zyskaj 2 wpływu"), VP → PZ, HP → PŻ, invoke → przywołanie ([**przywołanie**], stats "PRZ+3"), prepare → przygotuj / przygotowanie, develop → rozwiń, degrade → zdegraduj, tier → poziom (P1–P4), split → podział, shield → tarcza, stun → ogłusz, freeze → zamroź, scout → zwiad, refresh → odśwież, unit / spell / influence → jednostka / czar / wpływ, start / end of turn → Początek / Koniec tury, when played → Po zagraniu, discard pile → stos odrzuconych, basic supply → zapas podstawowy, Mage / Monarch / Robot / Highroller → Mag / Monarcha / Robot / Hazardzista; resources in the genitive for amounts (`ui.resources`: many, ciepła, złota, przerzutów) and `ui.resource_titles` for headings.
+- Nothing in the client may depend on English text: e.g. the board's START / END OF TURN pills match `keywords.sot.name` / `keywords.eot.name`, "N VP" is `ui.board.vp_amount`. `tests/test_locales.py` checks that every language has every `en` key and no unknown `{placeholders}`.
 - Keys are `<namespace>.<path>`, where the namespace is the file name: `ui.panel.end_turn`, `cards.MAG-S001.name`, `keywords.split.name`, `classes.mage.prepare`, `log.card_played`, `error.min_hand`.
 - Client uses `t(key, params)` from `client/js/i18n.js`, with `{param}` interpolation and fallback to `en` when a key is missing.
 - The server never sends display strings. Events and errors carry a key + params, e.g. `{"key": "log.attack", "params": {"attacker": "MAG-S005", "target": "ROB-S02", "damage": 2}}`.
@@ -581,7 +585,6 @@ Elements are shown as **icons** in a small circle of the element colour (`elemen
 - Layout (Jan picked variant B): your card row (deck | played this turn | discard) on its own at the top; below it the **player mat** (`.mat`, the class colour striped like the printed board) holding the board strip, any prompt panels, and a row with the available-actions chips as a vertical column on the left, the hand in the middle and the turn buttons on the right.
 - Your card row, then **your board strip** (`boardStrip` in `classboard.js`, styled like the character board in the class colour): emblem + class + name + VP (click for the full board), **inf** (large; develop-only inf under it), the resource track with the current value marked (Monarch: tax groups as alternating shades, equal spacing, plus the end-of-turn tax; Mage: limit and hatched cells above it), the removal-cost track (used / next cost, removed-cards counter) and the elements played this turn. The strip uses the same two-row grid for every class (resource track across the top; removal track and played elements below), so it has the same size whatever the class.
 - Available-actions chips (vertical column left of the hand) with a green outline (e.g. free refresh, Mage element swap, "N units can attack", affordable develops). Used ones turn grey and get a strikethrough.
-- **Unit cards** (`unitCard` in `card.js`, Jan picked the "stained glass" design D; spells and influence cards keep the plain look for now): background = the owner's hero colour (`classTheme`; a class card before it has an owner uses its own class, a shared card the default), gold frame, name (still "SHR 790 · Unit" until real names arrive) and cost coin on top, placeholder art in an arch (`client/js/board/art.js`, one flat scene per element, prism for all five), the element icons down the art's left side, the rules text, and a bottom row with attack (gold) and HP (red) badges around the deck ribbon (`card_class` + `source` in the card view: emblem + "Market" / "Starter" / "Shared" in the hand, "Monarch market" etc. when zoomed). Invoke stats stack as "INV" over "+3". All sizes are in em, so the zoomed card is the same card with a bigger font size. Hand, zoom, spotlight and prompt cards use it; market rows, played rows and units on the table keep their compact layouts.
 - Hand as cards, always on one row, pure CSS (no JS): `.mat .hand` is a grid of 8 equal columns (at most a card's normal width), the same for every class (up to 8 cards, e.g. the Highroller). Each card fills its column, so cards never overlap and playing one never resizes the others (the cards to its right just close the gap). Played rows: one column per card (at most a card's width), narrowing when full; no overlap, no scrollbar. The 2-card minimum is shown as a reminder slot.
 - Turn buttons next to the hand: **Undo** (take back the last card played), **Cancel** (take back the whole turn so far) and **End turn** (commits the turn; can't be undone).
 

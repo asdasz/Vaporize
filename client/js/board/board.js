@@ -10,7 +10,6 @@ import { classBoardOverlay } from "./classboard.js";
 import { removalOverlay } from "./removal.js";
 import { privateMarkets, sharedMarket } from "./markets.js";
 import { seatsOn } from "./seats.js";
-import { setSeatClasses } from "./card.js";
 import { layoutTable, tableHtml } from "./table.js";
 import { topbar } from "./topbar.js";
 import { toggleTheme } from "../theme.js";
@@ -19,7 +18,6 @@ import { vpTrack } from "./vptrack.js";
 let lastGame = null;
 
 export function renderBoard(root, view, store, handlers) {
-  setSeatClasses(view);
   const before = lastGame === `${view.game_id}:${view.you}` ? snapshotBoard(root) : null;
   lastGame = `${view.game_id}:${view.you}`;
   const left = seatsOn(view, "left");

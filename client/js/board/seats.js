@@ -60,7 +60,7 @@ function plate(view, p) {
         <b>${esc(p.name)}</b><button class="muted class-name" data-action="class-board" data-seat="${p.seat}" title="${classTooltip(p.class_id)}">${t(`classes.${p.class_id}.name`)}</button>
         ${current ? `<span class="turn-badge">${t("ui.seat.turn")}</span>` : ""}</div>
       <div class="plate-stats top">
-        <span class="vp" title="VP">${icon("star")}${p.vp}</span>
+        <span class="vp" title="${t("ui.board.vp")}">${icon("star")}${p.vp}</span>
         <span class="eot ${p.eot_vp ? "has" : ""}">${t("ui.tiers.eot_vp", { vp: p.eot_vp })}</span>
         <span class="plate-hand" title="${t("ui.seat.hand", { count: p.hand_count })}">${cardBack()}${p.hand_count}</span>
       </div>
